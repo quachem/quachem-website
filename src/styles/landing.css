@@ -315,6 +315,9 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* The comparison table under "Who it is for" */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.why-ai { margin-top: 72px; }
+.why-ai-title { font-size: 1.6rem; font-weight: 640; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 14px; }
+.why-ai .rows { margin-top: 32px; }
 .compare-wrap { max-width: 760px; margin-top: 64px; border: 1px solid var(--rule); background: var(--paper-2); border-radius: 16px; padding: 28px 30px 12px; box-shadow: var(--shadow); overflow-x: auto; }
 .compare { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
 .compare caption { text-align: left; }
