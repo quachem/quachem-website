@@ -33,7 +33,7 @@ The project page opens. The workbench saves every job in the project as files in
 
 The job page opens with a **Queued** badge, which changes to **Running**. While the job runs, a **Progress** box shows the current stage, the optimisation step, the energy, and the largest gradient beside the threshold at which the optimiser stops. The terminal running `qcw start` prints the same steps.
 
-In a recorded run, this job took 3 min 22 s on the CPU (walkthrough 6 in the repository's `docs/walkthroughs`).
+In a recorded run, this job took 3 min 22 s on the CPU (walkthrough 6 in the workbench repository's [docs/walkthroughs](https://github.com/esot321c/quachem-workbench/tree/main/docs/walkthroughs)).
 
 ## Read the result
 

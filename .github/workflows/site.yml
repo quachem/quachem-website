@@ -1,0 +1,29 @@
+name: site
+
+# Builds the website (quachem.org), checks that the committed chemistry review page matches the
+# page generated from the pinned chemist review packet, and checks that every internal link
+# resolves. Cloudflare Pages builds and serves the site itself; this workflow only checks it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # The build downloads docs/chemist-review.md from esot321c/quachem-workbench at PACKET_REF
+      # (scripts/make-chemistry-review.mjs) and rewrites the chemistry review page from it; the
+      # committed page must match.
+      - run: npm run build
+      - run: git diff --exit-code -- src/content/docs/docs/chemistry-review.md
+      - run: npm run check-links
