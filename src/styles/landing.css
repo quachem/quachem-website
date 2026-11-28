@@ -336,4 +336,3 @@ h1, h2, h3, h4 { margin: 0; }
   .compare td:nth-of-type(2)::before { content: "A cloud chemistry platform"; }
   .compare td:nth-of-type(3)::before { content: "Scripts by hand"; }
 }
-.nowrap { white-space: nowrap; }
