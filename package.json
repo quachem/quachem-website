@@ -10,7 +10,8 @@
     "chemistry-review": "node scripts/make-chemistry-review.mjs",
     "build": "node scripts/make-chemistry-review.mjs && astro build",
     "preview": "astro preview",
-    "check-links": "node scripts/check-links.mjs dist"
+    "check-links": "node scripts/check-links.mjs dist",
+    "check-docs": "node scripts/check-docs.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "0.42.11",
