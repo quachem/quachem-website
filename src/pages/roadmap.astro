@@ -88,7 +88,10 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>An installer</h3><div><p>Packaged releases with an installer are planned, so that you can install the workbench without Git, Node.js or a source checkout.</p></div></li>
             <li><h3>A smaller engine image</h3><div><p>The engine image holds CUDA, the GPU libraries and a Libxc build for five GPU architectures, and its first build takes about half an hour. A smaller image is planned.</p></div></li>
             <li><h3>A chemist's review of every default</h3><div><p>The project plans for a chemist collaborator to review each default on the checklist. It records the reviewer's answer and source next to each value it keeps, and removes the provisional mark from a default only after that review.</p></div></li>
-            <li><h3>Version 1.0.0</h3><div><p>Version 1.0.0 is planned for when the validation results are published and the chemistry defaults have been reviewed.</p></div></li>
+            <li><h3>UV-Vis spectra</h3><div><p>Excited-state calculations will give a predicted UV-Vis spectrum that you can compare with a measured one, beside the IR spectrum.</p></div></li>
+            <li><h3>NMR shifts</h3><div><p>The workbench will predict NMR chemical shifts, so that you can compare them with a measured spectrum in the way the IR tab compares peaks today.</p></div></li>
+            <li><h3>Transition-state searches</h3><div><p>A search for transition states will let you estimate reaction barriers as well as compare the energies of minima, with a check that each transition state has exactly one imaginary frequency.</p></div></li>
+            <li><h3>Version 1.0.0</h3><div><p>Version 1.0.0 is planned for when these features work, the validation results are published and the chemistry defaults have been reviewed.</p></div></li>
           </ul>
         </div>
       </section>
@@ -97,12 +100,12 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <section class="band" id="later" aria-labelledby="later-title">
         <div class="col">
           <p class="pill">Later</p>
-          <h2 id="later-title" class="headline">Under <span class="chip">consideration</span></h2>
-          <p class="sub">The project is considering these directions after version 1.0.0. None of them is planned yet, and the project will use chemists' feedback to choose which come first.</p>
+          <h2 id="later-title" class="headline">After <span class="chip">1.0</span></h2>
+          <p class="sub">These directions come after version 1.0.0. They need other engines beside the quantum chemistry the workbench runs today, and chemists' feedback will decide which come first.</p>
           <ul class="rows">
-            <li><h3>NMR shifts</h3><div><p>The workbench could predict NMR chemical shifts, so that you can compare them with a measured spectrum in the way the IR tab compares peaks today.</p></div></li>
-            <li><h3>UV-Vis spectra</h3><div><p>Excited-state calculations could give a predicted UV-Vis spectrum for comparison with a measured one.</p></div></li>
-            <li><h3>Transition-state searches</h3><div><p>A search for transition states would let you estimate reaction barriers as well as compare the energies of minima.</p></div></li>
+            <li><h3>Molecular dynamics</h3><div><p>Simulations that follow how a molecule or a solvated system moves over time, run with a molecular dynamics engine and force fields.</p></div></li>
+            <li><h3>Docking</h3><div><p>Placing a small molecule in a protein's binding pocket and scoring how well it fits.</p></div></li>
+            <li><h3>Protein calculations</h3><div><p>Calculations on proteins and other large biomolecules, which need molecular dynamics or methods that treat a small region with quantum chemistry and the rest classically.</p></div></li>
             <li><h3>Larger molecules</h3><div><p>The workbench is designed today for molecules of up to a few dozen atoms, and the project is looking at what larger molecules would need.</p></div></li>
           </ul>
           <div class="actions">
