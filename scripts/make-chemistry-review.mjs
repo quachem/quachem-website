@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 // The app repository's commit or tag whose packet the page shows. It is main at the 0.1.0 release
 // commit until the tag v0.1.0 exists on GitHub; then set it to "v0.1.0". Change it when the packet
 // changes, run `npm run chemistry-review`, and commit the regenerated page with the new ref.
-const PACKET_REF = "fbe28276abb906f1ef910162c9558e483a1079a6";
+const PACKET_REF = "v0.1.0";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const TARGET = here("../src/content/docs/docs/chemistry-review.md");
