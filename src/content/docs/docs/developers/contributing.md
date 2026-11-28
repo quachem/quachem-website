@@ -3,13 +3,13 @@ title: Contributing
 description: Set up the repository, run the tests, and send a change.
 ---
 
-Bug reports, chemistry reviews, documentation and code are all welcome. The workbench is developed in [esot321c/quachem-workbench](https://github.com/esot321c/quachem-workbench), and this website and its docs are developed in [esot321c/quachem-website](https://github.com/esot321c/quachem-website). Report a problem with the [bug report form](https://github.com/esot321c/quachem-workbench/issues/new?template=bug-report.yml), and send a review of a chemistry default with the [chemistry review form](https://github.com/esot321c/quachem-workbench/issues/new?template=chemistry-review.yml), which the [chemistry review page](/docs/chemistry-review/) explains. For anything larger than a small fix, open an [issue](https://github.com/esot321c/quachem-workbench/issues) first, so that the change can be discussed before you write it.
+Bug reports, chemistry reviews, documentation and code are all welcome. The workbench is developed in [quachem/quachem-workbench](https://github.com/quachem/quachem-workbench), and this website and its docs are developed in [quachem/quachem-website](https://github.com/quachem/quachem-website). Report a problem with the [bug report form](https://github.com/quachem/quachem-workbench/issues/new?template=bug-report.yml), and send a review of a chemistry default with the [chemistry review form](https://github.com/quachem/quachem-workbench/issues/new?template=chemistry-review.yml), which the [chemistry review page](/docs/chemistry-review/) explains. For anything larger than a small fix, open an [issue](https://github.com/quachem/quachem-workbench/issues) first, so that the change can be discussed before you write it.
 
 ## How the project works
 
-- The [specification](https://github.com/esot321c/quachem-workbench/blob/main/docs/spec.md) describes what the workbench does and why.
-- The [decision record](https://github.com/esot321c/quachem-workbench/blob/main/docs/decisions.md) records each significant decision with its reasons and sources, including the licence of every dependency. If your change adds a dependency, record its licence there.
-- The project states a capability only after a test or a benchmark shows it, and names that test or benchmark. The evidence is kept in [docs/evidence](https://github.com/esot321c/quachem-workbench/tree/main/docs/evidence).
+- The [specification](https://github.com/quachem/quachem-workbench/blob/main/docs/spec.md) describes what the workbench does and why.
+- The [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md) records each significant decision with its reasons and sources, including the licence of every dependency. If your change adds a dependency, record its licence there.
+- The project states a capability only after a test or a benchmark shows it, and names that test or benchmark. The evidence is kept in [docs/evidence](https://github.com/quachem/quachem-workbench/tree/main/docs/evidence).
 - Chemistry defaults (method, basis set, convergence settings) stay marked as provisional until a chemist collaborator reviews them, and each records its source.
 
 ## Set up
@@ -38,4 +38,4 @@ Tests cover what you cannot check by looking, which means numerical results, dat
 
 ## This website
 
-The website and these docs are built with Astro and Starlight in their own repository, [esot321c/quachem-website](https://github.com/esot321c/quachem-website). Run `npm ci` and `npm run dev` in a clone of it to preview the site, and run `npm run build` followed by `npm run check-links` to check it as continuous integration does. The build downloads the chemist review packet from the workbench repository at a pinned commit to write the [chemistry review page](/docs/chemistry-review/).
+The website and these docs are built with Astro and Starlight in their own repository, [quachem/quachem-website](https://github.com/quachem/quachem-website). Run `npm ci` and `npm run dev` in a clone of it to preview the site, and run `npm run build` followed by `npm run check-links` to check it as continuous integration does. The build downloads the chemist review packet from the workbench repository at a pinned commit to write the [chemistry review page](/docs/chemistry-review/).

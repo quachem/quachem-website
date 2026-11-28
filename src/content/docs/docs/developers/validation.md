@@ -5,7 +5,7 @@ description: How the validation suite checks the workbench against published ref
 
 The project treats the validation suite as seriously as the application itself. The suite starts its own workbench service and runs every job through it, so it tests the same path that a researcher's jobs take. It then writes a report that shows each reference value beside the workbench's value, with its citation.
 
-The project has not yet published a full run, so this site gives no accuracy figures. The tolerances below stay provisional until a pilot run has been made and a chemist has reviewed them. The design is in the [specification](https://github.com/esot321c/quachem-workbench/blob/main/docs/spec.md), section 6.
+The project has not yet published a full run, so this site gives no accuracy figures. The tolerances below stay provisional until a pilot run has been made and a chemist has reviewed them. The design is in the [specification](https://github.com/quachem/quachem-workbench/blob/main/docs/spec.md), section 6.
 
 ## The tiers
 
@@ -18,7 +18,7 @@ The suite checks the workbench at four levels, which the specification calls tie
 
 ## Reference data
 
-The suite downloads each reference file from its original source when it runs and checks it against a recorded SHA-256. Extracts that the suite needs from the repository, such as the transcribed Shimanouchi values, are committed with their citations. The sources and their terms are recorded in the [decision record](https://github.com/esot321c/quachem-workbench/blob/main/docs/decisions.md#validation-data-sources).
+The suite downloads each reference file from its original source when it runs and checks it against a recorded SHA-256. Extracts that the suite needs from the repository, such as the transcribed Shimanouchi values, are committed with their citations. The sources and their terms are recorded in the [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md#validation-data-sources).
 
 ## Run it yourself
 

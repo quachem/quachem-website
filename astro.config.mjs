@@ -13,7 +13,7 @@ export default defineConfig({
       description: "Quachem Workbench is a simple, powerful computational chemistry application that is open source and free. You can draw or paste a molecule, choose a method, and run the calculation on your computer or a university cluster.",
       logo: { src: "./src/assets/quacken.svg", alt: "Quacken, the Quachem Workbench mascot" },
       favicon: "/favicon.svg",
-      social: [{ icon: "github", label: "Quachem Workbench on GitHub", href: "https://github.com/esot321c/quachem-workbench" }],
+      social: [{ icon: "github", label: "Quachem Workbench on GitHub", href: "https://github.com/quachem/quachem-workbench" }],
       customCss: ["./src/styles/fonts.css", "./src/styles/starlight.css"],
       components: { Footer: "./src/components/StarlightFooter.astro" },
       head: [{ tag: "link", attrs: { rel: "preload", href: "/fonts/InterVariable.woff2", as: "font", type: "font/woff2", crossorigin: "" } }],

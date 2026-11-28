@@ -22,7 +22,7 @@ You do not need a C compiler, because the engine and its compiled libraries are 
 1. Download version 0.1.0 of the source and open its folder:
 
    ```sh
-   git clone --branch v0.1.0 https://github.com/esot321c/quachem-workbench.git
+   git clone --branch v0.1.0 https://github.com/quachem/quachem-workbench.git
    cd quachem-workbench
    ```
 
@@ -95,6 +95,6 @@ The workbench saves its settings and job index in a data folder. To try it witho
 
 ## If something goes wrong
 
-Please open a [bug report](https://github.com/esot321c/quachem-workbench/issues/new?template=bug-report.yml) with the steps you followed, your operating system and your GPU.
+Please open a [bug report](https://github.com/quachem/quachem-workbench/issues/new?template=bug-report.yml) with the steps you followed, your operating system and your GPU.
 
 Next: [your first calculation](/docs/first-calculation/).

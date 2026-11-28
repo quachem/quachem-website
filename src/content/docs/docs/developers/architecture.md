@@ -5,7 +5,7 @@ description: How the workbench's service, engine, interface and command line fit
 
 Quachem Workbench is one Python package and one container image. A researcher installs and runs one program, which serves the browser interface and runs jobs through the engine container.
 
-The full design is in the [specification](https://github.com/esot321c/quachem-workbench/blob/main/docs/spec.md), section 4, and the reasons for each choice are in the [decision record](https://github.com/esot321c/quachem-workbench/blob/main/docs/decisions.md).
+The full design is in the [specification](https://github.com/quachem/quachem-workbench/blob/main/docs/spec.md), section 4, and the reasons for each choice are in the [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md).
 
 ## Components
 

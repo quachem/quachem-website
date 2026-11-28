@@ -21,7 +21,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      # The build downloads docs/chemist-review.md from esot321c/quachem-workbench at PACKET_REF
+      # The build downloads docs/chemist-review.md from quachem/quachem-workbench at PACKET_REF
       # (scripts/make-chemistry-review.mjs) and rewrites the chemistry review page from it; the
       # committed page must match.
       - run: npm run build

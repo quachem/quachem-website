@@ -5,7 +5,7 @@ description: Run jobs on a Linux workstation over SSH or on a Slurm cluster.
 
 The workbench can send jobs over SSH to a Linux workstation, which runs them in Docker or Apptainer containers, and to a cluster that uses the Slurm job scheduler, which runs them in Apptainer. Each machine that runs jobs is called a target. The workbench keeps one SSH connection open per target, and you open and approve each connection yourself. If the connection drops, the jobs keep running on the remote machine, and the workbench collects their results when you reconnect.
 
-The full reference is [docs/guides/remote-targets.md](https://github.com/esot321c/quachem-workbench/blob/main/docs/guides/remote-targets.md) in the repository.
+The full reference is [docs/guides/remote-targets.md](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/remote-targets.md) in the repository.
 
 ## Add a workstation
 

@@ -1,5 +1,5 @@
 // Writes the docs page /docs/chemistry-review/ from the chemist review packet,
-// docs/chemist-review.md in the app repository (esot321c/quachem-workbench), so the website and
+// docs/chemist-review.md in the app repository (quachem/quachem-workbench), so the website and
 // the packet list the same items. The script downloads the packet at the pinned ref below, keeps
 // its items and their five facts, replaces each "Answer:" line with a link that opens a chemistry
 // review issue for that item, and gives the page its own introduction for chemists.
@@ -15,7 +15,7 @@ const PACKET_REF = "fbe28276abb906f1ef910162c9558e483a1079a6";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const TARGET = here("../src/content/docs/docs/chemistry-review.md");
-const REPO = "esot321c/quachem-workbench";
+const REPO = "quachem/quachem-workbench";
 const GH = `https://github.com/${REPO}`;
 const SOURCE = `https://raw.githubusercontent.com/${REPO}/${PACKET_REF}/docs/chemist-review.md`;
 const PACKET = `${GH}/blob/${PACKET_REF}/docs/chemist-review.md`;
