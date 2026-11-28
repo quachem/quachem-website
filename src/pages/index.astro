@@ -36,6 +36,53 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
     </section>
 
     <div class="paper">
+      <!-- Who it is for, and how it compares -->
+      <section class="band" id="who" aria-labelledby="who-title">
+        <div class="col">
+          <p class="pill">Who it is for</p>
+          <h2 id="who-title" class="headline">Your <span class="nowrap"><span class="chip">cluster</span>,</span> your records</h2>
+          <p class="sub">Quachem runs on your own computer, a lab workstation or your university's cluster, and saves every result as files on your computer. Nothing goes to a cloud service except an optional PubChem name lookup.</p>
+          <div class="cols3">
+            <article class="cell">
+              <p class="counter">//_01</p>
+              <h3>Researchers with cluster access</h3>
+              <p>If your university gives you time on a Slurm cluster, you can run jobs on it from a visual dashboard without writing batch scripts.</p>
+              <a class="more" href="/docs/remote-targets/">Remote workstations and clusters</a>
+            </article>
+            <article class="cell">
+              <p class="counter">//_02</p>
+              <h3>Anyone with unpublished compounds</h3>
+              <p>Your structures and results stay on hardware you control, so you don't hand new compounds to a third-party service.</p>
+              <a class="more" href="#yours">How your research is saved</a>
+            </article>
+            <article class="cell">
+              <p class="counter">//_03</p>
+              <h3>Bench chemists, students and agents</h3>
+              <p>You can draw a molecule in the 2D sketcher, check it against your measured IR spectrum, or let an AI agent submit jobs through <code>qcw</code> that wait for your approval.</p>
+              <a class="more" href="/docs/first-calculation/">Your first calculation</a>
+            </article>
+          </div>
+
+          <div class="compare-wrap">
+            <table class="compare">
+              <caption class="card-label">How Quachem compares</caption>
+              <thead>
+                <tr><th scope="col"><span class="visually-hidden">Question</span></th><th scope="col">Quachem</th><th scope="col">A cloud chemistry platform</th><th scope="col">Scripts by hand</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Where calculations run</th><td>Your computer, a workstation or your university cluster</td><td>The provider's servers</td><td>Wherever you set them up</td></tr>
+                <tr><th scope="row">Your structures and results</th><td>Files on your computer</td><td>Uploaded to and stored by the provider</td><td>Wherever your scripts write them</td></tr>
+                <tr><th scope="row">Cluster jobs</th><td>Quachem writes, submits and tracks the Slurm job</td><td>Not needed, the provider supplies the hardware</td><td>You write the batch script and watch the queue</td></tr>
+                <tr><th scope="row">Building molecules</th><td>2D sketcher and 3D editor</td><td>Usually a web editor</td><td>Coordinate files in a text editor</td></tr>
+                <tr><th scope="row">Cost</th><td>Free, on hardware or cluster time you already have</td><td>Usually a subscription or credits</td><td>Free, plus your time</td></tr>
+                <tr><th scope="row">Range of calculations</th><td>Optimisations, frequencies, IR and isomer energies today, with more on the <a href="/roadmap/">roadmap</a></td><td>Often broader today, such as conformer searches, pKa and docking</td><td>Anything the engine supports, if you write it</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sub small">Version 0.1.0 is an early preview, released in November 2026, and more calculations are on the way.</p>
+        </div>
+      </section>
+
       <!-- The app -->
       <section class="band" aria-labelledby="app-title">
         <div class="col">
@@ -47,34 +94,6 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <Image src={shotIr} alt="The IR spectrum tab of a finished water job: the scale factor, line width and range controls, three measured peaks typed in, and the predicted spectrum with the measured peaks drawn as dashed lines." widths={[720, 1440]} sizes="(max-width: 1240px) 100vw, 1160px" loading="eager" />
           </figure>
           <p class="caption">This screenshot comes from the workbench's demo service, which fills in placeholder values without running a calculation. The app labels every demo result as placeholder data.</p>
-        </div>
-      </section>
-
-      <!-- Who it is for -->
-      <section class="band" aria-labelledby="who-title">
-        <div class="col">
-          <p class="pill">Who it is for</p>
-          <h2 id="who-title" class="headline">From the <span class="chip">bench</span> to the cluster</h2>
-          <div class="cols3">
-            <article class="cell">
-              <p class="counter">//_01</p>
-              <h3>Bench chemists</h3>
-              <p>You can check a structure you made against the IR spectrum you measured, and compare isomers, without learning an engine's input syntax.</p>
-              <a class="more" href="/docs/check-a-structure-by-ir/">Checking a structure by IR</a>
-            </article>
-            <article class="cell">
-              <p class="counter">//_02</p>
-              <h3>Students and teachers</h3>
-              <p>The app explains each method in plain language, marks every default setting and names the source of each one, so a class can see why a setting has the value it has.</p>
-              <a class="more" href="/docs/first-calculation/">Your first calculation</a>
-            </article>
-            <article class="cell">
-              <p class="counter">//_03</p>
-              <h3>Computational researchers</h3>
-              <p>You can run batches of jobs on a cluster, script them from the command line with <code>qcw</code> and its <code>--json</code> output, or let an AI agent submit jobs that wait in the browser until you approve them.</p>
-              <a class="more" href="/docs/command-line-and-agents/">The command line and agents</a>
-            </article>
-          </div>
         </div>
       </section>
 
