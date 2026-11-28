@@ -33,6 +33,7 @@ export default defineConfig({
             { label: "For cluster administrators", link: "/docs/cluster-administrators/" },
             { label: "The command line and AI agents", link: "/docs/command-line-and-agents/" },
             { label: "Check the chemistry", link: "/docs/chemistry-review/" },
+            { label: "How Quachem is built", link: "/docs/how-it-is-built/" },
           ],
         },
         {
