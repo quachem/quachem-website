@@ -30,6 +30,7 @@ export default defineConfig({
             { label: "Ranking isomers by energy", link: "/docs/rank-isomers/" },
             { label: "Writing up results", link: "/docs/writing-up-results/" },
             { label: "Remote workstations and clusters", link: "/docs/remote-targets/" },
+            { label: "For cluster administrators", link: "/docs/cluster-administrators/" },
             { label: "The command line and AI agents", link: "/docs/command-line-and-agents/" },
             { label: "Check the chemistry", link: "/docs/chemistry-review/" },
           ],

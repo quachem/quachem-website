@@ -219,6 +219,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine that you reach over SSH, inside Docker or Apptainer containers.</p></div>
             <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Password, Duo and device-code sign-in prompts appear in the workbench window, and Quachem checks the queue for you.</p></div>
           </div>
+          <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> per target at most every two minutes. <a href="/docs/cluster-administrators/">For cluster administrators</a> lists every command it runs on a login node.</p>
           <div class="timings">
             <p class="card-label">Recorded timings, optimisation then frequencies</p>
             <dl>

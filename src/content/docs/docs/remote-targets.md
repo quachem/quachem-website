@@ -7,6 +7,8 @@ The workbench can send jobs over SSH to a Linux workstation, which runs them in 
 
 The full reference is [docs/guides/remote-targets.md](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/remote-targets.md) in the repository.
 
+If your cluster's administrators ask what the workbench runs on their login nodes and how often, send them [For cluster administrators](/docs/cluster-administrators/).
+
 ## Add a workstation
 
 ```sh
