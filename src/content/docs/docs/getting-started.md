@@ -1,11 +1,11 @@
 ---
 title: Getting started from source
-description: Install Quachem Workbench 0.1.0 from its source code and open it in your browser.
+description: Install the latest release of Quachem Workbench from its source code and open it in your browser.
 ---
 
-Version 0.1.0 is an early preview, and you install it from its source code. An installer is [planned](/roadmap/#next).
+The workbench is an early preview, and you install its latest release from the source code. An installer is [planned](/roadmap/#next).
 
-The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. There, continuous integration installs the app and runs its unit tests on Ubuntu 24.04 and macOS 15, and builds the browser interface on Ubuntu 24.04, but nobody has yet followed these steps by hand. The engine image uses NVIDIA's CUDA libraries, and the project has built and run it only on 64-bit Intel and AMD machines with Linux, under WSL2 and on a rented cloud machine. It has not been tried on macOS.
+The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. Continuous integration installs the app and runs its unit tests on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds the browser interface on Ubuntu 26.04, but nobody has yet followed these steps by hand on Linux or macOS. The engine image uses NVIDIA's CUDA libraries, and the project has built and run it only on 64-bit Intel and AMD machines with Linux, under WSL2 and on a rented cloud machine. It has not been tried on macOS.
 
 ## What you need
 
@@ -19,14 +19,15 @@ You do not need a C compiler, because the engine and its compiled libraries are 
 
 ## Install
 
-1. Download version 0.1.0 of the source and open its folder:
+1. Download the source, open its folder and switch to the latest release tag:
 
    ```sh
-   git clone --branch v0.1.0 https://github.com/quachem/quachem-workbench.git
+   git clone https://github.com/quachem/quachem-workbench.git
    cd quachem-workbench
+   git checkout "$(git describe --tags --abbrev=0)"
    ```
 
-   On Windows, run this command and the later ones in Git Bash.
+   The last command checks out the newest release tag on the main branch. The [releases page](https://github.com/quachem/quachem-workbench/releases) lists every release with its notes. On Windows, run these commands and the later ones in Git Bash.
 
 2. Install the app and its Python packages:
 
@@ -53,7 +54,7 @@ You do not need a C compiler, because the engine and its compiled libraries are 
    uv run qcw engine build
    ```
 
-   The command builds the image `qcw-engine:0.1.0`. The first build compiles the engine's libraries and takes about half an hour. Later builds reuse the cached steps.
+   The command builds the engine image, whose tag is `qcw-engine:` followed by the workbench's version. The first build compiles the engine's libraries and takes about half an hour. Later builds reuse the cached steps.
 
 5. Check which GPU the engine can use:
 

@@ -8,7 +8,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
 ---
 <Landing
   title="Roadmap: Quachem Workbench"
-  description="What Quachem Workbench 0.1.0 can do, how it is tested, what has changed on the main branch since that release and what is planned before version 1.0.0."
+  description="What the current release of Quachem Workbench can do, how it is tested, what has changed on the main branch since that release and what is planned before version 1.0.0."
 >
   <a class="skip" href="#main">Skip to the content</a>
   <SiteNav />
@@ -19,7 +19,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <div class="page-hero-inner">
         <p class="pill pill-dark"><span class="dot" aria-hidden="true"></span>Roadmap</p>
         <h1 id="roadmap-title" class="display">From the first preview to <span class="chip">1.0</span></h1>
-        <p class="lede">This page lists what version 0.1.0 can do and how it is tested, what has changed on the main branch since, and what comes next. It gives no dates.</p>
+        <p class="lede">This page lists what the current release can do and how it is tested, what has changed on the main branch since, and what comes next. It gives no dates.</p>
       </div>
     </section>
 
@@ -28,30 +28,31 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <section class="band" id="now" aria-labelledby="now-title">
         <div class="col">
           <p class="pill">Where we are</p>
-          <h2 id="now-title" class="headline">Version <span class="chip">0.1.0</span></h2>
-          <p class="sub">Version 0.1.0 is an early preview that you install from source, and every chemistry default in it is provisional until a chemist has reviewed it.</p>
+          <h2 id="now-title" class="headline">The <span class="chip">current</span> release</h2>
+          <p class="sub">The <a href={`${GH}/releases/latest`}>latest release</a> is an early preview that you install from source, and every chemistry default in it is provisional until a chemist has reviewed it.</p>
 
           <h3 class="subhead">What works today</h3>
           <ul class="rows">
-            <li><h4>Molecule input</h4><div><p>SMILES, XYZ, MOL, SDF or PDB files, PubChem names and the 2D sketcher, with RDKit building the 3D structure on your computer.</p></div></li>
-            <li><h4>Six methods</h4><div><p>r2SCAN-3c (the provisional default, CPU only in this release), B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-3c, ωB97X-V (GPU needed for optimisations and frequencies) and Hartree-Fock.</p></div></li>
-            <li><h4>Where jobs run</h4><div><p>Your computer (NVIDIA GPU or CPU), a Linux workstation over SSH, or a Slurm cluster (<a href="/docs/remote-targets/">guide</a>).</p></div></li>
-            <li><h4>Results</h4><div><p>IR spectra compared with your measured peaks, isomer energies for a job set, and a methods paragraph with references for every job.</p></div></li>
-            <li><h4>Exports</h4><div><p>XYZ, a text summary, JSON with provenance, CSV or JCAMP-DX frequencies, and a project ZIP with METHODS.md.</p></div></li>
-            <li><h4>Command line</h4><div><p><code>qcw</code> prints JSON for scripts and AI agents, and a job above your approval limits waits for you in the browser (<a href="/docs/command-line-and-agents/">guide</a>).</p></div></li>
+            <li><h4>Molecule input</h4><div><p>SMILES strings checked as you type, XYZ, MOL, SDF or PDB files, PubChem names, the 2D sketcher and a list of molecules for a job set, with RDKit building the 3D structure on your computer. The 3D editor opens inside the app.</p></div></li>
+            <li><h4>Six methods</h4><div><p>r2SCAN-3c (the provisional default, which runs on the CPU only for now), B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-3c, ωB97X-V (GPU needed for optimisations and frequencies) and Hartree-Fock.</p></div></li>
+            <li><h4>Where jobs run</h4><div><p>Your computer (NVIDIA GPU or CPU), a Linux workstation over SSH, or a Slurm cluster, which you can add from the New job form (<a href="/docs/remote-targets/">guide</a>).</p></div></li>
+            <li><h4>Results</h4><div><p>IR spectra compared with your measured peaks, which the workbench saves with the job. A job set ranks its isomers by energy, overlays their IR spectra and ranks them against your measured spectrum. Every job has a methods paragraph with references.</p></div></li>
+            <li><h4>Exports</h4><div><p>A ZIP for a paper from a job or a whole job set, XYZ, a text summary, JSON with provenance, CSV or JCAMP-DX frequencies, and a project ZIP with METHODS.md.</p></div></li>
+            <li><h4>Command line</h4><div><p><code>qcw</code> may ask a person before a consequential step, and it never asks an agent or a script, which read its JSON. A job above your approval limits waits for you in the browser with its own reason (<a href="/docs/command-line-and-agents/">guide</a>).</p></div></li>
           </ul>
 
           <h3 class="subhead">What is tested, and how</h3>
           <p class="sub">The evidence is in <a href={blob("docs/decisions.md")}>the decision record</a> and <a href={`${GH}/tree/main/docs/evidence`}>docs/evidence</a>.</p>
           <ul class="rows">
-            <li><h4>Continuous integration</h4><div><p>Every push to main runs the unit, invariant and lint checks on Linux, Windows and macOS, and builds and tests the interface (<a href={blob(".github/workflows/host-tests.yml")}>host-tests.yml</a>).</p></div></li>
+            <li><h4>Continuous integration</h4><div><p>Every push to main runs the unit, invariant and lint checks on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds and tests the interface (<a href={blob(".github/workflows/host-tests.yml")}>host-tests.yml</a>).</p></div></li>
             <li><h4>A Slurm cluster</h4><div><p>CI tests the cluster code against Slurm 23.11 in containers (<a href={blob(".github/workflows/slurm-cluster.yml")}>slurm-cluster.yml</a>), and the parsers read output recorded on a university cluster on 27 November 2026.</p></div></li>
             <li><h4>The engine on two GPUs</h4><div><p>203 engine tests passed on an RTX 3070 under WSL2 (<a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>evidence</a>) and 210 of 210 on an A100 (<a href={blob("docs/evidence/2026-11-26-libxc-a100/README.md")}>evidence</a>). GPU energies of water with def2-SVP matched the CPU to 7.4e-12 hartree or better for LDA, PBE, B3LYP, PBE0 and r2SCAN, and to 6.1e-9 hartree for ωB97X-V.</p></div></li>
+            <li><h4>The PySCF patch</h4><div><p>The validation run found that CPU frequency jobs could fail with "Singular matrix" in PySCF 2.15.1, and the engine image carries a pinned patch. The project reported the bug upstream as <a href="https://github.com/pyscf/pyscf/issues/3688">pyscf/pyscf#3688</a>, with the fix in <a href="https://github.com/pyscf/pyscf/pull/3689">#3689</a>. An ethylene job that failed in 6 of 8 attempts before the patch completed in 4 of 4 with it (<a href={blob("docs/evidence/2026-11-28-pyscf-cphf-patch/README.md")}>evidence</a>).</p></div></li>
             <li><h4>Walkthroughs</h4><div><p>Thirteen recorded walkthroughs follow a researcher's tasks through the app on Windows 11, most of them on the demo target (<a href={blob("docs/walkthroughs/README.md")}>walkthroughs</a>).</p></div></li>
             <li><h4>Validation</h4><div><p>The first full run, 1601 jobs on an RTX 3070 on 27 and 28 November 2026, passed all seven GMTKN55 reproductions. Its three fitted scale factors that have a published counterpart agree with those factors to 0.002 or better, and 7 of 40 CPU and GPU frequency comparisons exceed the provisional 0.5 cm⁻¹ tolerance (<a href="/docs/validation-results/">validation results</a>).</p></div></li>
           </ul>
 
-          <h3 class="subhead">What 0.1.0 asks of you</h3>
+          <h3 class="subhead">What the preview asks of you</h3>
           <ul class="rows">
             <li><h4>Check the chemistry</h4><div><p>Tell the project in a <a href={CHEMISTRY_ISSUE}>chemistry review issue</a> if a default on the <a href="/docs/chemistry-review/">checklist</a> is wrong, or right, for your molecules.</p></div></li>
             <li><h4>Report problems</h4><div><p>Open a <a href={BUG_REPORT}>bug report</a> with the steps, your operating system and your GPU.</p></div></li>
@@ -64,16 +65,12 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
         </div>
       </section>
 
-      <!-- Done on main since 0.1.0 -->
+      <!-- Done on main since the latest release -->
       <section class="band" id="in-progress" aria-labelledby="wip-title">
         <div class="col">
           <p class="pill">On the main branch</p>
-          <h2 id="wip-title" class="headline">Done since <span class="chip">0.1.0</span></h2>
-          <p class="sub">These are merged on main and will reach researchers in the next release.</p>
-          <ul class="rows">
-            <li><h3>A usability pass</h3><div><p>The pass made 43 changes, among them one-click table rows, SMILES checked as you type, job sets as one row with an isomer ranking and overlaid IR spectra, the 3D editor inside the app, a paper ZIP, and a non-interactive command-line mode for agents (<a href={blob("docs/superpowers/plans/2026-11-27-ux-pass.md")}>plan</a>).</p></div></li>
-            <li><h3>A PySCF patch</h3><div><p>The validation run found a PySCF 2.15.1 failure in CPU frequency jobs, and the engine image now carries a pinned patch, also sent upstream (<a href="https://github.com/pyscf/pyscf/pull/3689">pyscf/pyscf#3689</a>).</p></div></li>
-          </ul>
+          <h2 id="wip-title" class="headline">Done since the <span class="chip">latest</span> release</h2>
+          <p class="sub">This section lists changes that are merged on main and will reach researchers in the next release. None are listed yet, because the latest release carries everything merged so far. Its <a href={`${GH}/releases/latest`}>release notes</a> say what changed.</p>
         </div>
       </section>
 
