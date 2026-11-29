@@ -8,5 +8,5 @@
 //
 // This is the commit on main that merges the first workstation validation run. The tag v0.1.0
 // lacks docs/cli-reference.json, so the ref stays a commit until the next release tag replaces it.
-export const APP_REF = "b7967da8916e33ca43b640488910ab29293f8b9f";
+export const APP_REF = "14e46b47bac174246b3249e2a81c6a3c60ab7c0d";
 export const APP_REPO = "quachem/quachem-workbench";
