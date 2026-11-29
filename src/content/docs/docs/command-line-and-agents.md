@@ -70,7 +70,7 @@ With `--json`, an error prints a `qcw.error.v1` document. `uv run qcw schemas` l
 2. Give its jobs an actor label with `QCW_ACTOR=my-agent` or `--actor`, which the workbench saves with each job.
 3. Set approval limits, such as the largest molecule, on the **Approvals** page. Jobs above a limit wait there for you, and the command line cannot approve jobs or change the limits.
 
-No command in 0.1.0 asks a question. On the main branch, a command may ask a person at the console before a consequential step, but it never asks with an actor label, `--no-input` (or `QCW_NO_INPUT=1`), `--json` or no console. It then uses the safe default or names the option to pass.
+The command line has an interactive mode for a person at a console and a non-interactive mode for agents and scripts, with the same commands, options and JSON. In the interactive mode, a command may ask before a consequential step. For example, `qcw start` offers to restart a running service whose code folder is gone or differs. A command runs in the non-interactive mode when it has an actor label, `--no-input` (or `QCW_NO_INPUT=1`) or `--json`, or when it has no console. In that mode no command asks a question. It uses the safe default and says which option changes it, or it stops with a message that names the missing option. Every command accepts `--actor` and `--no-input` before or after its name.
 
 A cloud-hosted agent sends what it reads to its model provider, so use a local model for unpublished or restricted work.
 

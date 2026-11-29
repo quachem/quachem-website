@@ -13,10 +13,11 @@ If your cluster's administrators ask what the workbench runs on their login node
 
 ```sh
 uv run qcw targets add-ssh ws --host ws.example.org --user alex \
-  --root /home/alex/qcw --runtime docker --image qcw-engine:0.1.0
+  --root /home/alex/qcw --runtime docker
 ```
 
 - `--root` is the workbench's folder on the workstation, as an absolute path.
+- Without `--image`, jobs use the engine image that `uv run qcw targets image build ws` puts on the workstation (see below). `--image` names a Docker image that is already there.
 - `--runtime apptainer --image /path/to/engine.sif` uses Apptainer instead of Docker.
 - `--key FILE` sets the private key file to use. The workbench also reads `~/.ssh/config`, for example for ProxyJump.
 - `--max-concurrent N` sets how many jobs run at once (default 1).
@@ -51,7 +52,7 @@ The workbench uploads the local engine image, checks its SHA-256 checksum on the
 
 ## Run a job
 
-On the **New job** form, choose the remote target under **Where and when**. Jobs submitted from the command line to a cluster wait for your approval in the workbench window.
+On the **New job** form, choose the remote target under **Where and when**. To add a target from there, click **Add a target**, which opens the target form in a dialog, connects the new target, shows its login prompts and selects it for the job. Jobs submitted from the command line to a cluster wait for your approval in the workbench window.
 
 The job page shows the job's last known state and when it was confirmed. If your login session ends, the job keeps running. When you connect again, the workbench reads the job's state from the Slurm commands `squeue` and `sacct` and from the job folder.
 
