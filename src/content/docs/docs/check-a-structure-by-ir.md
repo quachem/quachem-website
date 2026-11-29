@@ -19,25 +19,35 @@ You have a measured IR spectrum and a candidate structure. In this guide, you pr
 
    The tab shows the predicted spectrum, the line width (10 cm⁻¹ by default), the range (400 to 4000 cm⁻¹) and a table of modes with their intensities.
 
-2. Type your measured peaks into **Measured peaks**, one per line, with an optional label:
+2. Type your measured peaks into **Measured peaks**, one per line: the wavenumber in cm⁻¹, then an optional intensity (vs, s, m, w, vw or br) and an optional label:
 
    ```
-   3756 asym. O-H stretch
-   3657 sym. O-H stretch
-   1595 H-O-H bend
+   3756 s asym. O-H stretch
+   3657 m sym. O-H stretch
+   1595 m H-O-H bend
    ```
 
    Or load your spectrum with **Measured spectrum file** (JCAMP-DX or a two-column text file).
 
-3. Read the plot. Your peaks appear as dashed lines over the predicted spectrum, and a table pairs each peak with the predicted mode nearest to it in wavenumber. The pairing helps you read the plot, and you still assign the bands yourself.
+3. Read the plot. Your peaks appear as dashed lines over the predicted spectrum. Point at the chart, or move to it with the keyboard, and a crosshair shows the wavenumber, the intensity, the nearest mode and the nearest measured peak.
 
    ![The IR spectrum tab with three measured peaks typed in and drawn as dashed lines over the predicted spectrum](../../../assets/screens/app-ir-spectrum.png)
 
+4. Read the table under the modes. The workbench pairs each predicted mode with at most one measured peak, within 60 cm⁻¹, and pairs the closest peaks and the strong bands first. A peak left unpaired names the nearest mode within 15 cm⁻¹ and is marked weak. These rules are provisional. The pairing helps you read the plot, and you still assign the bands yourself.
+
 ## Scale the frequencies
 
-Computed harmonic frequencies are usually higher than measured fundamental frequencies, so they are often multiplied by a scale factor below 1. The **Frequency scale factor** is 1 by default, so the tab shows unscaled values until you type a published factor for your method. The validation suite fits the workbench's own scale factors, and the factors of its first full run are on the [validation results](/docs/validation-results/) page. The app does not offer them yet.
+Computed harmonic frequencies are usually higher than measured fundamental frequencies, so they are often multiplied by a scale factor below 1. The **Frequency scale factor** starts with the first of these that exists:
+
+1. the factor you saved with the job;
+2. the workbench's own factor for the method, which the validation suite fitted, if the suite fitted it on the engine image that computed the job;
+3. a published factor for the method, with its source;
+4. 1, which shows the frequencies unscaled.
+
+The tab names the factor's source, and a button offers the published factor. You can type any factor. The factors of the first full validation run are on the [validation results](/docs/validation-results/) page.
 
 ## Save what you need
 
+- The workbench saves your measured peaks, the spectrum file, the scale factor and the line width with the job a second after each change, and the tab then shows "Saved with the job".
 - **Download the frequencies (CSV)** and **Download the frequencies (JCAMP-DX)** save the predicted spectrum.
-- The workbench does not yet save measured peaks with the result, so keep your own copy of the list.
+- **Download for a paper (ZIP)** on the **Export** tab saves the structure, the results, the scaled frequencies and your measured peaks in one file ([Writing up results](/docs/writing-up-results/)).

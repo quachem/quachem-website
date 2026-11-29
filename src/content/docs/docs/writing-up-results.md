@@ -1,6 +1,6 @@
 ---
 title: Writing up results
-description: Copy the methods paragraph, download a result, and export a whole project.
+description: Copy the methods paragraph, download a job or a job set for a paper, and export a whole project.
 ---
 
 For each finished job, the workbench writes a methods paragraph with references that you can use in a paper or a thesis.
@@ -9,9 +9,15 @@ For each finished job, the workbench writes a methods paragraph with references 
 
 1. Open a finished job and click the **Export** tab.
 2. Read the paragraph. It names the program versions, the method, basis set, density fitting, convergence and grid settings, the optimiser and its thresholds, whether frequencies are scaled, the thermochemistry conditions, and the device the job ran on.
-3. Click **Copy the methods paragraph**, and copy the numbered references below it.
+3. Click the copy button in the paragraph's corner, and the one beside the numbered references below it. The button says "Copied", or tells you how to copy by hand if the browser does not allow it.
 
 Check the paragraph against your own text before you submit your manuscript. For a job from the demo's `stub` target, the paragraph says that no calculation was run and lists no references.
+
+## Download for a paper
+
+**Download for a paper (ZIP)** at the top of the Export tab saves one ZIP with the structure, the summary, the full result, the frequencies scaled by the factor the IR tab starts with, your measured peaks, a `METHODS.md` file with the methods paragraph and its references, and a `README.txt` that says what each file holds. `uv run qcw jobs export <job id> --out water.zip` writes the same file.
+
+A job set's page has the same button under **Export**. Its ZIP has a folder for each molecule, every structure in one XYZ file, the energy comparison, the predicted spectra on one grid, and one methods paragraph that names every molecule. `uv run qcw sets export <set id> --out isomers.zip` writes the same file.
 
 ## Files for one job
 
