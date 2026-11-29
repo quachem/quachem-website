@@ -48,7 +48,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h4>A Slurm cluster</h4><div><p>CI tests the cluster code against Slurm 23.11 in containers (<a href={blob(".github/workflows/slurm-cluster.yml")}>slurm-cluster.yml</a>), and the parsers read output recorded on a university cluster on 27 November 2026.</p></div></li>
             <li><h4>The engine on two GPUs</h4><div><p>203 engine tests passed on an RTX 3070 under WSL2 (<a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>evidence</a>) and 210 of 210 on an A100 (<a href={blob("docs/evidence/2026-11-26-libxc-a100/README.md")}>evidence</a>). GPU energies of water with def2-SVP matched the CPU to 7.4e-12 hartree or better for LDA, PBE, B3LYP, PBE0 and r2SCAN, and to 6.1e-9 hartree for ωB97X-V.</p></div></li>
             <li><h4>Walkthroughs</h4><div><p>Thirteen recorded walkthroughs follow a researcher's tasks through the app on Windows 11, most of them on the demo target (<a href={blob("docs/walkthroughs/README.md")}>walkthroughs</a>).</p></div></li>
-            <li><h4>Validation</h4><div><p>The first full run, 1601 jobs on an RTX 3070 on 27 and 28 November 2026, passed all seven GMTKN55 reproductions. Its three fitted scale factors that have a published counterpart agree with it to 0.002 or better, and 7 of 40 CPU and GPU frequency comparisons exceed the provisional 0.5 cm⁻¹ tolerance (<a href="/docs/validation-results/">validation results</a>).</p></div></li>
+            <li><h4>Validation</h4><div><p>The first full run, 1601 jobs on an RTX 3070 on 27 and 28 November 2026, passed all seven GMTKN55 reproductions. Its three fitted scale factors that have a published counterpart agree with those factors to 0.002 or better, and 7 of 40 CPU and GPU frequency comparisons exceed the provisional 0.5 cm⁻¹ tolerance (<a href="/docs/validation-results/">validation results</a>).</p></div></li>
           </ul>
 
           <h3 class="subhead">What 0.1.0 asks of you</h3>
@@ -88,7 +88,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>Transition-state searches</h3><div><p>Reaction barriers, with a check that each transition state has exactly one imaginary frequency. It comes third (<a href={blob("docs/superpowers/plans/2026-11-28-transition-states.md")}>plan</a>).</p></div></li>
             <li><h3>An installer</h3><div><p>Packaged releases will need no Git, Node.js or source checkout.</p></div></li>
             <li><h3>A smaller engine image</h3><div><p>The engine image takes about half an hour to build the first time, and a smaller one is planned.</p></div></li>
-            <li><h3>A chemist's review of every default</h3><div><p>The project removes a default's provisional mark only after a chemist has reviewed it. The project is looking for reviewers.</p></div></li>
+            <li><h3>A chemist's review of every default</h3><div><p>The project removes a default's provisional mark only after a chemist has reviewed it. It records each reviewer's answer and source beside the value.</p></div></li>
             <li><h3>Version 1.0.0</h3><div><p>Version 1.0.0 is due when these features work and are validated, and a chemist has reviewed the defaults.</p></div></li>
           </ul>
         </div>
