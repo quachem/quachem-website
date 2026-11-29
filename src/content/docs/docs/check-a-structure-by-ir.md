@@ -35,7 +35,7 @@ You have a measured IR spectrum and a candidate structure. In this guide, you pr
 
 ## Scale the frequencies
 
-Computed harmonic frequencies are usually higher than measured fundamental frequencies, so they are often multiplied by a scale factor below 1. The **Frequency scale factor** is 1 by default, so the tab shows unscaled values until you type a published factor for your method. The validation suite fits the workbench's own scale factors, and they will appear here after the project publishes that run.
+Computed harmonic frequencies are usually higher than measured fundamental frequencies, so they are often multiplied by a scale factor below 1. The **Frequency scale factor** is 1 by default, so the tab shows unscaled values until you type a published factor for your method. The validation suite fits the workbench's own scale factors, and the factors of its first full run are on the [validation results](/docs/validation-results/) page. The app does not offer them yet.
 
 ## Save what you need
 

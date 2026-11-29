@@ -5,7 +5,7 @@ description: How the validation suite checks the workbench against published ref
 
 The project treats the validation suite as seriously as the application itself. The suite starts its own workbench service and runs every job through it, so it tests the same path that a researcher's jobs take. It then writes a report that shows each reference value beside the workbench's value, with its citation.
 
-The project has not yet published a full run, so this site gives no accuracy figures. The tolerances below stay provisional until a pilot run has been made and a chemist has reviewed them. The design is in the [specification](https://github.com/quachem/quachem-workbench/blob/main/docs/spec.md), section 6.
+The first full run, made on an RTX 3070 on 27 and 28 November 2026, is reported on the [validation results](/docs/validation-results/) page, and its reports, results files and commands are in the [evidence folder on GitHub](https://github.com/quachem/quachem-workbench/tree/main/docs/evidence/2026-11-28-validation-workstation). The tolerances below stay provisional until a chemist has reviewed them. The design is in the [specification](https://github.com/quachem/quachem-workbench/blob/main/docs/spec.md), section 6.
 
 ## The tiers
 
