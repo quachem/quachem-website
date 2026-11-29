@@ -46,6 +46,10 @@ const body = text.slice(start + 1).split("\n").map((line) => {
     if (line.startsWith(`- ${label}:`)) return `- **${label}:**${line.slice(label.length + 3)}`;
   }
   if (/^- Update \d{4}-\d{2}-\d{2}:/.test(line)) return line.replace(/^- (Update [^:]+):/, "- **$1:**");
+  // Group E describes the validation suite; the website's results page shows what its runs measured.
+  if (/^## E\. /.test(line)) {
+    return `${line}\n\nThe [validation results](/docs/validation-results/) page shows what the first full run measured and lists its [open findings](/docs/validation-results/#open-findings), several of which ask a chemist about an item in this group.`;
+  }
   return line;
 }).join("\n").trimEnd();
 
