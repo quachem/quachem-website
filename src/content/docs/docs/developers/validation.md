@@ -18,7 +18,7 @@ The suite checks the workbench at four levels, which the specification calls tie
 
 ## Reference data
 
-The suite downloads each reference file from its original source when it runs and checks it against a recorded SHA-256. Extracts that the suite needs from the repository, such as the transcribed Shimanouchi values, are committed with their citations. The sources and their terms are recorded in the [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md#validation-data-sources).
+The suite downloads each reference file from its original source when it runs and checks it against a recorded SHA-256. Extracts that the suite needs from the repository, such as the transcribed Shimanouchi values, are committed with their citations. The sources and their terms are recorded in the [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md#validation-reference-data).
 
 ## Run it yourself
 
