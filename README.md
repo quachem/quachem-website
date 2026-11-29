@@ -49,4 +49,4 @@ The workbench itself, its specification, its decision record and its issue forms
 
 - The site's source and content are licensed under the Apache License 2.0, the same licence as the workbench (`LICENSE`).
 - The fonts in `public/fonts` are the workbench app's unmodified Inter 4.1 and JetBrains Mono 2.304 files. They are licensed under the SIL Open Font License 1.1, whose texts are kept beside them (`public/fonts/inter-4.1-OFL.txt` and `public/fonts/jetbrains-mono-2.304-OFL.txt`), and the Apache licence does not cover them.
-- The Quacken logo (`public/quacken.svg`, `src/assets/quacken.svg`) is the project lead's own work, as the [Origin of the logo](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md#origin-of-the-logo) entry of the decision record explains.
+- The Quacken logo (`public/quacken.svg`, `src/assets/quacken.svg`) is the project lead's own work, as the workbench's [branding notes](https://github.com/quachem/quachem-workbench/blob/main/docs/branding/README.md) explain.
