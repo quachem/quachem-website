@@ -74,6 +74,8 @@ An AI agent is a program, driven by a language model, that runs `qcw` commands f
 2. Give its jobs an actor label with `QCW_ACTOR=my-agent` or `--actor`. The workbench saves the label with every job the agent submits.
 3. Set approval limits on the **Approvals** page, for example the largest number of atoms allowed in one molecule. Jobs above a limit wait there until you approve them in the browser. The command line cannot approve jobs or change the limits.
 
+In version 0.1.0, no command asks a question. On the main branch, a command may ask a person at the console before a consequential step, such as restarting a service that runs code from another folder. It never asks when an actor label is set, when you pass `--no-input` or set `QCW_NO_INPUT=1`, when you pass `--json`, or when its input or output is not a console. In that non-interactive mode, the command uses the safe default or stops with a message that names the option to pass.
+
 A cloud-hosted agent sends the molecules and results it reads to its model provider. For unpublished or restricted work, use an agent that runs a local model.
 
 ## Edit a structure from the command line

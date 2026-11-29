@@ -31,7 +31,7 @@ The full design is in the [specification](https://github.com/quachem/quachem-wor
 
 ## The engine
 
-The engine image pins every Python package by hash and runs as an unprivileged user. It builds its own Libxc 7.1.2 with GPU4PySCF's prune patch and the workbench's host-memory patch, so GPU jobs under WSL2 run with normal kernel launches. `qcw engine info` shows the GPU, the launch mode and the patches the image records.
+The engine image pins every Python package by hash and runs as an unprivileged user. It builds its own Libxc 7.1.2 with GPU4PySCF's prune patch and the workbench's host-memory patch, so GPU jobs under WSL2 run with normal kernel launches. On the main branch, the image also carries a pinned patch to the per-root Krylov fallback of PySCF 2.15.1, whose `LinAlgError: Singular matrix` stopped CPU frequency jobs in the first full validation run. `qcw engine info` shows the GPU, the launch mode and the patches the image records.
 
 ## Security on one machine
 
