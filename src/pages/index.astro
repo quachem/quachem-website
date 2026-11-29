@@ -63,6 +63,17 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             </article>
           </div>
 
+          <div class="why-ai">
+            <h3 class="why-ai-title">Why not ask your own AI assistant?</h3>
+            <p class="sub">You can, and an assistant such as Claude writes an sbatch script or a PySCF input in seconds. Quachem handles the problems you meet after that, and your assistant can use it too.</p>
+            <ul class="rows">
+              <li><h4>Bugs found once, fixed for everyone</h4><div><p>The project's validation runs found a GPU memory bug in Libxc, an intermittent failure in PySCF's CPU frequency solver, and two errors in the published GMTKN55 results pages. Quachem's engine carries a tested patch for each software bug, so every researcher's next job gets the fix. A script written from scratch meets each problem again.</p></div></li>
+              <li><h4>A record that outlasts the chat</h4><div><p>Quachem saves every project as files on your computer, records every setting and program version in each job's provenance, follows jobs across dropped SSH connections, compares isomers and spectra across many jobs, and writes a methods paragraph you can cite.</p></div></li>
+              <li><h4>Polite to your cluster</h4><div><p>One workbench service checks the Slurm queue for all your jobs at most every two minutes, so an assistant working through Quachem never polls the scheduler itself. <a href="/docs/cluster-administrators/">For cluster administrators</a> lists every command it sends.</p></div></li>
+              <li><h4>Your assistant can drive it</h4><div><p>Claude Code and other agents run Quachem through the <code>qcw</code> command line, with JSON output, and any job above your limits waits for your approval in the browser. See <a href="/docs/command-line-and-agents/">the command line and AI agents</a>.</p></div></li>
+            </ul>
+          </div>
+
           <div class="compare-wrap">
             <table class="compare">
               <caption class="card-label">Quachem at a glance</caption>
