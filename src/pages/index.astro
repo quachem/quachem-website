@@ -24,7 +24,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
     <section class="dark hero" aria-labelledby="hero-title" data-nav-until>
       <Mesh class="hero-mesh" yShift={-0.5} yScale={1.15} />
       <div class="hero-inner">
-        <a class="pill pill-dark pill-link" href="/roadmap/"><span class="dot" aria-hidden="true"></span>Version 0.1.0 · Early preview</a>
+        <a class="pill pill-dark pill-link" href="/roadmap/"><span class="dot" aria-hidden="true"></span>Early preview · Roadmap</a>
         <h1 id="hero-title" class="display hero-display">A <span class="chip">simple</span>, powerful interface for computational chemistry that is free and open source</h1>
         <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or your university's Slurm cluster. Quachem explains each result in plain language and saves your research on your computer.</p>
         <div class="actions">
@@ -112,11 +112,11 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
               <p class="counter">//_01</p>
               <h3>Draw it, paste it or look it up</h3>
               <p>Type a SMILES string, read an XYZ, MOL, SDF or PDB file, look a name up in PubChem, or draw the molecule in the 2D sketcher, and RDKit builds the 3D structure on your computer.</p>
-              <p>In the 3D editor you can set exact bond lengths, angles and dihedrals, attach fragments and symmetrise a structure. In 0.1.0 you run its commands with <code>qcw edit</code>.</p>
+              <p>The 3D editor opens inside the app from the New job form and from a finished job's structure. In it you can set exact bond lengths, angles and dihedrals, attach fragments and symmetrise a structure, and the job keeps a log of your edits. Scripts run the same commands with <code>qcw edit</code>.</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <Image src={shotNewJob} alt="The New job form: the molecule panel with name, SMILES, structure file, Draw it and PubChem lookup, and the calculation panel with the four tasks, the default method with its provisional label, and the target, which is where the job runs." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+              <Image src={shotNewJob} alt="The New job form for water: the molecule panel with name, SMILES, structure file, Draw it, Open in the 3D editor and PubChem lookup, and the calculation panel with the four tasks, the default method with its provisional label, and the stub target of the demo." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
             </figure>
           </div>
 
@@ -143,14 +143,14 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_03</p>
               <h3>Did I make what I think I made?</h3>
-              <p>Type your measured peaks or load a JCAMP-DX file, and the IR tab draws them over the predicted spectrum (<a href="/docs/check-a-structure-by-ir/">guide</a>).</p>
+              <p>Type your measured peaks or load a JCAMP-DX file, and the IR tab draws them over the predicted spectrum and saves them with the job (<a href="/docs/check-a-structure-by-ir/">guide</a>).</p>
             </div>
             <div class="card mono-card">
               <p class="card-label">Measured peaks, one per line</p>
 <pre><code>3756  asym. O-H stretch
 3657  sym. O-H stretch
 1595  H-O-H bend</code></pre>
-              <p class="card-note">The tab pairs each peak with the nearest predicted mode.</p>
+              <p class="card-note">The tab pairs each measured peak with at most one predicted mode.</p>
             </div>
           </div>
 
@@ -158,11 +158,11 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_04</p>
               <h3>Which isomer is more stable, and by how much?</h3>
-              <p>Molecules submitted together form a job set, whose page lists their electronic and Gibbs energies relative to the lowest-energy structure (<a href="/docs/rank-isomers/">guide</a>).</p>
+              <p>Molecules submitted together form a job set. Its page ranks them by Gibbs or electronic energy with a chart, overlays their IR spectra, and ranks them against your measured spectrum (<a href="/docs/rank-isomers/">guide</a>).</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <Image src={shotIsomers} alt="The C2H4O isomers job set: a relative-energy table for acetaldehyde, vinyl alcohol and ethylene oxide with E, ΔE, G and ΔG in kJ/mol, under the banner that marks the demo's placeholder data." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+              <Image src={shotIsomers} alt="The C2H4O isomers job set: a sentence naming the most stable isomer, a bar chart of the energy differences and a ranking table for acetaldehyde, vinyl alcohol and ethylene oxide, under the banner that marks the demo's placeholder data." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
             </figure>
           </div>
 
@@ -225,6 +225,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
                 <li><span>Summary</span><em>text, with references</em></li>
                 <li><span>Full result</span><em>JSON, with provenance</em></li>
                 <li><span>Frequencies</span><em>CSV or JCAMP-DX</em></li>
+                <li><span>For a paper</span><em>ZIP of a job or a job set</em></li>
                 <li><span>Project</span><em>ZIP, with METHODS.md</em></li>
               </ul>
             </div>
@@ -260,7 +261,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
           </div>
           <div class="note">
             <p class="counter">//_upstream</p>
-            <p>The engine patches a Libxc 7.1.2 bug that crashed GPU DFT under WSL2 or halved its speed, which the developers reported to <a href="https://gitlab.com/libxc/libxc/-/issues/647">Libxc</a> and <a href="https://github.com/pyscf/gpu4pyscf/issues/1067">GPU4PySCF</a>. On the main branch it also patches a PySCF 2.15.1 failure in CPU frequencies that the validation run found (<a href="https://github.com/pyscf/pyscf/pull/3689">pyscf/pyscf#3689</a>).</p>
+            <p>The engine patches a Libxc 7.1.2 bug that crashed GPU DFT under WSL2 or halved its speed, which the developers reported to <a href="https://gitlab.com/libxc/libxc/-/issues/647">Libxc</a> and <a href="https://github.com/pyscf/gpu4pyscf/issues/1067">GPU4PySCF</a>. It also patches a PySCF 2.15.1 failure in CPU frequency jobs that the validation run found, which the developers reported to <a href="https://github.com/pyscf/pyscf/issues/3688">PySCF</a> with a fix.</p>
           </div>
           <div class="actions">
             <Button href="/docs/getting-started/">Get started</Button>
