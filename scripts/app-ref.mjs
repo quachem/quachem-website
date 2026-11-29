@@ -6,7 +6,7 @@
 //     src/qchem_workbench/__init__.py at this ref.
 // RELEASING.md in the app repository lists the steps that set it after each release.
 //
-// This is the commit on main that adds docs/cli-reference.json, which the tag v0.1.0 lacks. The
-// next release tag replaces it.
-export const APP_REF = "85ce3bd97735a3ca2f8f22670b6b30e4171c2acb";
+// This is the commit on main that merges the first workstation validation run. The tag v0.1.0
+// lacks docs/cli-reference.json, so the ref stays a commit until the next release tag replaces it.
+export const APP_REF = "b7967da8916e33ca43b640488910ab29293f8b9f";
 export const APP_REPO = "quachem/quachem-workbench";

@@ -26,7 +26,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <div class="hero-inner">
         <a class="pill pill-dark pill-link" href="/roadmap/"><span class="dot" aria-hidden="true"></span>Version 0.1.0 · Early preview</a>
         <h1 id="hero-title" class="display hero-display">A <span class="chip">simple</span>, powerful interface for computational chemistry that is free and open source</h1>
-        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or your university's supercomputer. On a cluster, Quachem writes and submits the job script for the Slurm scheduler, shows the login prompts in its own window and copies the files back and forth. It explains each result in plain language and saves your research in folders on your own computer.</p>
+        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or your university's Slurm cluster. Quachem explains each result in plain language and saves your research on your computer.</p>
         <div class="actions">
           <Button href="/docs/getting-started/">Get started</Button>
           <Button href={GH} variant="secondary" external>View on GitHub</Button>
@@ -41,36 +41,34 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">Who it is for</p>
           <h2 id="who-title" class="headline">Who is this for?</h2>
-          <p class="sub">Quachem runs on your own computer, a lab workstation or your university's cluster, and saves every result as files on your computer. Nothing goes to a cloud service except an optional PubChem name lookup.</p>
           <div class="cols3">
             <article class="cell">
               <p class="counter">//_01</p>
               <h3>Researchers with cluster access</h3>
-              <p>If your university gives you time on a Slurm cluster, you can run jobs on it from a visual dashboard without writing batch scripts.</p>
+              <p>You can run jobs on your university's Slurm cluster without writing batch scripts.</p>
               <a class="more" href="/docs/remote-targets/">Remote workstations and clusters</a>
             </article>
             <article class="cell">
               <p class="counter">//_02</p>
               <h3>Anyone with unpublished compounds</h3>
-              <p>Quachem saves your structures and results on hardware you control, so you don't have to send new compounds to a third-party service.</p>
+              <p>Your structures and results stay on hardware you control.</p>
               <a class="more" href="#yours">How your research is saved</a>
             </article>
             <article class="cell">
               <p class="counter">//_03</p>
               <h3>Bench chemists, students and agents</h3>
-              <p>You can draw a molecule in the 2D sketcher, check it against your measured IR spectrum, or let an AI agent submit jobs through <code>qcw</code> that wait for your approval.</p>
+              <p>You can draw a molecule, check it against your measured IR spectrum, or let an AI agent submit jobs that wait for your approval.</p>
               <a class="more" href="/docs/first-calculation/">Your first calculation</a>
             </article>
           </div>
 
           <div class="why-ai">
             <h3 class="why-ai-title">Why not ask your own AI assistant?</h3>
-            <p class="sub">You can, and an assistant such as Claude writes an sbatch script or a PySCF input in seconds. Quachem handles the problems you meet after that, and your assistant can use it too.</p>
+            <p class="sub">You can, and it will write an sbatch script or a PySCF input in seconds. Quachem handles the problems that come after.</p>
             <ul class="rows">
-              <li><h4>Bugs found once, fixed for everyone</h4><div><p>The project's validation runs found a GPU memory bug in Libxc, an intermittent failure in PySCF's CPU frequency solver, and two errors in the published GMTKN55 results pages. Quachem's engine carries a tested patch for each software bug, so every researcher's next job gets the fix. A script written from scratch meets each problem again.</p></div></li>
-              <li><h4>A record that outlasts the chat</h4><div><p>Quachem saves every project as files on your computer, records every setting and program version in each job's provenance, follows jobs across dropped SSH connections, compares isomers and spectra across many jobs, and writes a methods paragraph you can cite.</p></div></li>
-              <li><h4>Polite to your cluster</h4><div><p>One workbench service checks the Slurm queue for all your jobs at most every two minutes, so an assistant working through Quachem never polls the scheduler itself. <a href="/docs/cluster-administrators/">For cluster administrators</a> lists every command it sends.</p></div></li>
-              <li><h4>Your assistant can drive it</h4><div><p>Claude Code and other agents run Quachem through the <code>qcw</code> command line, with JSON output, and any job above your limits waits for your approval in the browser. See <a href="/docs/command-line-and-agents/">the command line and AI agents</a>.</p></div></li>
+              <li><h4>Bugs found once, fixed for everyone</h4><div><p>The engine carries tested patches for bugs the project found in Libxc and PySCF, which a script written from scratch meets again (<a href="#validation">details</a>).</p></div></li>
+              <li><h4>A record that outlasts the chat</h4><div><p>Every job keeps its settings and program versions and survives a dropped SSH connection.</p></div></li>
+              <li><h4>Polite to your cluster</h4><div><p>One service polls the queue for all your jobs, so an assistant using Quachem never polls the scheduler (<a href="#anywhere">how often</a>).</p></div></li>
             </ul>
           </div>
 
@@ -79,7 +77,6 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
               <caption class="card-label">Quachem at a glance</caption>
               <tbody>
                 <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or your university's Slurm cluster</td></tr>
-                <tr><th scope="row">Where results are saved</th><td>Readable files in a folder on your computer</td></tr>
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
                 <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra and isomer energies</td></tr>
@@ -87,7 +84,6 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
               </tbody>
             </table>
           </div>
-          <p class="sub small">Version 0.1.0 is an early preview, released in November 2026, and more calculations are on the way.</p>
         </div>
       </section>
 
@@ -96,41 +92,12 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">The app</p>
           <h2 id="app-title" class="headline">A finished job, <span class="chip">ready</span> to read</h2>
-          <p class="sub">When you open a finished job, the page shows its summary, structure, IR spectrum, exports and provenance on separate tabs. The provenance is the record of every setting the job used and where each value came from. In this example, three measured bands of water are drawn as dashed lines over the predicted spectrum.</p>
+          <p class="sub">A finished job shows its summary, structure, IR spectrum, exports and provenance, the record of every setting and its source.</p>
           <figure class="frame frame-lg">
             <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
             <Image src={shotIr} alt="The IR spectrum tab of a finished water job: the scale factor, line width and range controls, three measured peaks typed in, and the predicted spectrum with the measured peaks drawn as dashed lines." widths={[720, 1440]} sizes="(max-width: 1240px) 100vw, 1160px" loading="eager" />
           </figure>
-          <p class="caption">This screenshot comes from the workbench's demo service, which fills in placeholder values without running a calculation. The app labels every demo result as placeholder data.</p>
-        </div>
-      </section>
-
-      <!-- How easy it is -->
-      <section class="band" id="how" aria-labelledby="how-title">
-        <div class="col">
-          <p class="pill">How it works</p>
-          <h2 id="how-title" class="headline">Three <span class="chip">steps</span></h2>
-          <ol class="cols3 steps">
-            <li class="cell">
-              <p class="counter">//_01</p>
-              <h3>Draw or paste a molecule</h3>
-              <p>Use a SMILES string, a structure file, a PubChem name or the sketcher.</p>
-            </li>
-            <li class="cell">
-              <p class="counter">//_02</p>
-              <h3>Choose a method</h3>
-              <p>Keep the default method or pick another, then choose whether the job runs on your computer, a workstation or a cluster.</p>
-            </li>
-            <li class="cell">
-              <p class="counter">//_03</p>
-              <h3>Read the result</h3>
-              <p>Follow the optimisation step by step, then read the summary, the spectrum and the methods paragraph.</p>
-            </li>
-          </ol>
-          <div class="actions">
-            <Button href="/docs/getting-started/">Get started</Button>
-            <Button href="/docs/first-calculation/" variant="secondary">Your first calculation</Button>
-          </div>
+          <p class="caption">The screenshot comes from the demo service, which fills in placeholder values and labels them as such.</p>
         </div>
       </section>
 
@@ -139,13 +106,13 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">01 · Easy to use</p>
           <h2 id="easy-title" class="headline">Answers to <span class="chip">lab</span> questions</h2>
-          <p class="sub">You can draw, paste or look up a molecule, pick a method whose caveats are explained in plain language, and get answers to the questions that come up at the bench. Quachem is designed for molecules of up to a few dozen atoms. UV-Vis spectra, NMR shifts and transition-state searches are planned for version 1.0, and molecular dynamics, docking and protein calculations come after it, as the <a href="/roadmap/">roadmap</a> describes.</p>
+          <p class="sub">Quachem answers the questions that come up at the bench, for molecules of up to a few dozen atoms.</p>
           <div class="feature">
             <div class="feature-text">
               <p class="counter">//_01</p>
               <h3>Draw it, paste it or look it up</h3>
-              <p>Type a SMILES string, read an XYZ, MOL, SDF or PDB file, look a name up in PubChem, or draw the molecule in the 2D sketcher. The RDKit library builds the 3D structure on your computer. A PubChem lookup is the only step that sends anything off your computer, so the form shows a notice beside it, and you can turn lookup off in the settings.</p>
-              <p>In the 3D editor, which is built on three.js, you can set bond lengths, angles and dihedral angles to exact values, attach fragments, find a structure's point group and symmetrise it. You can also type every edit as a command. In version 0.1.0 you can run the editor's commands with <code>qcw edit</code>, and the <a href="/roadmap/">usability pass in progress</a> plans to open the browser editor inside the app.</p>
+              <p>Type a SMILES string, read an XYZ, MOL, SDF or PDB file, look a name up in PubChem, or draw the molecule in the 2D sketcher, and RDKit builds the 3D structure on your computer.</p>
+              <p>In the 3D editor you can set exact bond lengths, angles and dihedrals, attach fragments and symmetrise a structure. In 0.1.0 you run its commands with <code>qcw edit</code>.</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -157,7 +124,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_02</p>
               <h3>Methods with their caveats in plain language</h3>
-              <p>The form describes each method in a sentence that a non-specialist can follow. It also marks the default method as provisional, which means a chemist collaborator has not yet reviewed that choice.</p>
+              <p>The form describes each method in a sentence a non-specialist can follow, and marks the default as provisional until a chemist has reviewed it.</p>
             </div>
             <div class="card methods">
               <p class="card-label">Methods offered</p>
@@ -176,14 +143,14 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_03</p>
               <h3>Did I make what I think I made?</h3>
-              <p>Compare the predicted IR spectrum with what your instrument measured. On the IR spectrum tab, you can type your measured peaks or load a JCAMP-DX file, set a scale factor and line width, and download the spectrum as CSV or JCAMP-DX.</p>
+              <p>Type your measured peaks or load a JCAMP-DX file, and the IR tab draws them over the predicted spectrum (<a href="/docs/check-a-structure-by-ir/">guide</a>).</p>
             </div>
             <div class="card mono-card">
               <p class="card-label">Measured peaks, one per line</p>
 <pre><code>3756  asym. O-H stretch
 3657  sym. O-H stretch
 1595  H-O-H bend</code></pre>
-              <p class="card-note">The tab pairs each measured peak with the nearest predicted mode to help you read the spectrum.</p>
+              <p class="card-note">The tab pairs each peak with the nearest predicted mode.</p>
             </div>
           </div>
 
@@ -191,7 +158,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_04</p>
               <h3>Which isomer is more stable, and by how much?</h3>
-              <p>When you submit several molecules together, they form a job set. The set's page compares their electronic and Gibbs energies in kJ/mol, kcal/mol or eV, relative to the lowest-energy structure. The table names the method and basis set, because energies are comparable only when they come from the same method and basis set.</p>
+              <p>Molecules submitted together form a job set, whose page lists their electronic and Gibbs energies relative to the lowest-energy structure (<a href="/docs/rank-isomers/">guide</a>).</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -199,23 +166,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             </figure>
           </div>
 
-          <div class="cols3">
-            <article class="cell">
-              <p class="counter">//_05</p>
-              <h3>Is this a real minimum?</h3>
-              <p>An optimisation-then-frequencies job checks that the optimised structure is a minimum before it reports frequencies. If the structure is a saddle point, the result is marked NOT A MINIMUM.</p>
-            </article>
-            <article class="cell">
-              <p class="counter">//_06</p>
-              <h3>Geometry, dipole and orbitals for a paper</h3>
-              <p>A finished job gives the optimised geometry, the dipole moment and the orbital energies, with exports you can paste into a manuscript or a table.</p>
-            </article>
-            <article class="cell">
-              <p class="counter">//_07</p>
-              <h3>Where does a setting come from?</h3>
-              <p>The Provenance tab lists every setting a job used and the source of each value.</p>
-            </article>
-          </div>
+          <p class="sub small">An optimisation-then-frequencies job also checks that the structure is a minimum, and it marks a saddle point NOT A MINIMUM.</p>
         </div>
       </section>
 
@@ -224,19 +175,19 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">02 · From your laptop to the supercomputer</p>
           <h2 id="anywhere-title" class="headline">Use a cluster without learning <span class="chip">Slurm</span></h2>
-          <p class="sub">You use the same interface for your own computer, for a workstation that you reach over SSH and for a university cluster that uses the Slurm job scheduler. For a cluster, Quachem writes the batch script, submits it and tracks the job. Login prompts, including multi-factor codes, appear in the app window. The job keeps running if you close your laptop or lose the connection, and when you reconnect, Quachem reads the job's state and copies the results back.</p>
+          <p class="sub">For a cluster, Quachem writes and submits the batch script and tracks the job. The job keeps running if you close your laptop, and Quachem copies the results back when you reconnect.</p>
           <div class="cols3">
-            <div class="cell"><p class="counter">//_GPU</p><h3>Your computer, GPU or CPU</h3><p>If your computer has an NVIDIA GPU, GPU4PySCF runs the calculation on it inside the engine container, on Linux or on Windows with Docker Desktop. Otherwise, PySCF runs the calculation on the CPU.</p></div>
-            <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine that you reach over SSH, inside Docker or Apptainer containers.</p></div>
-            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Password, Duo and device-code sign-in prompts appear in the workbench window, and Quachem checks the queue for you.</p></div>
+            <div class="cell"><p class="counter">//_GPU</p><h3>Your computer, GPU or CPU</h3><p>GPU4PySCF runs the job on an NVIDIA GPU, or PySCF runs it on the CPU.</p></div>
+            <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine over SSH, in Docker or Apptainer.</p></div>
+            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Login and Duo prompts appear in the app.</p></div>
           </div>
-          <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> per target at most every two minutes. <a href="/docs/cluster-administrators/">For cluster administrators</a> lists every command it runs on a login node.</p>
+          <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> at most every two minutes (<a href="/docs/cluster-administrators/">for cluster administrators</a>).</p>
           <div class="timings">
             <p class="card-label">Recorded timings, optimisation then frequencies</p>
             <dl>
               <div><dt>3 min 22 s</dt><dd>Water with r2SCAN-3c on the CPU. <a href={blob("docs/walkthroughs/README.md")}>Recorded walkthroughs</a>, 25 November 2026.</dd></div>
-              <div><dt>46 s</dt><dd>Ethanol with B3LYP-D3(BJ)/def2-SVP on an NVIDIA GeForce RTX 3070 under WSL2, as the median of three runs. <a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>Engine evidence</a>, 26 November 2026.</dd></div>
-              <div><dt>35 s</dt><dd>The same ethanol job on an NVIDIA A100 (40 GB) in a rented cloud machine, as the median of three runs. <a href={blob("docs/evidence/2026-11-26-libxc-a100/README.md")}>Engine evidence</a>, 27 November 2026.</dd></div>
+              <div><dt>46 s</dt><dd>Ethanol with B3LYP-D3(BJ)/def2-SVP on an RTX 3070 under WSL2, median of three runs. <a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>Engine evidence</a>, 26 November 2026.</dd></div>
+              <div><dt>35 s</dt><dd>The same job on an A100 (40 GB) cloud machine, median of three runs. <a href={blob("docs/evidence/2026-11-26-libxc-a100/README.md")}>Engine evidence</a>, 27 November 2026.</dd></div>
             </dl>
           </div>
           <div class="terminal" role="group" aria-label="Command-line example">
@@ -248,8 +199,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
 <span class="c"># the guide written for agents and scripts</span>
 <span class="p">$</span> qcw guide</code></pre>
           </div>
-          <p class="sub">The command line prints JSON for scripts and AI agents to read.</p>
-          <p class="sub small">If a job submitted from the command line exceeds your approval limits, it waits until you approve it in the browser. The command line cannot approve jobs.</p>
+          <p class="sub small">Scripts and AI agents read the JSON output, and a command-line job above your approval limits waits until you approve it in the browser (<a href="/docs/command-line-and-agents/">the command line and AI agents</a>).</p>
           <div class="actions">
             <Button href="/docs/getting-started/">Get started</Button>
             <Button href="/docs/remote-targets/" variant="secondary">Remote workstations and clusters</Button>
@@ -266,7 +216,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_01</p>
               <h3>One folder, one ZIP</h3>
-              <p>Each project is a folder of readable files, with inputs, results, provenance and raw engine output. You can export a project as one ZIP archive, which a colleague can add to their own workbench. Quachem sends nothing to a cloud service, and the only lookup that leaves your computer is the optional PubChem name search.</p>
+              <p>Each project is a folder of inputs, results, provenance and raw engine output, and it exports as one ZIP. Nothing leaves your computer except the optional PubChem name lookup.</p>
             </div>
             <div class="card methods">
               <p class="card-label">Files you can download</p>
@@ -291,7 +241,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_01</p>
               <h3>A methods paragraph and references for your paper</h3>
-              <p>For every finished job, Quachem writes a methods paragraph that names the program versions, method, basis set, grid, convergence thresholds, optimiser and device, followed by numbered references. You can copy it with one button.</p>
+              <p>Quachem writes a methods paragraph for every finished job, naming the program versions, method, basis set, grid, thresholds, optimiser and device, with numbered references.</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -301,16 +251,16 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
           </div>
 
           <div id="validation" class="vsub">
-          <p class="sub">Quachem marks its default method, basis set and convergence settings as provisional until a chemist collaborator has reviewed them, and the Provenance tab records the source of each one. The project treats checking the app's accuracy as seriously as building the app. The validation suite runs every job through the workbench itself, downloads each reference file from its original source and verifies its checksum, and cites every value it compares against. The <a href="/docs/validation-results/">results of the first full run</a> give the numbers for every tier, together with the engine image digest, an exact fingerprint of the engine software, for every job.</p>
+          <p class="sub">The validation suite runs its jobs through the workbench and compares them with cited reference data. In the <a href="/docs/validation-results/">first full run</a>, all seven reproductions of published GMTKN55 results passed.</p>
           <div class="cols2 tiers">
-            <div class="cell"><p class="counter">//_01</p><h3>Pipeline correctness</h3><p>The suite checks that the CPU and GPU engines agree on the same molecules, and that Hartree-Fock and DFT energies match reference values from the Psi4 test suite.</p></div>
-            <div class="cell"><p class="counter">//_02</p><h3>Published DFT results</h3><p>The suite checks that the workbench reproduces published per-reaction results from <a href="https://www.chemie.uni-bonn.de/grimme/de/software/gmtkn/gmtkn55">GMTKN55</a> (Goerigk et al., 2017) for the same functional, basis and geometry.</p></div>
-            <div class="cell"><p class="counter">//_03</p><h3>Method error</h3><p>The suite uses six GMTKN55 subsets of isomers and conformers to measure how far each method's energy rankings fall from high-level reference values.</p></div>
-            <div class="cell"><p class="counter">//_04</p><h3>Experiment</h3><p>The suite compares scaled frequencies with the gas-phase fundamental frequencies in the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/NSRDS/nbsnsrds39.pdf">NIST Shimanouchi tables</a> (NSRDS-NBS 39), and geometries and dipole moments with <a href="https://cccbdb.nist.gov/">NIST CCCBDB</a>.</p></div>
+            <div class="cell"><p class="counter">//_01</p><h3>Pipeline correctness</h3><p>The suite checks that the CPU and GPU engines agree and that energies match the Psi4 test suite.</p></div>
+            <div class="cell"><p class="counter">//_02</p><h3>Published DFT results</h3><p>The suite checks the workbench against published <a href="https://www.chemie.uni-bonn.de/grimme/de/software/gmtkn/gmtkn55">GMTKN55</a> results (Goerigk et al., 2017).</p></div>
+            <div class="cell"><p class="counter">//_03</p><h3>Method error</h3><p>The suite measures each method's error on six GMTKN55 isomer and conformer subsets.</p></div>
+            <div class="cell"><p class="counter">//_04</p><h3>Experiment</h3><p>Frequencies are compared with the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/NSRDS/nbsnsrds39.pdf">NIST Shimanouchi tables</a> (NSRDS-NBS 39), and structures with <a href="https://cccbdb.nist.gov/">NIST CCCBDB</a>.</p></div>
           </div>
           <div class="note">
             <p class="counter">//_upstream</p>
-            <p>While building the GPU engine, the project's developers found that the GPU build of Libxc 7.1.2 keeps functional data in CUDA managed memory. On GPUs without concurrent managed access, which includes GPUs under WSL2, GPU DFT calculations then crash or run at about half speed. The engine includes a patch that keeps that data in host memory, and the developers reported the cause and the fix to <a href="https://gitlab.com/libxc/libxc/-/issues/647">Libxc</a> and <a href="https://github.com/pyscf/gpu4pyscf/issues/1067">GPU4PySCF</a>.</p>
+            <p>The engine patches a Libxc 7.1.2 bug that crashed GPU DFT under WSL2 or halved its speed, which the developers reported to <a href="https://gitlab.com/libxc/libxc/-/issues/647">Libxc</a> and <a href="https://github.com/pyscf/gpu4pyscf/issues/1067">GPU4PySCF</a>. On the main branch it also patches a PySCF 2.15.1 failure in CPU frequencies that the validation run found (<a href="https://github.com/pyscf/pyscf/pull/3689">pyscf/pyscf#3689</a>).</p>
           </div>
           <div class="actions">
             <Button href="/docs/getting-started/">Get started</Button>
@@ -326,7 +276,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">05 · Open source and free</p>
           <h2 id="os-title" class="headline">Free to use, built on <span class="chip">open</span> science</h2>
-          <p class="sub">Quachem Workbench is released under the Apache License 2.0, with no licence fees. It builds on these open-source projects:</p>
+          <p class="sub">Quachem is released under the Apache License 2.0 and builds on these projects:</p>
           <ul class="stack">
             <li><a href="https://pyscf.org/">PySCF</a><span>electronic structure on the CPU</span></li>
             <li><a href="https://github.com/pyscf/gpu4pyscf">GPU4PySCF</a><span>the same methods on NVIDIA GPUs</span></li>
@@ -334,7 +284,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <li><a href="https://www.rdkit.org/">RDKit</a><span>structures, force fields and chemistry checks</span></li>
             <li><a href="https://github.com/epam/ketcher">Ketcher</a><span>the 2D sketcher</span></li>
           </ul>
-          <p class="sub">The repository records the licence of every dependency and the reason for every decision. Bug reports, chemistry reviews and code are all welcome.</p>
+          <p class="sub">The repository records every dependency's licence and the reason for every decision.</p>
           <div class="actions">
             <Button href="/docs/developers/contributing/">How to contribute</Button>
             <Button href={blob("docs/decisions.md")} variant="secondary" external>Read the decision record</Button>
@@ -348,7 +298,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <Mesh class="closing-mesh" yShift={-0.3} />
       <div class="closing-inner">
         <h2 id="closing-title" class="display">Bring your own <span class="chip">molecule</span></h2>
-        <p class="lede">Install the workbench, and try the interface with the demo service before you build the engine. Version 0.1.0 is an early preview, and the project would like chemists to <a href="/docs/chemistry-review/">check its chemistry defaults</a>.</p>
+        <p class="lede">You can try the interface with the demo service before you build the engine.</p>
         <div class="actions center">
           <Button href="/docs/getting-started/">Get started</Button>
           <Button href={GH} variant="secondary" external>View on GitHub</Button>
