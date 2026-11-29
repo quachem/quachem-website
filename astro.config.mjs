@@ -34,6 +34,7 @@ export default defineConfig({
             { label: "The command line and AI agents", link: "/docs/command-line-and-agents/" },
             { label: "Check the chemistry", link: "/docs/chemistry-review/" },
             { label: "How Quachem is built", link: "/docs/how-it-is-built/" },
+            { label: "Validation results", link: "/docs/validation-results/" },
           ],
         },
         {
