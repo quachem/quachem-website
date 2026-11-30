@@ -81,7 +81,8 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
           <h2 id="next-title" class="headline">Planned before <span class="chip">1.0</span></h2>
           <ul class="rows">
             <li><h3>UV-Vis spectra</h3><div><p>Predicted UV-Vis spectra to compare with measured ones. It comes first (<a href={blob("docs/superpowers/plans/2026-11-28-uv-vis.md")}>plan</a>).</p></div></li>
-            <li><h3>NMR shifts</h3><div><p>Predicted chemical shifts to compare with a measured spectrum. It comes second (<a href={blob("docs/superpowers/plans/2026-11-28-nmr.md")}>plan</a>).</p></div></li>
+            <li><h3>A job as a PySCF script</h3><div><p>The workbench will save any job as the PySCF script that runs the same calculation, so you can read what it did and change the script yourself. It comes after UV-Vis.</p></div></li>
+            <li><h3>NMR shifts</h3><div><p>Predicted chemical shifts to compare with a measured spectrum. It comes after the script export (<a href={blob("docs/superpowers/plans/2026-11-28-nmr.md")}>plan</a>).</p></div></li>
             <li><h3>Transition-state searches</h3><div><p>Reaction barriers, with a check that each transition state has exactly one imaginary frequency. It comes third (<a href={blob("docs/superpowers/plans/2026-11-28-transition-states.md")}>plan</a>).</p></div></li>
             <li><h3>An installer</h3><div><p>Packaged releases will need no Git, Node.js or source checkout.</p></div></li>
             <li><h3>A smaller engine image</h3><div><p>The engine image takes about half an hour to build the first time, and a smaller one is planned.</p></div></li>
@@ -112,6 +113,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>Molecular dynamics</h3><div><p>How a molecule or solvated system moves over time, with force fields.</p></div></li>
             <li><h3>Docking</h3><div><p>Placing a small molecule in a protein's binding pocket and scoring the fit.</p></div></li>
             <li><h3>Protein calculations</h3><div><p>Large biomolecules, with molecular dynamics or mixed quantum and classical methods.</p></div></li>
+            <li><h3>Your own PySCF scripts</h3><div><p>A job that runs a PySCF script you wrote, on your computer, a workstation or a cluster, with its files, logs and engine version kept in the job record. A script that an AI agent submits waits for your approval.</p></div></li>
             <li><h3>Larger molecules</h3><div><p>The workbench is designed for up to a few dozen atoms, and the project is looking at what more would need.</p></div></li>
           </ul>
           <div class="actions">
