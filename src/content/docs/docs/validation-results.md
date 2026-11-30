@@ -41,10 +41,10 @@ Here the workbench repeats calculations that the GMTKN55 authors published, with
 | r²SCAN-3c | ACONF | 15 of 15 | 0.07 | 0.07 | pass |
 | r²SCAN-3c | SCONF | 17 of 17 | 0.35 | 0.34 | pass |
 | r²SCAN-3c | BUT14DIOL | 64 of 64 | 0.17 | 0.18 | pass |
-| r²SCAN-3c | Amino20x4 | 79 of 79 (1 left out) | 0.20 | 0.20 | pass |
+| r²SCAN-3c | Amino20x4 | 80 of 80 | 0.20 | 0.20 | pass |
 | PBE0-D3(BJ)/def2-QZVP | ACONF | 15 of 15 | 0.06 | 0.06 | pass |
 
-Reaction 1 of Amino20x4 is left out of the per-reaction comparison because the project treats one cell of the published results page as a transcription error, and it stays in the MAD. The open findings below explain it.
+The run found two errors on the GMTKN55 r²SCAN-3c results pages: the ACONF page's reference column held r²SCAN-3c's own values, and the Amino20x4 page printed −0.92 kcal/mol for reaction 1 where its summary rows implied a value near zero. The GMTKN55 maintainers corrected both pages on 30 November 2026 after the project's report, and the table above is scored against the corrected pages ([rescored report](https://github.com/quachem/quachem-workbench/tree/main/docs/evidence/2026-11-28-validation-workstation/a1-rescored-2026-11-30)).
 
 ## CPU against GPU (tier A0)
 
@@ -83,7 +83,6 @@ These results need a chemist's review, and the project has not changed any defau
 
 - **The ωB97X-3c scale factor.** The fitted factor for ωB97X-3c/vDZP, 0.9374, is the lowest of the DFT methods, and its unscaled MAD of 112.2 cm⁻¹ is almost twice that of the other DFT methods. The project found no published factor for ωB97X-3c to compare it with.
 - **CPU and GPU frequencies that differ by more than 0.5 cm⁻¹.** Seven of the 40 frequency comparisons in tier A0 differ by more than the tolerance of 0.5 cm⁻¹, by 0.504 to 1.150 cm⁻¹ in the mode that differs most: acetylene, formaldehyde and formic acid with B3LYP-D3(BJ), hydrogen cyanide and formic acid with PBE0-D3(BJ), and acetylene and ethylene with ωB97X-3c. The energies and gradients of the same jobs agree inside their tolerances, and the tolerance itself is provisional.
-- **One cell of a GMTKN55 results page.** The r²SCAN-3c results page for Amino20x4 prints a deviation of −0.92 kcal/mol for reaction 1 (ALA_xag to ALA_xac), while the page's own summary rows match a deviation near zero. The workbench's deviation for that reaction is −0.013 kcal/mol. The project treats the cell as a transcription error, which the r²SCAN-3c paper's supporting information or the GMTKN55 maintainers could confirm.
 - **Two Shimanouchi values.** Carbon dioxide mode 1 is a deperturbed Fermi-resonance value, and allene mode 4 is printed at 865 cm⁻¹ in the gas IR column for a mode that is IR-inactive in the molecule's D2d symmetry. Both are kept as printed and enter every fit.
 
 ## Problems the run found
