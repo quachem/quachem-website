@@ -54,7 +54,7 @@ You do not need a C compiler, because the engine and its compiled libraries are 
    uv run qcw engine build
    ```
 
-   The command builds the engine image, whose tag is `qcw-engine:` followed by the workbench's version. The first build compiles the engine's libraries and takes about half an hour. Later builds reuse the cached steps.
+   The command builds the engine image, tagged `qcw-engine:` followed by the engine's own version. That version changes only when the engine changes, so a new release of the workbench needs a new build only when its release notes say so. The first build compiles the engine's libraries and takes about half an hour. Later builds reuse the cached steps.
 
 5. Check which GPU the engine can use:
 
