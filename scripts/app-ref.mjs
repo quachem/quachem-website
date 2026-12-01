@@ -3,7 +3,8 @@
 //   - make-chemistry-review.mjs builds the chemistry review page from docs/chemist-review.md at
 //     this ref;
 //   - check-docs.mjs compares the docs against docs/cli-reference.json and the version in
-//     src/qchem_workbench/__init__.py at this ref.
+//     src/qchem_workbench/__init__.py at this ref, and requires every link into the app's files
+//     to name this ref (or main, without a line anchor).
 // RELEASING.md in the app repository lists the steps that set it after each release.
 export const APP_REF = "v0.2.1";
 export const APP_REPO = "quachem/quachem-workbench";
