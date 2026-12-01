@@ -9,7 +9,7 @@ Quachem Workbench submits a researcher's calculations to Slurm over SSH, from a 
 
 One aim of the workbench is to reduce the load that researchers' programs put on a cluster. More people now let AI agents or scripts submit several jobs at once, and each of those programs would otherwise poll the scheduler on its own. The workbench's service polls once per target for all of the researcher's unfinished jobs, with one `squeue -u` and one `sacct -j` for the jobs that left the queue, at most every 120 s and backing off to 600 s while nothing changes ([the polling schedule](#the-polling-schedule)). Agents and scripts submit and read jobs through the `qcw` command line, which talks only to that service, so they never run Slurm commands themselves. A command-line submission above the researcher's limits waits for approval in the workbench window ([the command line and AI agents](#the-command-line-and-ai-agents)).
 
-The workbench leaves scheduling to Slurm. It hands a delayed start to Slurm with `sbatch --begin` ([commands](#commands-on-the-login-node)), gives each job the time limit the researcher set ([the batch job](#the-batch-job)), and keeps at most 4 jobs per target with Slurm by default ([the numbers](#the-numbers)). It builds the engine image in a Slurm job on a compute node ([the image build](#the-apptainer-image-build)).
+The workbench leaves scheduling to Slurm. It hands a delayed start to Slurm with `sbatch --begin` ([commands](#commands-on-the-login-node)), gives each job the time limit the researcher set ([the batch job](#the-batch-job)), and keeps no more jobs with Slurm at once than the target's limit, which the researcher sets ([the numbers](#the-numbers)). It builds the engine image in a Slurm job on a compute node ([the image build](#the-apptainer-image-build)).
 
 ## The numbers
 
@@ -22,7 +22,7 @@ The workbench leaves scheduling to Slurm. It hands a delayed start to Slurm with
 | SSH connections per target | one interactive login, plus one to an automation host if configured | [`remote/hub.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/remote/hub.py#L1-L16) |
 | SSH keepalive | every 30 s, dead after 4 missed replies | [`remote/session.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/remote/session.py#L43-L44) |
 | Command timeout | 60 s; a timeout closes only that channel | [`jobs/targets.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/jobs/targets.py#L190) |
-| Jobs held by Slurm at once | 4 by default (`--max-concurrent`), one `sbatch` per job | [`cli/admin_cmds.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/cli/admin_cmds.py#L578) |
+| Jobs held by Slurm at once | the target's limit (`--max-concurrent`, 4 when the target is added with `qcw targets add-slurm`), one `sbatch` per job | [`cli/admin_cmds.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/cli/admin_cmds.py#L578) |
 | Automatic reconnection | off by default | [`jobs/targets.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/jobs/targets.py#L182) |
 | Image build job | 4 CPUs, 8 GB, 2 hours, in the target's partition and account | [`remote/images.py`](https://github.com/quachem/quachem-workbench/blob/v0.2.1/src/qchem_workbench/remote/images.py#L85) |
 
