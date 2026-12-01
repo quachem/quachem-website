@@ -7,6 +7,11 @@
 // `qcw ...` invocations in fenced code blocks, backtick code spans and <code> elements, and
 // reports each command or option the reference does not list. It also reports each app version
 // that a page names and that differs from the version at APP_REF.
+// Every link into the app repository's files (github.com/<APP_REPO>/blob/<ref>/... or /tree/...)
+// must name APP_REF, so its line numbers match the release the site describes; a link without a
+// line anchor may also name main. The script downloads each file such a link names at APP_REF and
+// reports a missing file or a line anchor past the file's end. Folder (/tree/) links at APP_REF
+// are not fetched.
 // Run it with `npm run check-docs`. It exits 1 and lists file:line for each problem.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -126,9 +131,46 @@ for (const file of files) {
   });
 }
 
+// Links into the app repository's files.
+const APP_LINK = new RegExp(String.raw`github\.com/${APP_REPO}/(blob|tree)/([^/\s)"'>]+)/([^\s)"'>#?]+)(?:#L(\d+)(?:-L(\d+))?)?`, "g");
+const lineCounts = new Map();
+/** The number of lines of the app's file at APP_REF, or null when the file is not there. */
+const lineCountAtRef = (path) => {
+  if (!lineCounts.has(path)) {
+    lineCounts.set(path, fetchAtRef(path).then((t) => t.replace(/\n$/, "").split("\n").length,
+      (e) => { if (/HTTP 404/.test(e.message)) return null; throw e; }));
+  }
+  return lineCounts.get(path);
+};
+let appLinks = 0;
+const pendingLinks = [];
+for (const file of files) {
+  const lines = readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+  lines.forEach((l, i) => {
+    for (const [, kind, ref, path, start, end] of l.matchAll(APP_LINK)) {
+      appLinks++;
+      if (ref !== APP_REF && !(ref === "main" && !start)) {
+        report(file, i + 1, start
+          ? `links to ${path} at ${ref} with a line anchor; line-anchored links must name ${APP_REF}`
+          : `links to ${path} at ${ref}; name ${APP_REF} (or main, without a line anchor)`);
+        continue;
+      }
+      if (ref !== APP_REF || kind !== "blob") continue;
+      pendingLinks.push(lineCountAtRef(path).then((count) => {
+        const last = Number(end ?? start);
+        if (count === null) report(file, i + 1, `links to ${path}, which ${APP_REF} does not have`);
+        else if (start && (last > count || last < Number(start))) {
+          report(file, i + 1, `links to ${path}#L${start}${end ? `-L${end}` : ""}, but ${path} has ${count} lines at ${APP_REF}`);
+        }
+      }));
+    }
+  });
+}
+await Promise.all(pendingLinks);
+
 if (problems.length) {
   console.error(`check-docs: ${problems.length} problem(s) against the app at ${APP_REF}:`);
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log(`check-docs: ${invocations} qcw invocations in ${files.length} files match the CLI reference; versions match ${appVersion} at ${APP_REF}.`);
+console.log(`check-docs: ${invocations} qcw invocations in ${files.length} files match the CLI reference; versions match ${appVersion} at ${APP_REF}; ${appLinks} links into the app name ${APP_REF} or main and fit the files at ${APP_REF}.`);

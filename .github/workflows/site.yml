@@ -28,5 +28,6 @@ jobs:
       - run: git diff --exit-code -- src/content/docs/docs/chemistry-review.md
       - run: npm run check-links
       # Compares every qcw command and option, and every app version, in the pages with
-      # docs/cli-reference.json and the version in the app repository at APP_REF.
+      # docs/cli-reference.json and the version in the app repository at APP_REF, and checks
+      # that every link into the app's files names APP_REF and fits the file there.
       - run: npm run check-docs
