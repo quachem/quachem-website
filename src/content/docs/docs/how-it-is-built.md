@@ -18,12 +18,12 @@ The workbench's own code takes your molecule and settings, writes the job, runs 
 
 ## How the code is written and checked
 
-The project lead decides what the workbench does, writes the specification, and uses the app by hand to find what is wrong or unclear. The AI assistant writes code to a written plan, one task at a time. A separate AI review reads each group of changes against the plan before it is merged, and the fixes go through review again. The project lead decides every question that changes what a researcher sees or depends on.
+The developer decides what the workbench does and how it works, writes the specification, and uses the app by hand to find what is wrong or unclear. An AI coding assistant writes the code from a written plan, one task at a time, and records its routine technical choices in the decision record. A separate AI review checks each task against the plan, and the fixes go through review again. The developer settles the choices that are real trade-offs, in the design, the interface or the architecture. Chemistry defaults stay provisional until a chemist reviews them.
 
 The project follows these rules, which are written in its [principles](https://github.com/quachem/quachem-workbench/blob/main/docs/principles.md), with each decision and its source in the [decision record](https://github.com/quachem/quachem-workbench/blob/main/docs/decisions.md):
 
 - **A capability is stated only after a test or benchmark shows it,** and the claim names that test or benchmark. The [roadmap](/roadmap/#now) lists what has been tested and how.
-- **Tests check what looking cannot:** numerical results, data handling, job state and security. Every push to the main branch runs the test suites on Linux, Windows and macOS, and runs the cluster code against a Slurm cluster in containers.
+- **Tests check what looking cannot:** numerical results, data handling, job state and security. Every pull request runs the test suites on Linux, Windows and macOS and runs the cluster code against a Slurm cluster in containers, and a change is merged only when they pass.
 - **The engine tests run on real GPUs.** On an RTX 3070 and on an A100, the GPU energies of water matched the CPU energies to 7.4e-12 hartree or better for LDA, PBE, B3LYP, PBE0 and r2SCAN, and to 6.1e-9 hartree for ωB97X-V.
 - **Every chemistry default is provisional** until a chemist has reviewed it. Each default records its source, and the [chemistry review checklist](/docs/chemistry-review/) lists them all.
 - **Validation is a deliverable.** The validation suite compares the workbench's energies with the GMTKN55 benchmark and its frequencies with the NIST gas-phase fundamentals. The [validation results](/docs/validation-results/) page gives the numbers of the first full run, with the engine image of every job, and the [validation page](/docs/developers/validation/) describes the method.
