@@ -37,6 +37,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h4>Six methods</h4><div><p>r2SCAN-3c (the provisional default, which runs on the CPU only for now), B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-3c, ωB97X-V (GPU needed for optimisations and frequencies) and Hartree-Fock.</p></div></li>
             <li><h4>Where jobs run</h4><div><p>Your computer (NVIDIA GPU or CPU), a Linux workstation over SSH, or a Slurm cluster, which you can add from the New job form (<a href="/docs/remote-targets/">guide</a>).</p></div></li>
             <li><h4>Results</h4><div><p>IR spectra compared with your measured peaks, which the workbench saves with the job. A job set ranks its isomers by energy, overlays their IR spectra and ranks them against your measured spectrum. Every job has a methods paragraph with references.</p></div></li>
+            <li><h4>UV-Vis spectra</h4><div><p>Excited-state calculations (TDDFT, TDA, TDHF or CIS) from a job file, with the broadened spectrum exported as CSV or JCAMP-DX by the API and the command line (<a href="/docs/uv-vis-spectra/">guide</a>). The interface has no UV-Vis tab yet, and the results are not yet validated against reference data.</p></div></li>
             <li><h4>Exports</h4><div><p>A ZIP for a paper from a job or a whole job set, XYZ, a text summary, JSON with provenance, CSV or JCAMP-DX frequencies, and a project ZIP with METHODS.md.</p></div></li>
             <li><h4>Command line</h4><div><p><code>qcw</code> may ask a person before a consequential step, and it never asks an agent or a script, which read its JSON. A job above your approval limits waits for you in the browser with its own reason (<a href="/docs/command-line-and-agents/">guide</a>).</p></div></li>
           </ul>
@@ -80,8 +81,8 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
           <p class="pill">Next</p>
           <h2 id="next-title" class="headline">Planned before <span class="chip">1.0</span></h2>
           <ul class="rows">
-            <li><h3>UV-Vis spectra</h3><div><p>Predicted UV-Vis spectra to compare with measured ones. It comes first (<a href={blob("docs/superpowers/plans/2026-11-28-uv-vis.md")}>plan</a>).</p></div></li>
-            <li><h3>A job as a PySCF script</h3><div><p>The workbench will save any job as the PySCF script that runs the same calculation, so you can read what it did and change the script yourself. It comes after UV-Vis.</p></div></li>
+            <li><h3>UV-Vis in the interface, and its validation</h3><div><p>The engine, job files, API and command line already compute and export UV-Vis spectra (<a href="/docs/uv-vis-spectra/">guide</a>). A UV-Vis tab in the interface and a comparison with published reference data are still to come (<a href={blob("docs/superpowers/plans/2026-11-28-uv-vis.md")}>plan</a>).</p></div></li>
+            <li><h3>A job as a PySCF script</h3><div><p>The workbench will save any job as the PySCF script that runs the same calculation, so you can read what it did and change the script yourself. It comes after the UV-Vis interface work.</p></div></li>
             <li><h3>NMR shifts</h3><div><p>Predicted chemical shifts to compare with a measured spectrum. It comes after the script export (<a href={blob("docs/superpowers/plans/2026-11-28-nmr.md")}>plan</a>).</p></div></li>
             <li><h3>Transition-state searches</h3><div><p>Reaction barriers, with a check that each transition state has exactly one imaginary frequency. It comes third (<a href={blob("docs/superpowers/plans/2026-11-28-transition-states.md")}>plan</a>).</p></div></li>
             <li><h3>An installer</h3><div><p>Packaged releases will need no Git, Node.js or source checkout.</p></div></li>

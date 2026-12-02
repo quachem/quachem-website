@@ -6,5 +6,5 @@
 //     src/qchem_workbench/__init__.py at this ref, and requires every link into the app's files
 //     to name this ref (or main, without a line anchor).
 // RELEASING.md in the app repository lists the steps that set it after each release.
-export const APP_REF = "v0.2.3";
+export const APP_REF = "v0.3.0";
 export const APP_REPO = "quachem/quachem-workbench";

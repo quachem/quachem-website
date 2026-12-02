@@ -11,11 +11,13 @@ For each finished job, the workbench writes a methods paragraph with references 
 2. Read the paragraph. It names the program versions, the method, basis set, density fitting, convergence and grid settings, the optimiser and its thresholds, whether frequencies are scaled, the thermochemistry conditions, and the device the job ran on.
 3. Click the copy button in the paragraph's corner, and the one beside the numbered references below it. The button says "Copied", or tells you how to copy by hand if the browser does not allow it.
 
+For a job with a UV-Vis step, the paragraph also states the UV-Vis method, basis set, solvent model and broadening width, and warns about charge-transfer states and missing short-wavelength bands ([UV-Vis spectra](/docs/uv-vis-spectra/)).
+
 Check the paragraph against your own text before you submit your manuscript. For a job from the demo's `stub` target, the paragraph says that no calculation was run and lists no references.
 
 ## Download for a paper
 
-**Download for a paper (ZIP)** at the top of the Export tab saves one ZIP with the structure, the summary, the full result, the frequencies scaled by the factor the IR tab starts with, your measured peaks, a `METHODS.md` file with the methods paragraph and its references, and a `README.txt` that says what each file holds. `uv run qcw jobs export <job id> --out water.zip` writes the same file.
+**Download for a paper (ZIP)** at the top of the Export tab saves one ZIP with the structure, the summary, the full result, the frequencies scaled by the factor the IR tab starts with, your measured peaks, the UV-Vis files when the job has them, a `METHODS.md` file with the methods paragraph and its references, and a `README.txt` that says what each file holds. `uv run qcw jobs export <job id> --out water.zip` writes the same file.
 
 A job set's page has the same button under **Export**. Its ZIP has a folder for each molecule, every structure in one XYZ file, the energy comparison, the predicted spectra on one grid, and one methods paragraph that names every molecule. `uv run qcw sets export <set id> --out isomers.zip` writes the same file.
 

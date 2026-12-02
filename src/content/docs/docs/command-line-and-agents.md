@@ -30,7 +30,7 @@ name = "formaldehyde"
 smiles = "C=O"
 ```
 
-A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources.
+A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states ([UV-Vis spectra](/docs/uv-vis-spectra/)).
 
 ## Submit a batch and follow it
 
@@ -46,6 +46,7 @@ A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw
 3. Wait for them: `uv run qcw jobs wait <job id> <job id>`.
 4. Read a result: `uv run qcw jobs result <job id>`.
 5. Show the set: `uv run qcw sets show <set id>`.
+6. Write a UV-Vis spectrum: `uv run qcw jobs spectrum <job id> --kind uv-vis --out spectrum.csv`.
 
 ## Exit codes
 
