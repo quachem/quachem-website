@@ -26,7 +26,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <div class="hero-inner">
         <a class="pill pill-dark pill-link" href="/roadmap/"><span class="dot" aria-hidden="true"></span>Early preview · Roadmap</a>
         <h1 id="hero-title" class="display hero-display">A <span class="chip">simple</span>, powerful interface for computational chemistry that is free and open source</h1>
-        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or your university's Slurm cluster. Quachem explains each result in plain language and saves your research on your computer.</p>
+        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or on a Slurm cluster that has Apptainer. Quachem explains each result in plain language and saves your research on your computer.</p>
         <div class="actions">
           <Button href="/docs/getting-started/">Get started</Button>
           <Button href={GH} variant="secondary" external>View on GitHub</Button>
@@ -45,7 +45,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <article class="cell">
               <p class="counter">//_01</p>
               <h3>Researchers with cluster access</h3>
-              <p>You can run jobs on your university's Slurm cluster without writing batch scripts.</p>
+              <p>You can run jobs on a Slurm cluster that has Apptainer without writing batch scripts.</p>
               <a class="more" href="/docs/remote-targets/">Remote workstations and clusters</a>
             </article>
             <article class="cell">
@@ -76,7 +76,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <table class="compare">
               <caption class="card-label">Quachem at a glance</caption>
               <tbody>
-                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or your university's Slurm cluster</td></tr>
+                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster that has Apptainer</td></tr>
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
                 <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies and UV-Vis excited states with a UV-Vis spectrum tab, from the New job form, a job file or the command line</td></tr>
@@ -106,7 +106,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">01 · Easy to use</p>
           <h2 id="easy-title" class="headline">Answers to <span class="chip">lab</span> questions</h2>
-          <p class="sub">Quachem answers the questions that come up at the bench, for molecules of up to a few dozen atoms.</p>
+          <p class="sub">Quachem answers everyday lab questions, such as which isomer is more stable or whether a predicted IR spectrum matches the one you measured. It is built for small molecules of up to a few dozen atoms.</p>
           <div class="feature">
             <div class="feature-text">
               <p class="counter">//_01</p>
@@ -179,7 +179,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
           <div class="cols3">
             <div class="cell"><p class="counter">//_GPU</p><h3>Your computer, GPU or CPU</h3><p>GPU4PySCF runs the job on an NVIDIA GPU, or PySCF runs it on the CPU.</p></div>
             <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine over SSH, in Docker or Apptainer.</p></div>
-            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Login and Duo prompts appear in the app.</p></div>
+            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Quachem runs jobs in Apptainer, and login and Duo prompts appear in the app. Clusters without Apptainer are on the <a href="/roadmap/">roadmap</a>.</p></div>
           </div>
           <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> at most every two minutes (<a href="/docs/cluster-administrators/">for cluster administrators</a>).</p>
           <div class="timings">
