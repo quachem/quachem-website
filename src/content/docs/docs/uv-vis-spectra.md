@@ -1,11 +1,42 @@
 ---
 title: UV-Vis spectra
-description: Ask a job file for excited states, then export the broadened spectrum and save your measured bands from the command line.
+description: Compute excited states from the New job form or a job file, read the broadened spectrum in the UV-Vis spectrum tab, and compare it with your measured bands.
 ---
 
-The workbench can compute excited states and the UV-Vis spectrum they give. This release has no UV-Vis tab in the interface, so you configure the calculation in a job file and read it through the command line or the API. Excited states need the current engine image, so run `uv run qcw engine build` once ([Getting started from source](/docs/getting-started/)). The UV-Vis results are not yet validated against published reference data, and every default on this page is provisional until a chemist has reviewed it.
+The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `uv run qcw engine build` once ([Getting started from source](/docs/getting-started/)). The UV-Vis results are not yet validated against published reference data, and every default on this page is provisional until a chemist has reviewed it.
 
-## Ask for excited states
+## Ask for excited states in the New job form
+
+Tick **Also compute a UV-Vis spectrum** under the calculation choices. The step runs after the ground-state task, at the final structure, and the form shows these fields:
+
+![The New job form with the UV-Vis step ticked, showing the UV-Vis method, basis set, number of states, spin, approximation and solvent of the measurement](../../../assets/screens/app-new-job-uv-vis.png)
+
+- **UV-Vis method** and **Basis set**. The method is CAM-B3LYP and the basis set is def2-TZVP unless you change them, and both carry a provisional mark.
+- **Number of states**, or **Compute states down to ... nm** to ask for every state down to a wavelength.
+- **Spin**: singlet, triplet or both.
+- **Approximation**: full linear response (TDDFT) or the Tamm-Dancoff approximation.
+- **Solvent of your measurement**. Choose the solvent you measured in to compute with a continuum model of it, or leave it at gas phase.
+
+The form shows each default with its provisional mark and its source, and it writes the step into the job file. The jobs list, the job page and a job set's table name the step, for example "UV-Vis, 10 singlet states, CAM-B3LYP/def2-TZVP".
+
+## Read the UV-Vis spectrum tab
+
+A job with excited states has a **UV-Vis spectrum** tab.
+
+![The UV-Vis spectrum tab of a finished job, with the axis choice, band width and shift, two measured bands typed in as dashed lines, the predicted spectrum with a stick for each state, and the start of the state table; the banner marks the demo's placeholder data](../../../assets/screens/app-uv-vis-spectrum.png)
+
+- **Axis**: wavelength (nm), energy (eV) or wavenumber (cm⁻¹), with the range you want to see.
+- **Chart**: the broadened spectrum as a solid line and one stick for each state, drawn at its oscillator strength. The legend states the band width.
+- **States table**: one row for each state, with its wavelength, energy, oscillator strength and strongest orbital pairs. Focusing a row highlights its stick, and the row of the state under the crosshair is highlighted.
+- **Measured bands**: type one band per line (a wavelength in nm, then an optional ε and a label), or load a measured spectrum as a JCAMP-DX file or as two columns. JCAMP-DX files can use nm, µm or cm⁻¹ axes with absorbance, molar absorptivity or log ε.
+- **Band matching**: the tab pairs each measured band with the nearest computed state that is strong enough to see.
+- **Shift**: an energy shift in eV that you apply to every state. The legend and the methods paragraph state it.
+- **Gas phase or solvent**: a note under the chart says which one the computed spectrum is for, and that a continuum model leaves out vibronic structure and specific interactions such as hydrogen bonds.
+- **Downloads**: the spectrum as CSV or JCAMP-DX and the states as CSV.
+
+The app saves the band list, width, axis and shift with the job, so they are there when you reopen it.
+
+## Ask for excited states in a job file
 
 Add a `[calculation.uv_vis]` section to the job file. The step runs after the ground-state task, at the final structure:
 
@@ -43,7 +74,7 @@ For each state the result records the energy, wavelength, oscillator strength, t
 
 When the reference state is unstable for the spin that the step computes, the step fails with `ground_state_unstable`. The job keeps its ground-state results, and the job page, summary, command line, paper ZIP and project archive show them. A job set's comparison does not rank such a job and states why.
 
-## Export the spectrum and save measured bands
+## Export the spectrum and save measured bands from the command line
 
 ```sh
 uv run qcw jobs spectrum <job id> --kind uv-vis --format jcamp --out pyridine.jdx

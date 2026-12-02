@@ -30,7 +30,7 @@ name = "formaldehyde"
 smiles = "C=O"
 ```
 
-A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states ([UV-Vis spectra](/docs/uv-vis-spectra/)).
+A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)).
 
 ## Submit a batch and follow it
 
