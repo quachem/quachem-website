@@ -71,7 +71,14 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
         <div class="col">
           <p class="pill">On the main branch</p>
           <h2 id="wip-title" class="headline">Done since the <span class="chip">latest</span> release</h2>
-          <p class="sub">This section lists changes that are merged on main and will reach researchers in the next release. None are listed yet, because the latest release carries everything merged so far. Its <a href={`${GH}/releases/latest`}>release notes</a> say what changed.</p>
+          <p class="sub">These changes are merged on main and will reach researchers in the next release.</p>
+          <ul class="rows">
+            <li><h3>Jobs on Pyxis and enroot clusters</h3><div><p>The workbench runs Slurm jobs on university clusters that use Pyxis and enroot instead of Apptainer.</p></div></li>
+            <li><h3>A redesigned New job form</h3><div><p>The form has numbered sections and a summary column.</p></div></li>
+            <li><h3>Spectrum charts</h3><div><p>You can zoom a chart, drag along it, read exact values on a job set's chart and pick a colour-blind-safe palette.</p></div></li>
+            <li><h3>The Quachem Workbench look</h3><div><p>The app shows the new name and logo and uses the landing page's look. It also rebuilds an out-of-date interface when you run <code>qcw start</code>.</p></div></li>
+            <li><h3>Smaller interface fixes</h3><div><p>Long pages no longer show a double scrollbar, prose lines have a maximum width, and the copy button is smaller.</p></div></li>
+          </ul>
         </div>
       </section>
 
