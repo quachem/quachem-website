@@ -69,7 +69,7 @@ With `--json`, an error prints a `qcw.error.v1` document. `uv run qcw schemas` l
 
 1. Have the agent read the guide written for it: `uv run qcw guide`.
 2. Give its jobs an actor label with `QCW_ACTOR=my-agent` or `--actor`, which the workbench saves with each job.
-3. Set approval limits, such as the largest molecule, on the **Approvals** page. Jobs above a limit wait there for you, and the command line cannot approve jobs or change the limits.
+3. Set approval limits, such as the largest molecule, on the **Approvals** page. Jobs above a limit wait there for you, and the bell at the top of the window lists them. You can approve or reject a job there, on its own page or from its row in the job lists, and the command line cannot approve jobs or change the limits.
 
 The command line has an interactive mode for a person at a console and a non-interactive mode for agents and scripts, with the same commands, options and JSON. In the interactive mode, a command may ask before a consequential step. For example, `qcw start` offers to restart a running service whose code folder is gone or differs. A command runs in the non-interactive mode when it has an actor label, `--no-input` (or `QCW_NO_INPUT=1`) or `--json`, or when it has no console. In that mode no command asks a question. It uses the safe default and says which option changes it, or it stops with a message that names the missing option. Every command accepts `--actor` and `--no-input` before or after its name.
 

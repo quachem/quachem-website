@@ -26,7 +26,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <div class="hero-inner">
         <a class="pill pill-dark pill-link" href="/roadmap/"><span class="dot" aria-hidden="true"></span>Early preview · Roadmap</a>
         <h1 id="hero-title" class="display hero-display">A <span class="chip">simple</span>, powerful interface for computational chemistry that is free and open source</h1>
-        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or on a Slurm cluster that has Apptainer. Quachem explains each result in plain language and saves your research on your computer.</p>
+        <p class="lede">Draw or paste a molecule, choose a method, and run the calculation on your own computer or on a Slurm cluster. Quachem explains each result in plain language and saves your research on your computer.</p>
         <div class="actions">
           <Button href="/docs/getting-started/">Get started</Button>
           <Button href={GH} variant="secondary" external>View on GitHub</Button>
@@ -45,7 +45,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <article class="cell">
               <p class="counter">//_01</p>
               <h3>Researchers with cluster access</h3>
-              <p>You can run jobs on a Slurm cluster that has Apptainer without writing batch scripts.</p>
+              <p>You can run jobs on a Slurm cluster with Apptainer or with Pyxis and enroot, without writing batch scripts.</p>
               <a class="more" href="/docs/remote-targets/">Remote workstations and clusters</a>
             </article>
             <article class="cell">
@@ -76,7 +76,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <table class="compare">
               <caption class="card-label">Quachem at a glance</caption>
               <tbody>
-                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster that has Apptainer</td></tr>
+                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster with Apptainer or with Pyxis and enroot</td></tr>
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
                 <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies and UV-Vis excited states with a UV-Vis spectrum tab, from the New job form, a job file or the command line</td></tr>
@@ -116,7 +116,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <Image src={shotNewJob} alt="The New job form for water: the molecule panel with name, SMILES, structure file, Draw it, Open in the 3D editor and PubChem lookup, and the calculation panel with the four tasks, the default method with its provisional label, and the stub target of the demo." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+              <Image src={shotNewJob} alt="The New job form for water: the Molecules section with the project, the name, the SMILES string and a drawing of the molecule, and the summary of the job with its task, method, target, provisional settings and the Submit button." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
             </figure>
           </div>
 
@@ -162,7 +162,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <Image src={shotIsomers} alt="The C2H4O isomers job set: a sentence naming the most stable isomer, a bar chart of the energy differences and a ranking table for acetaldehyde, vinyl alcohol and ethylene oxide, under the banner that marks the demo's placeholder data." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+              <Image src={shotIsomers} alt="The C2H4O isomers job set: a sentence naming the most stable isomer, a bar chart of the energy differences and a ranking table for acetaldehyde, vinyl alcohol and ethylene oxide, filled with the demo's placeholder values." widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
             </figure>
           </div>
 
@@ -179,7 +179,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
           <div class="cols3">
             <div class="cell"><p class="counter">//_GPU</p><h3>Your computer, GPU or CPU</h3><p>GPU4PySCF runs the job on an NVIDIA GPU, or PySCF runs it on the CPU.</p></div>
             <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine over SSH, in Docker or Apptainer.</p></div>
-            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Quachem runs jobs in Apptainer, and login and Duo prompts appear in the app. Clusters without Apptainer are on the <a href="/roadmap/">roadmap</a>.</p></div>
+            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Quachem runs jobs in Apptainer or with Pyxis and enroot, and login and Duo prompts appear in the app.</p></div>
           </div>
           <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> at most every two minutes (<a href="/docs/cluster-administrators/">for cluster administrators</a>).</p>
           <div class="timings">

@@ -27,7 +27,7 @@ The project page opens. The workbench saves every job in the project as files in
 5. Under **Where and when**, choose the `local` target, which is your own computer. Leave **Device** as **Automatic**, which uses the GPU when it can run the method and the CPU otherwise.
 6. Click **Submit**.
 
-![The New job form with the molecule on the left and the calculation, method and target on the right](../../../assets/screens/app-new-job.png)
+![The New job form with water entered as a SMILES string in the Molecules section, and the summary of the job on the right](../../../assets/screens/app-new-job.png)
 
 ## Follow it
 
@@ -45,6 +45,6 @@ When the job finishes, the badge turns green and five tabs appear.
 - **Export** holds the methods paragraph and the downloads ([Writing up results](/docs/writing-up-results/)).
 - **Provenance** lists the engine versions, the container image, the device, and every setting the job used with its source.
 
-![The Structure tab of a finished water job, with the ball-and-stick drawing and the coordinates table; the banner that marks the demo's placeholder data is above the tabs](../../../assets/screens/app-structure.png)
+![The Structure tab of a finished water job, with the ball-and-stick drawing and the coordinates table; the banner that marks the demo's placeholder data is above the drawing](../../../assets/screens/app-structure.png)
 
 If the summary shows a red **NOT A MINIMUM** box, the structure has imaginary frequencies, or the remaining gradient is above the thresholds. Optimise it again from a slightly distorted geometry before you use its frequencies or thermochemistry.
