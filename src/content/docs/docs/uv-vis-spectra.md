@@ -7,9 +7,9 @@ The workbench can compute excited states and the UV-Vis spectrum they give. You 
 
 ## Ask for excited states in the New job form
 
-Tick **Also compute a UV-Vis spectrum** under the calculation choices. The step runs after the ground-state task, at the final structure, and the form shows these fields:
+Turn on the **UV-Vis spectrum** switch in the **Spectra** section. The step runs after the ground-state task, at the final structure, and the form shows these fields:
 
-![The New job form with the UV-Vis step ticked, showing the UV-Vis method, basis set, number of states, spin, approximation and solvent of the measurement](../../../assets/screens/app-new-job-uv-vis.png)
+![The New job form with the UV-Vis spectrum switch on, showing the UV-Vis method, basis set, number of states, spin, approximation and solvent of the measurement](../../../assets/screens/app-new-job-uv-vis.png)
 
 - **UV-Vis method** and **Basis set**. The method is CAM-B3LYP and the basis set is def2-TZVP unless you change them, and both carry a provisional mark.
 - **Number of states**, or **Compute states down to ... nm** to ask for every state down to a wavelength.
