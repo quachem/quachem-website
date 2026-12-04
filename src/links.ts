@@ -1,4 +1,4 @@
-// Links to the repository and its issue forms, shared by the landing page and the roadmap page.
+// Links to the repository and its issue forms, shared by the landing page, the roadmap page and the validation page.
 export const GH = "https://github.com/quachem/quachem-workbench";
 export const tree = (p: string) => `${GH}/tree/main/${p}`;
 export const blob = (p: string) => `${GH}/blob/main/${p}`;

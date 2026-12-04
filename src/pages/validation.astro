@@ -1,0 +1,96 @@
+---
+import Landing from "../layouts/Landing.astro";
+import Button from "../components/Button.astro";
+import Mesh from "../components/Mesh.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
+---
+<Landing
+  title="Validation: Quachem Workbench"
+  description="How Quachem Workbench checks its methods, settings, engine versions and patches against published reference data, what has been checked so far, what is in progress, and where the evidence is."
+>
+  <a class="skip" href="#main">Skip to the content</a>
+  <SiteNav />
+
+  <main id="main">
+    <section class="dark page-hero" aria-labelledby="validation-title" data-nav-until>
+      <Mesh class="hero-mesh" yShift={-0.6} yScale={1.1} />
+      <div class="page-hero-inner">
+        <p class="pill pill-dark"><span class="dot" aria-hidden="true"></span>Validation</p>
+        <h1 id="validation-title" class="display">Results checked against <span class="chip">published</span> data</h1>
+        <p class="lede">The workbench compares its results with published reference data, cites every source and publishes the evidence. This page lists what has been checked, what is in progress and where you can read each result.</p>
+      </div>
+    </section>
+
+    <div class="paper">
+      <!-- Why it matters -->
+      <section class="band" id="why" aria-labelledby="why-title">
+        <div class="col">
+          <p class="pill">Why it matters</p>
+          <h2 id="why-title" class="headline">A script that runs can still be <span class="chip">wrong</span></h2>
+          <p class="sub">An AI assistant can write a PySCF script for your molecule in seconds, and the script will usually run. The assistant can also choose a method, basis set, integration grid or solver setting that looks plausible and is wrong for your question, and a finished calculation gives you no sign of it. You would need a computational chemist to check every choice.</p>
+          <p class="sub">The workbench offers a fixed set of methods and settings. The project checks each of them against published reference data, records the program versions and engine patches of every job, and publishes the reports, so you can see how far a number can be trusted before you rely on it.</p>
+          <ul class="rows">
+            <li><h4>Settings checked against published results</h4><div><p>The workbench reproduced all seven published GMTKN55 results that it repeats with the same method, basis set and geometry, to 0.10 kcal/mol per reaction (<a href="/docs/validation-results/#published-gmtkn55-results-tier-a1">tier A1</a>). A match shows that the workbench sets up each method as its authors did.</p></div></li>
+            <li><h4>Engine bugs found and patched</h4><div><p>The validation run found a PySCF 2.15.1 bug that made CPU frequency jobs fail at random with "Singular matrix". An ethylene job that failed in 6 of 8 attempts completed in 4 of 4 with the engine's patch (<a href={blob("docs/evidence/2026-11-28-pyscf-cphf-patch/README.md")}>evidence</a>). The project reported the bug as <a href="https://github.com/pyscf/pyscf/issues/3688">pyscf/pyscf#3688</a> with a proposed fix in <a href="https://github.com/pyscf/pyscf/pull/3689">#3689</a>.</p></div></li>
+            <li><h4>Silent failures caught</h4><div><p>The UV-Vis checks found that PySCF and GPU4PySCF drop some excited states without an error when the ground state is unstable, so both engines reported 8.642 eV as the lowest TDHF triplet of ethylene, where CIS gives 3.585 eV. The workbench now detects an unstable ground state and fails the step with a message that says so (<a href={blob("docs/evidence/2026-12-01-uv-vis-stability/README.md")}>evidence</a>).</p></div></li>
+            <li><h4>Errors in reference data reported</h4><div><p>The validation run found two errors on the GMTKN55 r²SCAN-3c results pages, and the GMTKN55 maintainers corrected both after the project's report (<a href="/docs/validation-results/#published-gmtkn55-results-tier-a1">details</a>).</p></div></li>
+            <li><h4>Results you can read</h4><div><p>Every report, results file and command is public in the <a href={tree("docs/evidence")}>evidence folder</a>, and the <a href={blob("docs/decisions.md")}>decision record</a> gives the reason and the source for every choice.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- What has been checked -->
+      <section class="band" id="checked" aria-labelledby="checked-title">
+        <div class="col">
+          <p class="pill">Done</p>
+          <h2 id="checked-title" class="headline">What has been <span class="chip">checked</span></h2>
+          <p class="sub">The validation suite runs every job through the workbench, as a researcher's job runs, and each results file records the engine image that computed it. The first full run made 1601 jobs on an RTX 3070 on 27 and 28 November 2026 with PySCF 2.15.1 and GPU4PySCF 1.9.2. Every tolerance is provisional until a chemist has reviewed it.</p>
+          <ul class="rows">
+            <li><h4>Published DFT results <span class="stage stage-now">done</span></h4><div><p>All seven GMTKN55 reproductions passed, six with r²SCAN-3c and one with PBE0-D3(BJ)/def2-QZVP (Goerigk et al., Phys. Chem. Chem. Phys. 2017, 19, 32184). See the <a href="/docs/validation-results/">validation results</a> and the <a href={tree("docs/evidence/2026-11-28-validation-workstation")}>run's evidence</a>.</p></div></li>
+            <li><h4>Method error <span class="stage stage-now">done</span></h4><div><p>For six GMTKN55 isomer and conformer subsets, the results page gives each method's mean absolute deviation from the reference values, so you can judge how far to trust an isomer or conformer ranking from that method.</p></div></li>
+            <li><h4>Frequencies against experiment <span class="stage stage-now">done</span></h4><div><p>The suite compares 158 harmonic frequencies of 22 small molecules with the gas-phase fundamentals in the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/NSRDS/nbsnsrds39.pdf">NIST Shimanouchi tables</a> (NSRDS-NBS 39) and fits a scale factor for each method. The three fitted factors that have a published counterpart agree with it to 0.002 or better.</p></div></li>
+            <li><h4>Reference energies <span class="stage stage-now">done</span></h4><div><p>All 11 comparisons with reference energies from the Psi4 test suite (Smith et al., J. Chem. Phys. 2020, 152, 184108) passed, and the Hartree-Fock energies agree to 7.7e-10 hartree.</p></div></li>
+            <li><h4>GPU against CPU <span class="stage stage-now">done</span></h4><div><p>Every energy and gradient of the CPU and GPU comparison is inside its tolerance, with energies that agree to 3.1e-11 hartree or better for every method except ωB97X-V, which agrees to 2.1e-8 hartree. Seven of 40 frequency comparisons differ by 0.504 to 1.150 cm⁻¹, above the provisional tolerance of 0.5 cm⁻¹, and the results page lists them as open findings. The engine tests on an RTX 3070 and an A100 matched GPU and CPU energies of water to 7.4e-12 hartree for LDA, PBE, B3LYP, PBE0 and r2SCAN (<a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>RTX 3070</a>, <a href={blob("docs/evidence/2026-11-26-libxc-a100/README.md")}>A100</a>).</p></div></li>
+            <li><h4>UV-Vis on GPU and CPU, engine check <span class="stage stage-now">done</span></h4><div><p>Before the validation suite runs tier A0 on its six molecules, the engine tests compared the two devices directly. In 117 of 117 cases, covering every UV-Vis method in the gas phase and in ethanol, the GPU matched the CPU to 1e-4 eV in excitation energy and oscillator strength, with a largest energy difference of 3.7e-5 eV (<a href={blob("docs/evidence/2026-11-28-uv-vis-gpu-agreement/README.md")}>evidence</a>).</p></div></li>
+            <li><h4>A real cluster <span class="stage stage-now">done</span></h4><div><p>On 3 December 2026 the workbench built its engine image on a university Slurm cluster that runs containers with Pyxis and enroot, and ran water with r2SCAN-3c there. The energies matched the same jobs run locally to 6e-14 hartree, and the frequencies matched to 0.01 cm⁻¹ (<a href={blob("docs/evidence/plan-3-manual-checks.md")}>manual check 10</a>).</p></div></li>
+            <li><h4>A patched exchange-correlation library <span class="stage stage-now">done</span></h4><div><p>The engine patches a Libxc 7.1.2 bug that crashed GPU DFT under WSL2 or halved its speed, which the project reported to <a href="https://gitlab.com/libxc/libxc/-/issues/647">Libxc</a> and <a href="https://github.com/pyscf/gpu4pyscf/issues/1067">GPU4PySCF</a>. With the patch, 203 engine tests passed on an RTX 3070 (<a href={blob("docs/evidence/2026-11-26-libxc-engine-patch/README.md")}>evidence</a>).</p></div></li>
+            <li><h4>A source for every default <span class="stage">awaiting review</span></h4><div><p>Every chemistry default records the source it came from, and the <a href="/docs/chemistry-review/">chemistry review checklist</a> lists them all. Each default stays provisional until a chemist has reviewed it.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- In progress -->
+      <section class="band" id="in-progress" aria-labelledby="wip-title">
+        <div class="col">
+          <p class="pill">In progress</p>
+          <h2 id="wip-title" class="headline">UV-Vis against <span class="chip">benchmark</span> and measured spectra</h2>
+          <p class="sub">The workbench computes UV-Vis spectra today, and their comparison with published reference data is still running. No UV-Vis validation results are published yet, and the project will add them here when the runs are done (<a href={blob("docs/superpowers/plans/2026-11-28-uv-vis.md")}>plan</a>).</p>
+          <ul class="rows">
+            <li><h4>Tier A0, GPU against CPU <span class="stage stage-wip">in progress</span></h4><div><p>Every UV-Vis method on six QUESTDB geometries, on both devices, in the gas phase and in ethanol.</p></div></li>
+            <li><h4>Tier A1, published TD-DFT results <span class="stage stage-wip">in progress</span></h4><div><p>The published B3LYP, PBE0 and CAM-B3LYP excitation energies and oscillator strengths of Sarkar et al. (J. Chem. Theory Comput. 2021, 17, 1117), repeated with the same method, basis set and geometry.</p></div></li>
+            <li><h4>Tier B, benchmark excitation energies <span class="stage stage-wip">in progress</span></h4><div><p>Each method's error against the theoretical best estimates of <a href="https://github.com/pfloos/QUESTDB">QUESTDB</a> (Véril et al., WIREs Comput. Mol. Sci. 2021, 11, e1517).</p></div></li>
+            <li><h4>Tier C, measured spectra <span class="stage stage-wip">in progress</span></h4><div><p>Measured band maxima of dyes in solution from Jacquemin et al. (J. Chem. Theory Comput. 2009, 5, 2420), in the gas phase and with IEF-PCM solvation.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Evidence -->
+      <section class="band" id="evidence" aria-labelledby="evidence-title">
+        <div class="col">
+          <p class="pill">Evidence</p>
+          <h2 id="evidence-title" class="headline">Read it, or <span class="chip">run</span> it yourself</h2>
+          <p class="sub">The suite downloads each reference file from its original source and checks it against a recorded SHA-256, and you can run it on your own computer. If a number or a default looks wrong to you, please open a <a href={CHEMISTRY_ISSUE}>chemistry review issue</a>. The <a href="/docs/how-it-is-built/">How Quachem is built</a> page explains how an AI coding assistant is used to write the workbench and how the project checks its work.</p>
+          <div class="actions">
+            <Button href="/docs/validation-results/">Validation results</Button>
+            <Button href="/docs/developers/validation/" variant="secondary">How the suite works</Button>
+            <Button href={tree("docs/evidence")} variant="secondary" external>Evidence on GitHub</Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+</Landing>

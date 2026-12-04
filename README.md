@@ -1,6 +1,6 @@
 # Quachem Workbench website
 
-This repository contains the source of quachem.org, the website of [Quachem Workbench](https://github.com/quachem/quachem-workbench), an open quantum-chemistry workbench for GPUs. The site consists of the landing page (`src/pages/index.astro`), the roadmap page (`src/pages/roadmap.astro`) and the docs (`src/content/docs/docs`), which hold the guides for researchers and the pages for developers. The site is built with Astro 7.4.11 and Starlight 0.42.11.
+This repository contains the source of quachem.org, the website of [Quachem Workbench](https://github.com/quachem/quachem-workbench), an open quantum-chemistry workbench for GPUs. The site consists of the landing page (`src/pages/index.astro`), the roadmap page (`src/pages/roadmap.astro`), the validation page (`src/pages/validation.astro`) and the docs (`src/content/docs/docs`), which hold the guides for researchers and the pages for developers. The site is built with Astro 7.4.11 and Starlight 0.42.11.
 
 The workbench itself, its specification, its decision record and its issue forms are in [quachem/quachem-workbench](https://github.com/quachem/quachem-workbench). The website moved out of that repository on 27 November 2026, with its history, so that the site deploys separately from the app and Cloudflare Pages needs access to this repository only.
 
