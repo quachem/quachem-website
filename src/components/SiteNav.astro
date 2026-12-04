@@ -1,5 +1,5 @@
 ---
-// The fixed navigation bar of the landing page and the roadmap page. On the landing page the
+// The fixed navigation bar of the landing page, the roadmap page and the validation page. On the landing page the
 // section links are fragments; on other pages they point back to the landing page's sections.
 import { Image } from "astro:assets";
 import Button from "./Button.astro";
@@ -22,7 +22,7 @@ const here = Astro.url.pathname.replace(/\/$/, "");
         <li><a href={to("easy")}>Easy to use</a></li>
         <li><a href={to("anywhere")}>Clusters</a></li>
         <li><a href={to("yours")}>Your data</a></li>
-        <li><a href={to("defend")}>Results</a></li>
+        <li><a href="/validation/" aria-current={here === "/validation" ? "page" : undefined}>Validation</a></li>
         <li><a href="/docs/">Docs</a></li>
         <li><a href="/roadmap/" aria-current={here === "/roadmap" ? "page" : undefined}>Roadmap</a></li>
         <li><a href={to("open-source")}>Open source</a></li>

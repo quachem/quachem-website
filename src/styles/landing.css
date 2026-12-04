@@ -293,7 +293,7 @@ h1, h2, h3, h4 { margin: 0; }
 .pill-link:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(220, 240, 240, 0.32); color: var(--on-dark); }
 .hero-note { margin: 22px 0 0; font-size: 0.98rem; color: var(--on-dark-2); }
 
-/* The roadmap page */
+/* The roadmap page and the validation page */
 .page-hero { overflow: hidden; padding: 168px 24px 112px; background: radial-gradient(1000px 420px at 50% 115%, rgba(12, 119, 129, 0.4), transparent 70%), var(--ink); }
 .page-hero-inner { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; text-align: center; }
 .page-hero .display { font-size: clamp(2.6rem, 6.4vw, 5.4rem); }
