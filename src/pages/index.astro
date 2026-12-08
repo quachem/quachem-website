@@ -6,6 +6,7 @@ import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import WhyWorkbench from "../components/WhyWorkbench.astro";
+import Evidence from "../components/Evidence.astro";
 import { GH, blob } from "../links";
 import shotIr from "../assets/screens/app-ir-spectrum.png";
 import shotNewJob from "../assets/screens/app-new-job.png";
@@ -42,8 +43,10 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">Why Quachem</p>
           <WhyWorkbench titleId="checked-title" />
+          <Evidence short />
           <div class="actions">
-            <Button href="/validation/">See the validation evidence</Button>
+            <Button href="/validation/">How Quachem is validated</Button>
+            <Button href="/docs/validation-results/" variant="secondary">Validation results</Button>
           </div>
         </div>
       </section>
