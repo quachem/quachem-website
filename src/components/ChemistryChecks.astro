@@ -3,9 +3,10 @@
 // src/data/chemistry-checks.json, which scripts/make-chemistry-review.mjs writes from the app's
 // checks list. Priority checks are listed first, in an open group, and the rest by group.
 // Each line's "Check this" link opens the GitHub issue form for that check. With JavaScript,
-// the script below replaces each link with a button that adds the check to the form, and posts
-// every added check to /api/chemistry-check (functions/api/chemistry-check.js), which opens one
-// GitHub issue.
+// the script below replaces each link with a button that adds the check to the form (or removes it
+// again), keeps a running list of the added checks in a sticky card beside the list (or, on narrow
+// screens, in a drawer opened from a tab at the bottom of the screen), and posts every added check
+// to /api/chemistry-check (functions/api/chemistry-check.js), which opens one GitHub issue.
 import data from "../data/chemistry-checks.json";
 
 type Credit = { name: string; issue: number | null; url: string | null };
@@ -22,6 +23,8 @@ const sections = [
 ---
 
 <div class="qc-review" data-review>
+  <div class="qc-layout" data-layout>
+  <div class="qc-list">
   {sections.map((s) => (
     <details class:list={["qc-group", { "qc-group-start": s.start }]} open={s.open} id={s.id}>
       <summary>
@@ -68,9 +71,46 @@ const sections = [
       </ul>
     </details>
   ))}
+  </div>
+
+  <aside class="qc-tally" aria-labelledby="qc-tally-title" hidden data-tally>
+    <div class="qc-tally-card">
+      <div class="qc-tally-head">
+        <h2 id="qc-tally-title" tabindex="-1" data-tally-heading>Your checks</h2>
+        <span class="qc-tally-count" data-count></span>
+      </div>
+      <p class="qc-tally-empty" data-tally-empty>Choose "Check this" on any line to add that check here.</p>
+      <ul class="qc-tally-list" data-tally-list></ul>
+      <button type="button" class="qc-open-form" data-open-form hidden>Open the form</button>
+    </div>
+  </aside>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-announce></p>
+
+  <button type="button" class="qc-handle" aria-haspopup="dialog" aria-controls="qc-drawer" hidden data-handle>
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <span data-handle-text></span>
+  </button>
+
+  <dialog class="qc-drawer" id="qc-drawer" aria-labelledby="qc-drawer-title" data-drawer>
+    <div class="qc-drawer-inner">
+      <div class="qc-tally-head">
+        <h2 id="qc-drawer-title">Your checks</h2>
+        <span class="qc-tally-count" data-count></span>
+        <button type="button" class="qc-drawer-close" aria-label="Close" data-drawer-close>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="qc-tally-empty" data-tally-empty>Choose "Check this" on any line to add that check here.</p>
+      <ul class="qc-tally-list" data-tally-list></ul>
+      <button type="button" class="qc-open-form" data-open-form hidden>Open the form</button>
+      <p class="visually-hidden" aria-live="polite" data-announce></p>
+    </div>
+  </dialog>
 
   <section class="qc-form-section" aria-labelledby="your-checks" hidden data-form-section>
-    <h2 id="your-checks" tabindex="-1">Your checks</h2>
+    <h2 id="your-checks" tabindex="-1">Your answers</h2>
     <p class="qc-status-message" role="status" aria-live="polite" tabindex="-1" data-status></p>
     <form class="qc-form" data-form novalidate>
       <p class="qc-empty" data-empty>Choose "Check this" on any line above to add that check here. You can add one check or as many as you have looked at.</p>
@@ -143,28 +183,60 @@ const sections = [
     const entries = new Map<string, Entry>();
     const buttons = new Map<string, HTMLButtonElement>();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Two columns fit from this width (the same value as the @media rules below); narrower
+    // screens get the tab and the drawer instead of the card.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const tally = root.querySelector<HTMLElement>("[data-tally]")!;
+    const layout = root.querySelector<HTMLElement>("[data-layout]")!;
+    const tallyHeading = root.querySelector<HTMLElement>("[data-tally-heading]")!;
+    const handle = root.querySelector<HTMLButtonElement>("[data-handle]")!;
+    const handleText = root.querySelector<HTMLElement>("[data-handle-text]")!;
+    const drawer = root.querySelector<HTMLDialogElement>("[data-drawer]")!;
+    const drawerClose = root.querySelector<HTMLButtonElement>("[data-drawer-close]")!;
+    // The card and the drawer show the same list, so each piece below comes in a pair.
+    const lists = [...root.querySelectorAll<HTMLUListElement>("[data-tally-list]")];
+    const counts = [...root.querySelectorAll<HTMLElement>("[data-count]")];
+    const empties = [...root.querySelectorAll<HTMLElement>("[data-tally-empty]")];
+    const openButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-open-form]")];
+    const [pageAnnounce, drawerAnnounce] = [...root.querySelectorAll<HTMLElement>("[data-announce]")];
     let token: string | null = null;
     let widget: string | undefined;
     let sending = false;
 
     section.hidden = false;
+    tally.hidden = false;
+    layout.classList.add("qc-layout-tally");
 
-    // Each "Check this" link becomes a button that adds its check to the form.
+    const plural = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
+    const labelOf = (code: string) => root.querySelector<HTMLElement>(`li.qc-check[data-code="${code}"]`)!.dataset.label!;
+
+    // Each "Check this" link becomes a button that adds its check to the form, and removes it again
+    // once it has been added.
     for (const link of root.querySelectorAll<HTMLAnchorElement>("a.qc-add")) {
       const code = link.dataset.code!;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "qc-add";
-      button.textContent = "Check this";
-      button.addEventListener("click", () => (entries.has(code) ? show(entries.get(code)!) : add(code)));
+      button.addEventListener("click", () => (entries.has(code) ? remove(code, "none") : add(code)));
       link.replaceWith(button);
       buttons.set(code, button);
+      setButton(code, false);
     }
 
-    const show = (entry: Entry) => {
-      entry.el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      entry.el.querySelector<HTMLInputElement>("input[type=radio]")?.focus({ preventScroll: true });
-    };
+    function setButton(code: string, isAdded: boolean) {
+      const button = buttons.get(code)!;
+      const label = labelOf(code);
+      button.classList.toggle("qc-added-button", isAdded);
+      if (isAdded) {
+        button.innerHTML = 'Added to your checks <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>';
+        button.setAttribute("aria-label", `Added to your checks: ${code}, ${label}. Choose to remove it.`);
+        button.title = "Remove from your checks";
+      } else {
+        button.textContent = "Check this";
+        button.setAttribute("aria-label", `Check this: ${code}, ${label}`);
+        button.removeAttribute("title");
+      }
+    }
 
     function add(code: string) {
       const line = root.querySelector<HTMLElement>(`li.qc-check[data-code="${code}"]`)!;
@@ -194,34 +266,129 @@ const sections = [
         f(`${field}-label`).setAttribute("for", input.id);
       }
       f("remove").setAttribute("aria-label", `Remove check ${code}, ${line.dataset.label}`);
-      f("remove").addEventListener("click", () => remove(code));
-      const entry = { code, label: line.dataset.label!, el };
-      entries.set(code, entry);
+      f("remove").addEventListener("click", () => remove(code, "form"));
+      entries.set(code, { code, label: line.dataset.label!, el });
       added.append(el);
-      const button = buttons.get(code)!;
-      button.textContent = "Added to your checks";
-      button.classList.add("qc-added-button");
-      update();
+      setButton(code, true);
+      update(code);
       loadTurnstile();
-      show(entry);
+      announce(`${code}, ${line.dataset.label}, added. ${plural(entries.size)} in your list.`);
     }
 
-    function remove(code: string) {
+    // `from` says which control removed the check, which decides where focus goes next: the form's
+    // heading, the next row of the card or drawer list it came from, or nowhere (the line's own
+    // button keeps it).
+    function remove(code: string, from: "form" | "none" | HTMLUListElement, quiet = false) {
+      const label = entries.get(code)?.label ?? labelOf(code);
+      const list = typeof from === "string" ? null : from;
+      const index = [...entries.keys()].indexOf(code);
       entries.get(code)?.el.remove();
       entries.delete(code);
-      const button = buttons.get(code)!;
-      button.textContent = "Check this";
-      button.classList.remove("qc-added-button");
+      setButton(code, false);
       update();
-      heading.focus();
+      if (from === "form") heading.focus();
+      if (list) {
+        const rows = list.querySelectorAll<HTMLButtonElement>("button");
+        const next = rows[Math.min(index, rows.length - 1)];
+        if (next) next.focus();
+        else if (list.closest("dialog")) drawerClose.focus();
+        else tallyHeading.focus();
+      }
+      if (!quiet) announce(`${code}, ${label}, removed. ${entries.size ? `${plural(entries.size)} in your list.` : "Your list is empty."}`);
     }
 
-    function update() {
+    function update(justAdded?: string) {
       const n = entries.size;
       empty.hidden = n > 0;
       person.hidden = n === 0;
       submit.textContent = n > 1 ? `Send your ${n} checks` : "Send your check";
+      for (const el of counts) el.textContent = n ? plural(n) : "";
+      for (const el of empties) el.hidden = n > 0;
+      for (const el of openButtons) el.hidden = n === 0;
+      handleText.textContent = plural(n);
+      handle.hidden = n === 0;
+      for (const list of lists) {
+        list.replaceChildren(
+          ...[...entries.values()].map(({ code, label }) => {
+            const li = document.createElement("li");
+            const codeEl = document.createElement("span");
+            codeEl.className = "qc-code";
+            codeEl.textContent = code;
+            const labelEl = document.createElement("span");
+            labelEl.className = "qc-tally-label";
+            labelEl.textContent = label;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "qc-tally-remove";
+            button.setAttribute("aria-label", `Remove ${code}, ${label}`);
+            button.title = "Remove";
+            button.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>';
+            button.addEventListener("click", () => remove(code, list));
+            li.append(codeEl, labelEl, button);
+            if (code === justAdded) {
+              li.classList.add("qc-tally-new");
+              window.setTimeout(() => li.classList.remove("qc-tally-new"), 1600);
+            }
+            return li;
+          }),
+        );
+      }
+      if (justAdded) {
+        // Restarts the brief highlight on the count and the tab, which motion-reduced users see without animation.
+        for (const el of [...counts, handle]) {
+          el.classList.remove("qc-bump");
+          void el.offsetWidth;
+          el.classList.add("qc-bump");
+        }
+      }
     }
+
+    // Writes to the drawer's live region while the drawer is open, because the page outside a modal
+    // dialog is inert. Clearing first makes a repeated message announce again.
+    function announce(message: string) {
+      const region = drawer.open ? drawerAnnounce : pageAnnounce;
+      region.textContent = "";
+      window.setTimeout(() => (region.textContent = message), 50);
+    }
+
+    let focusHandleOnClose = true;
+
+    // Scrolls to the form and focuses the first check that has no answer yet (or the first check).
+    function openForm() {
+      if (drawer.open) {
+        focusHandleOnClose = false;
+        drawer.close();
+      }
+      const all = [...entries.values()];
+      if (!all.length) return;
+      const target = all.find((e) => !e.el.querySelector("input[type=radio]:checked")) ?? all[0];
+      (target === all[0] ? section : target.el).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      const radio = target.el.querySelector<HTMLInputElement>("input[type=radio]:checked") ?? target.el.querySelector<HTMLInputElement>("input[type=radio]");
+      radio?.focus({ preventScroll: true });
+    }
+    for (const button of openButtons) button.addEventListener("click", openForm);
+
+    // The drawer is a modal dialog, so the browser keeps focus inside it and closes it on Escape.
+    handle.addEventListener("click", () => {
+      focusHandleOnClose = true;
+      drawer.showModal();
+      handle.setAttribute("aria-expanded", "true");
+    });
+    drawerClose.addEventListener("click", () => drawer.close());
+    // A click on the dialog element itself is a click on its backdrop, outside the panel.
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer) drawer.close();
+    });
+    drawer.addEventListener("close", () => {
+      handle.setAttribute("aria-expanded", "false");
+      if (!focusHandleOnClose) return;
+      if (!handle.hidden) handle.focus();
+      else root.querySelector<HTMLElement>(".qc-group > summary")?.focus();
+    });
+    handle.setAttribute("aria-expanded", "false");
+    wide.addEventListener("change", () => {
+      if (wide.matches && drawer.open) drawer.close();
+    });
 
     function loadTurnstile() {
       if (document.querySelector("script[data-turnstile-script]")) return;
@@ -307,7 +474,7 @@ const sections = [
       if (widget !== undefined) turnstile?.reset(widget);
       if (result.ok && result.url) {
         const name = escape(body.name.trim());
-        for (const code of [...entries.keys()]) remove(code);
+        for (const code of [...entries.keys()]) remove(code, "none", true);
         say("done", `<strong>Thank you, ${name}.</strong> We posted your checks as <a href="${escape(result.url)}">issue #${result.number ?? ""} on GitHub</a>, where you can follow the reply. Your name will appear beside each check on this page once the developer has recorded your answers. You can add more checks above whenever you like.`);
       } else {
         say("error", `<strong>We could not send your checks.</strong> ${escape(result.error ?? "Something went wrong.")} Your answers are still in the form, so you can try again, or <a href="${escape(mailto(body))}">email them to ${REVIEW_EMAIL}</a>.`);
@@ -322,7 +489,7 @@ const sections = [
 
 <style is:global>
   /* Uses the landing page's colours (src/styles/landing.css), so it follows the light and dark themes. */
-  .qc-review { max-width: 940px; }
+  .qc-list, .qc-form-section { max-width: 940px; }
   .qc-review p { margin: 0; }
   .qc-group { border: 1px solid var(--rule); border-radius: 14px; margin-bottom: 14px; background: var(--paper-2); }
   .qc-group > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: 14px; }
@@ -388,6 +555,70 @@ const sections = [
   .qc-status-message.qc-msg-done { border-left: 3px solid var(--teal); }
   .qc-status-message.qc-msg-error { border-left: 3px solid var(--coral); }
   .qc-turnstile:empty { display: none; }
+  /* The running list of added checks: a sticky card beside the list where two columns fit, else a
+     tab at the bottom of the screen that opens the same list in a drawer. 1024px matches the script. */
+  .qc-tally, .qc-handle { display: none; }
+  @media (min-width: 1024px) {
+    .qc-layout-tally { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 28px; align-items: start; }
+    .qc-layout-tally .qc-list { max-width: none; }
+    .qc-tally:not([hidden]) { display: block; position: sticky; top: 96px; }
+  }
+  .qc-tally-card { border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); padding: 18px; display: grid; gap: 14px; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); grid-template-rows: auto auto minmax(0, 1fr) auto; box-shadow: 0 18px 40px -28px rgba(6, 20, 22, 0.35); }
+  .qc-tally-card:has(.qc-tally-empty:not([hidden])) .qc-tally-list { display: none; }
+  .qc-tally-head { display: flex; align-items: baseline; gap: 10px; }
+  .qc-tally-head h2 { margin: 0; font-size: 1.1rem; font-weight: 640; letter-spacing: -0.02em; color: var(--text); }
+  .qc-tally-head h2:focus { outline: none; }
+  .qc-tally-count { font-family: var(--mono); font-size: 12.5px; color: var(--text-2); border-radius: 999px; padding: 1px 8px; }
+  .qc-tally-count:empty { display: none; }
+  .qc-tally-empty { color: var(--text-2); font-size: 0.92rem; }
+  .qc-tally-empty[hidden] { display: none; }
+  .qc-tally-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .qc-tally-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 6px 7px 8px; border-radius: 8px; }
+  .qc-tally-list li + li { border-top: 1px dashed var(--rule); }
+  .qc-tally-label { color: var(--text); font-size: 0.92rem; line-height: 1.35; }
+  .qc-tally-remove { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); cursor: pointer; }
+  .qc-tally-remove:hover { background: color-mix(in srgb, var(--coral) 14%, transparent); color: var(--coral-text); }
+  .qc-open-form { font: inherit; font-weight: 600; font-size: 15px; height: 46px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper); cursor: pointer; width: 100%; }
+  .qc-open-form:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); }
+  .qc-open-form[hidden] { display: none; }
+  .qc-review button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qc-add { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* The tab and the drawer for narrower screens. */
+  @media (max-width: 1023.98px) {
+    .qc-handle:not([hidden]) { display: inline-flex; }
+  }
+  .qc-handle { position: fixed; z-index: 40; left: 50%; bottom: 0; transform: translateX(-50%); align-items: center; gap: 8px; font: inherit; font-weight: 600; font-size: 15px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); border: 1px solid var(--rule); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--text); color: var(--paper); cursor: pointer; box-shadow: 0 -10px 30px -16px rgba(6, 20, 22, 0.5); }
+  .qc-drawer { margin: auto 0 0; width: 100%; max-width: none; max-height: min(80vh, 640px); max-height: min(80dvh, 640px); padding: 0; border: 1px solid var(--rule); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--paper-2); color: var(--text); }
+  .qc-drawer::backdrop { background: rgba(6, 20, 22, 0.55); }
+  .qc-drawer-inner { display: grid; gap: 14px; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; max-height: inherit; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .qc-drawer-inner:has(.qc-tally-empty:not([hidden])) .qc-tally-list { display: none; }
+  .qc-drawer .qc-tally-head h2 { flex: 1; }
+  .qc-drawer-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; align-self: center; }
+  .qc-drawer-close:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .qc-drawer-close:focus-visible, .qc-drawer button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qc-drawer .qc-tally-list li { padding-block: 10px; }
+  .qc-drawer .qc-tally-remove { width: 36px; height: 36px; }
+  html:has(.qc-drawer[open]) { overflow: hidden; }
+
+  /* A brief, calm highlight when a check is added. */
+  @media (prefers-reduced-motion: no-preference) {
+    .qc-drawer[open] { animation: qc-drawer-up 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .qc-drawer[open]::backdrop { animation: qc-fade 0.28s ease; }
+    .qc-tally-new { animation: qc-row-new 1.6s ease-out; }
+    .qc-tally-count.qc-bump { animation: qc-bump 1.2s ease-out; }
+    @keyframes qc-drawer-up { from { transform: translateY(100%); } }
+    @keyframes qc-fade { from { opacity: 0; } }
+    @keyframes qc-row-new { from { background: color-mix(in srgb, var(--teal) 24%, transparent); } }
+    @keyframes qc-bump { from { background: color-mix(in srgb, var(--teal) 30%, transparent); color: var(--text); } }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qc-handle.qc-bump { animation: qc-handle-bump 0.9s ease-out; }
+    @keyframes qc-handle-bump { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 45%, transparent), 0 -10px 30px -16px rgba(6, 20, 22, 0.5); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .qc-tally-new { background: color-mix(in srgb, var(--teal) 12%, transparent); }
+  }
   @media (max-width: 760px) {
     .qc-group > summary { padding: 16px; }
     .qc-check { grid-template-columns: minmax(0, 1fr); padding: 16px; }
