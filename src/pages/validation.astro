@@ -92,10 +92,11 @@ import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
         <div class="col">
           <p class="pill">Evidence</p>
           <h2 id="evidence-title" class="headline">Read it, or <span class="chip">run</span> it yourself</h2>
-          <p class="sub">The suite downloads each reference file from its original source and checks it against a recorded SHA-256, and you can run it on your own computer. If a number or a default looks wrong to you, please open a <a href={CHEMISTRY_ISSUE}>chemistry review issue</a>. The <a href="/docs/how-it-is-built/">How Quachem is built</a> page explains how an AI coding assistant is used to write the workbench and how the project checks its work.</p>
+          <p class="sub">The suite downloads each reference file from its original source and checks it against a recorded SHA-256, and you can run it on your own computer. If a number or a default looks wrong to you, please open a <a href={CHEMISTRY_ISSUE}>chemistry review issue</a>. The <a href="/docs/how-it-is-built/">How Quachem is built</a> page explains how an AI coding assistant is used to write the workbench and how the project checks its work. The <a href="/docs/performance-on-gpus/">Performance on GPUs</a> page gives the time and cost of the same validation jobs on an RTX 3070, an A100 and an H100.</p>
           <div class="actions">
             <Button href="/docs/validation-results/">Validation results</Button>
             <Button href="/docs/developers/validation/" variant="secondary">How the suite works</Button>
+            <Button href="/docs/performance-on-gpus/" variant="secondary">Performance on GPUs</Button>
             <Button href={tree("docs/evidence")} variant="secondary" external>Evidence on GitHub</Button>
           </div>
         </div>

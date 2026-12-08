@@ -1,0 +1,55 @@
+---
+title: Performance on GPUs
+description: How long the same UV-Vis jobs take on an RTX 3070, a rented A100 and a rented H100, what the work costs, and when a large GPU pays off.
+---
+
+import { blob, tree } from "../../../links";
+
+export const ev = (p) => blob(`docs/evidence/2026-12-08-gpu-benchmarks/${p}`);
+export const evTree = (p) => tree(`docs/evidence/2026-12-08-gpu-benchmarks/${p}`);
+
+The project ran the same six UV-Vis jobs on three GPUs: an NVIDIA GeForce RTX 3070 in the developer's workstation, and an A100 and an H100 rented from Lambda Cloud. This page gives the times and the cost and explains what they mean for choosing a GPU. Every number comes from the <a href={ev("README.md")}>benchmark evidence on GitHub</a>, where you can also find the scripts to <a href={blob("scripts/benchmarks/cloud-gpu/README.md")}>run the benchmark yourself</a>.
+
+## The jobs
+
+The jobs are the UV-Vis validation jobs of pyridine, a molecule of 11 atoms, from the validation suite's workstation profile. They compute excited states with ωB97X-3c, PBE0, CAM-B3LYP and Hartree-Fock in the def2-TZVP and def2-TZVPD basis sets. Each job ran alone on the machine and computed the same number of states on every GPU. The time of a job is the time from its start to its finish, as the workbench records them in the job's result.
+
+## Same jobs on three GPUs
+
+| GPU | Six jobs (minutes) | Speed-up | Price per hour | Cost of the six jobs |
+|---|---|---|---|---|
+| <a href={ev("rtx3070/pilot-pyridine.json")}>RTX 3070, 8 GB</a> | 18.0 | 1.0 | your own computer | no rental fee |
+| <a href={evTree("a100/jobs")}>A100 SXM4, 40 GB</a> | 6.5 | 2.8 | $1.99 | $0.21 |
+| <a href={evTree("h100/jobs")}>H100 SXM, 80 GB</a> | 5.1 | 3.5 | $4.89 | $0.42 |
+
+The cost of the six jobs is their running time at the hourly price. A rented run also pays for about 10 minutes of start-up and image upload, so the A100 run cost <a href={ev("README.md#runs-and-cost")}>about $0.66</a> in total and the H100 run about $1.70. The totals and speed-ups are in <a href={ev("gpu-benchmarks.json")}>gpu-benchmarks.json</a>.
+
+Each job's time, in seconds:
+
+| Job | RTX 3070 | A100 | H100 |
+|---|---|---|---|
+| ωB97X-3c singlets | 78.9 | 52.2 | 42.9 |
+| PBE0/def2-TZVP triplets | 89.5 | 35.7 | 30.6 |
+| CAM-B3LYP/def2-TZVPD singlets | 521.4 | 149.8 | 109.3 |
+| Hartree-Fock/def2-TZVP singlets | 90.9 | 46.2 | 39.5 |
+| PBE0/def2-TZVP singlets | 109.4 | 41.6 | 34.8 |
+| CAM-B3LYP/def2-TZVP singlets | 192.7 | 61.6 | 51.4 |
+| A CPU job (CAM-B3LYP/def2-SVP) | not finished after 13 min | 110.8 | 99.6 |
+
+The per-job times are in <a href={ev("jobs.csv")}>jobs.csv</a>. The CPU job ran on the machine's processors, which had 30 virtual CPUs on the A100 machine, 26 on the H100 machine and 12 threads on the workstation.
+
+## What the timing shows
+
+Both rented GPUs run these jobs about three times faster than the RTX 3070, and the largest job gains the most: the CAM-B3LYP/def2-TZVPD job runs 3.5 times faster on the A100 and 4.8 times faster on the H100.
+
+The H100 is only 1.25 times faster than the A100 on these jobs, and it costs 2.5 times as much per hour, so the same work costs twice as much on the H100. A molecule of 11 atoms does not give a large GPU enough work to keep it busy, and one job at a time leaves most of an A100 or H100 idle. A faster card therefore helps little when it runs one small job at a time.
+
+A large GPU pays off in two cases. You can run several jobs at once on one GPU, so that together they fill the card, and you can run larger molecules, which give each job enough work to use the card's speed. The two sections below will report measurements of both.
+
+## Several jobs at once on one H100
+
+**This section is a placeholder: the measurement has not finished.** It will report how many of the six jobs an H100 completes per hour when eight run at once, against 69 per hour when they run one at a time.
+
+## A molecule of 168 atoms
+
+**This section is a placeholder: the measurement has not finished.** It will report the time and GPU memory of one ωB97X-3c energy of valinomycin, a molecule of 168 atoms, on an H100.
