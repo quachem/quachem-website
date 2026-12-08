@@ -191,6 +191,10 @@ h1, h2, h3, h4 { margin: 0; }
 .timings dt { font-family: var(--mono); font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 500; letter-spacing: -0.04em; background: linear-gradient(90deg, #7fd8de, #ffa08e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .timings dd { margin: 8px 0 0; font-size: 0.92rem; color: var(--on-dark-2); }
 .timings a { color: #9fe0e4; }
+.numbers dl { grid-template-columns: repeat(4, 1fr); row-gap: 28px; }
+.numbers dl > div:nth-child(4n + 1) { border-left: 0; padding-left: 0; }
+.numbers dt { font-size: clamp(1.6rem, 2.6vw, 2.2rem); white-space: nowrap; }
+.numbers-note { position: relative; margin: 28px 0 0; padding-top: 20px; border-top: 1px dashed var(--dark-rule); font-size: 0.92rem; color: var(--on-dark-2); }
 
 /* Terminal */
 .terminal { margin-top: 56px; border-radius: 16px; overflow: hidden; background: var(--ink); border: 1px solid var(--rule); box-shadow: var(--shadow); }
@@ -254,6 +258,9 @@ h1, h2, h3, h4 { margin: 0; }
   .feature { grid-template-columns: 1fr; gap: 36px; }
   .feature, .feature.reverse { grid-template-columns: 1fr; gap: 36px; }
   .feature.reverse .feature-text { order: 0; }
+  .numbers dl { grid-template-columns: repeat(2, 1fr); }
+  .numbers dl > div:nth-child(4n + 1) { border-left: 1px dashed var(--dark-rule); padding-left: 28px; }
+  .numbers dl > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .footer-inner { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
@@ -271,6 +278,8 @@ h1, h2, h3, h4 { margin: 0; }
   .timings { padding: 26px 20px; }
   .timings dl > div { border-left: 0; padding: 16px 0; border-top: 1px dashed var(--dark-rule); }
   .timings dl > div:first-child { border-top: 0; }
+  .numbers dl { grid-template-columns: 1fr; row-gap: 0; }
+  .numbers dl > div:nth-child(odd), .numbers dl > div:nth-child(4n + 1) { border-left: 0; padding: 16px 0; }
   .card { padding: 22px 18px; }
   .methods li { flex-direction: column; gap: 2px; }
   .methods li em { text-align: left; }
@@ -332,3 +341,5 @@ h1, h2, h3, h4 { margin: 0; }
   .compare tbody th { font-size: 1.05rem; margin-bottom: 4px; width: auto; }
   .compare caption { display: block; width: auto; }
 }
+.band-numbers .col { padding-top: 56px; padding-bottom: 56px; }
+.band-numbers .timings { margin-top: 0; }

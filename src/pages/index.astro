@@ -5,6 +5,7 @@ import Button from "../components/Button.astro";
 import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import ByTheNumbers from "../components/ByTheNumbers.astro";
 import { GH, blob } from "../links";
 import shotIr from "../assets/screens/app-ir-spectrum.png";
 import shotNewJob from "../assets/screens/app-new-job.png";
@@ -41,16 +42,13 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">Validated against published data</p>
           <h2 id="checked-title" class="headline">Settings <span class="chip">checked</span> against published data</h2>
-          <p class="sub">An AI assistant can write a PySCF script for your molecule in seconds. It can also choose a method, basis set or solver setting that looks plausible and is wrong for your question, and the finished calculation gives you no sign of it. Quachem runs each method it offers for energies, geometries and frequencies through a validation suite that compares the results with published reference data, cites every source, and publishes the reports and the evidence.</p>
-          <div class="timings">
-            <p class="card-label">Checked so far</p>
-            <dl>
-              <div><dt>7 of 7</dt><dd>Published GMTKN55 results that the workbench reproduced to 0.10 kcal/mol per reaction, with the same method, basis set and geometry. <a href="/docs/validation-results/">Validation results</a>, November 2026.</dd></div>
-              <div><dt>6e-14</dt><dd>The largest difference, in hartree, between water energies computed on a university Slurm cluster and on a local computer. <a href={blob("docs/evidence/plan-3-manual-checks.md")}>Manual check 10</a>, 3 December 2026.</dd></div>
-              <div><dt>117 of 117</dt><dd>UV-Vis cases in which the GPU matched the CPU to 1e-4 eV, for every UV-Vis method, in the gas phase and in ethanol. <a href={blob("docs/evidence/2026-11-28-uv-vis-gpu-agreement/README.md")}>Engine evidence</a>, 1 December 2026.</dd></div>
-            </dl>
-          </div>
-          <p class="sub small">The comparison of UV-Vis spectra with benchmark and measured spectra is in progress, and the project will publish those results when the runs are done.</p>
+          <p class="sub">An AI assistant can write a PySCF script for your molecule in seconds, and it can choose a method or setting that looks plausible and is wrong for your question. Quachem offers a fixed set of methods and checks each one before you rely on it.</p>
+          <ul class="rows">
+            <li><h4>Checked against published data</h4><div><p>A validation suite runs each method through the app and compares the results with published reference data and experimental frequencies, citing every source.</p></div></li>
+            <li><h4>A recorded source for every default</h4><div><p>Every chemistry default records where it came from and stays provisional until a chemist has reviewed it (<a href="/docs/chemistry-review/">checklist</a>).</p></div></li>
+            <li><h4>All the evidence is public</h4><div><p>The reports, results files, engine versions and commands are on GitHub, so you can read them or run the suite yourself.</p></div></li>
+          </ul>
+          <ByTheNumbers short />
           <div class="actions">
             <Button href="/validation/">How Quachem is validated</Button>
             <Button href="/docs/validation-results/" variant="secondary">Validation results</Button>
