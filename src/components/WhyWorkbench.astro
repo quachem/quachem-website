@@ -6,7 +6,7 @@ interface Props { titleId: string }
 const { titleId } = Astro.props;
 ---
 <h2 id={titleId} class="headline headline-wide">Why not ask your own AI <span class="chip">assistant</span>?</h2>
-<p class="sub">You can, and it will write a PySCF script or a Slurm job in seconds. Quachem handles everything that comes after.</p>
+<p class="sub">You can, and it will write an sbatch script or a PySCF input in seconds. Quachem handles the problems that come after.</p>
 <ul class="rows reasons">
   <li><h4>Results you can rely on</h4><div><p>Extensive validation runs check the workbench's results against published reference data, and every default records its source (<a href="/validation/#checked">validation</a>).</p></div></li>
   <li><h4>One engine for every connection</h4><div><p>One service manages your PC, workstations and clusters, with no separate chats or Python scripts running on their own. Every job and result shows up on one screen.</p></div></li>
