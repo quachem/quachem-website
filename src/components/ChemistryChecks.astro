@@ -1,0 +1,397 @@
+---
+// The list of chemistry checks and the form on /check/ (src/pages/check.astro). The list comes from
+// src/data/chemistry-checks.json, which scripts/make-chemistry-review.mjs writes from the app's
+// checks list. Priority checks are listed first, in an open group, and the rest by group.
+// Each line's "Check this" link opens the GitHub issue form for that check. With JavaScript,
+// the script below replaces each link with a button that adds the check to the form, and posts
+// every added check to /api/chemistry-check (functions/api/chemistry-check.js), which opens one
+// GitHub issue.
+import data from "../data/chemistry-checks.json";
+
+type Credit = { name: string; issue: number | null; url: string | null };
+type Item = (typeof data.groups)[number]["items"][number] & { checkedBy: Credit[] };
+const groups = data.groups as { title: string; items: Item[] }[];
+const priority = groups.flatMap((g) => g.items.filter((i) => i.priority).map((i) => ({ ...i, group: g.title })));
+const rest = groups.map((g) => ({ title: g.title, items: g.items.filter((i) => !i.priority) })).filter((g) => g.items.length);
+const plural = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
+const plain = (s: string) => s.replace(/`/g, "");
+const sections = [
+  { id: "priority", title: "Priority checks", items: priority, open: true, start: true },
+  ...rest.map((g, i) => ({ id: `group-${i + 1}`, title: g.title, items: g.items.map((it) => ({ ...it, group: "" })), open: false, start: false })),
+];
+---
+
+<div class="qc-review" data-review>
+  {sections.map((s) => (
+    <details class:list={["qc-group", { "qc-group-start": s.start }]} open={s.open} id={s.id}>
+      <summary>
+        <span class="qc-group-title">{s.title}</span>
+        <span class="qc-group-count">{plural(s.items.length)}</span>
+      </summary>
+      <ul class="qc-checks">
+        {s.items.map((it) => (
+          <li class:list={["qc-check", { "qc-check-priority": it.priority }]} id={`check-${it.code}`} data-code={it.code} data-label={it.label} data-now={plain(it.now)} data-question={plain(it.check)}>
+            <div class="qc-check-main">
+              <p class="qc-check-head">
+                <span class="qc-code">{it.code}</span>
+                <strong class="qc-label">{it.label}</strong>
+                {it.priority && <span class="qc-badge">Priority</span>}
+                {it.group && <span class="qc-check-group">{it.group}</span>}
+              </p>
+              <p class="qc-now"><span class="qc-key">Now</span> <span set:html={it.nowHtml} /></p>
+              {it.checkedBy.length === 0 ? (
+                <p class="qc-status qc-status-open">Needs a check</p>
+              ) : (
+                <p class="qc-status qc-status-done">
+                  Checked by{" "}
+                  {it.checkedBy.map((c, i) => (
+                    <>
+                      {i > 0 && (i === it.checkedBy.length - 1 ? " and " : ", ")}
+                      {c.url ? <a href={c.url}>{c.name}</a> : c.name}
+                    </>
+                  ))}
+                </p>
+              )}
+            </div>
+            <a class="qc-add" href={it.issueUrl} data-code={it.code}>Check this</a>
+            <details class="qc-more">
+              <summary>Details and source</summary>
+              <div class="qc-more-body">
+                <p><span class="qc-key">To check</span> {it.check}</p>
+                <Fragment set:html={it.detailsHtml} />
+                <p><span class="qc-key">Source</span> <span set:html={it.sourceHtml} /></p>
+                <p class="qc-set-in"><span class="qc-key">Set in</span> <span set:html={it.setInHtml} /></p>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+
+  <section class="qc-form-section" aria-labelledby="your-checks" hidden data-form-section>
+    <h2 id="your-checks" tabindex="-1">Your checks</h2>
+    <p class="qc-status-message" role="status" aria-live="polite" tabindex="-1" data-status></p>
+    <form class="qc-form" data-form novalidate>
+      <p class="qc-empty" data-empty>Choose "Check this" on any line above to add that check here. You can add one check or as many as you have looked at.</p>
+      <div class="qc-added" data-added></div>
+      <div class="qc-person" data-person>
+        <div class="qc-field">
+          <label for="qc-name">Your name</label>
+          <p class="qc-hint" id="qc-name-hint">We ask for your name so that each check can be credited to you. It appears beside the checks you answer.</p>
+          <input id="qc-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="qc-name-hint" />
+        </div>
+        <div class="qc-field">
+          <label for="qc-affiliation">Department or institution <span class="qc-optional">(optional)</span></label>
+          <p class="qc-hint" id="qc-affiliation-hint">It appears beside your name in the credit.</p>
+          <input id="qc-affiliation" name="affiliation" type="text" autocomplete="organization" maxlength="200" aria-describedby="qc-affiliation-hint" />
+        </div>
+        <p class="qc-hint">We post your answers, your name and your department or institution as a public issue in the project's GitHub repository.</p>
+        <div class="qc-turnstile" data-turnstile></div>
+        <button class="qc-submit" type="submit" data-submit>Send your check</button>
+      </div>
+    </form>
+  </section>
+
+  <template data-check-template>
+    <fieldset class="qc-entry">
+      <legend><span class="qc-code" data-f="code"></span> <span data-f="label"></span></legend>
+      <p class="qc-entry-now"><span class="qc-key">Now</span> <span data-f="now"></span></p>
+      <p class="qc-entry-question" data-f="question"></p>
+      <fieldset class="qc-answers">
+        <legend>Your answer</legend>
+        <div class="qc-answer-options" data-f="answers"></div>
+      </fieldset>
+      <div class="qc-field">
+        <label data-f="comment-label">Comment <span class="qc-optional">(optional)</span></label>
+        <p class="qc-hint" data-f="comment-hint">What you would change and why, or anything else worth saying. A sentence or two is enough.</p>
+        <textarea rows="3" maxlength="4000" data-f="comment"></textarea>
+      </div>
+      <div class="qc-field">
+        <label data-f="reference-label">Reference <span class="qc-optional">(optional)</span></label>
+        <p class="qc-hint" data-f="reference-hint">A paper, book or documentation page. A DOI or a link is enough.</p>
+        <input type="text" maxlength="500" data-f="reference" />
+      </div>
+      <button type="button" class="qc-remove" data-f="remove">Remove this check</button>
+    </fieldset>
+  </template>
+</div>
+
+<script>
+  import { ANSWERS, REVIEW_EMAIL } from "../review/chemistry-check.mjs";
+  import { TURNSTILE_SITE_KEY } from "../review/turnstile.mjs";
+
+  type Entry = { code: string; label: string; el: HTMLFieldSetElement };
+  type Turnstile = {
+    render: (el: HTMLElement, options: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-review]");
+  if (root) setUp(root);
+
+  function setUp(root: HTMLElement) {
+    const section = root.querySelector<HTMLElement>("[data-form-section]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const added = root.querySelector<HTMLElement>("[data-added]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const person = root.querySelector<HTMLElement>("[data-person]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const submit = root.querySelector<HTMLButtonElement>("[data-submit]")!;
+    const heading = root.querySelector<HTMLElement>("#your-checks")!;
+    const template = root.querySelector<HTMLTemplateElement>("[data-check-template]")!;
+    const entries = new Map<string, Entry>();
+    const buttons = new Map<string, HTMLButtonElement>();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let token: string | null = null;
+    let widget: string | undefined;
+    let sending = false;
+
+    section.hidden = false;
+
+    // Each "Check this" link becomes a button that adds its check to the form.
+    for (const link of root.querySelectorAll<HTMLAnchorElement>("a.qc-add")) {
+      const code = link.dataset.code!;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "qc-add";
+      button.textContent = "Check this";
+      button.addEventListener("click", () => (entries.has(code) ? show(entries.get(code)!) : add(code)));
+      link.replaceWith(button);
+      buttons.set(code, button);
+    }
+
+    const show = (entry: Entry) => {
+      entry.el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      entry.el.querySelector<HTMLInputElement>("input[type=radio]")?.focus({ preventScroll: true });
+    };
+
+    function add(code: string) {
+      const line = root.querySelector<HTMLElement>(`li.qc-check[data-code="${code}"]`)!;
+      const el = template.content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+      const f = (name: string) => el.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+      f("code").textContent = code;
+      f("label").textContent = line.dataset.label!;
+      f("now").textContent = line.dataset.now!;
+      f("question").textContent = line.dataset.question!;
+      for (const answer of ANSWERS) {
+        const id = `qc-${code}-${answer.value}`;
+        const wrap = document.createElement("div");
+        wrap.className = "qc-answer";
+        const input = document.createElement("input");
+        Object.assign(input, { type: "radio", name: `answer-${code}`, value: answer.value, id, required: true });
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.textContent = answer.label;
+        wrap.append(input, label);
+        f("answers").append(wrap);
+      }
+      for (const field of ["comment", "reference"]) {
+        const input = f(field);
+        input.id = `qc-${code}-${field}`;
+        input.setAttribute("aria-describedby", `qc-${code}-${field}-hint`);
+        f(`${field}-hint`).id = `qc-${code}-${field}-hint`;
+        f(`${field}-label`).setAttribute("for", input.id);
+      }
+      f("remove").setAttribute("aria-label", `Remove check ${code}, ${line.dataset.label}`);
+      f("remove").addEventListener("click", () => remove(code));
+      const entry = { code, label: line.dataset.label!, el };
+      entries.set(code, entry);
+      added.append(el);
+      const button = buttons.get(code)!;
+      button.textContent = "Added to your checks";
+      button.classList.add("qc-added-button");
+      update();
+      loadTurnstile();
+      show(entry);
+    }
+
+    function remove(code: string) {
+      entries.get(code)?.el.remove();
+      entries.delete(code);
+      const button = buttons.get(code)!;
+      button.textContent = "Check this";
+      button.classList.remove("qc-added-button");
+      update();
+      heading.focus();
+    }
+
+    function update() {
+      const n = entries.size;
+      empty.hidden = n > 0;
+      person.hidden = n === 0;
+      submit.textContent = n > 1 ? `Send your ${n} checks` : "Send your check";
+    }
+
+    function loadTurnstile() {
+      if (document.querySelector("script[data-turnstile-script]")) return;
+      (window as unknown as Record<string, unknown>).qcTurnstileReady = () => {
+        const turnstile = (window as unknown as { turnstile: Turnstile }).turnstile;
+        widget = turnstile.render(root.querySelector<HTMLElement>("[data-turnstile]")!, {
+          sitekey: TURNSTILE_SITE_KEY,
+          callback: (t: string) => (token = t),
+          "expired-callback": () => (token = null),
+          "error-callback": () => {
+            token = null;
+          },
+        });
+      };
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=qcTurnstileReady";
+      script.async = true;
+      script.dataset.turnstileScript = "";
+      document.head.append(script);
+    }
+
+    function collect() {
+      return {
+        checks: [...entries.values()].map(({ code, el }) => ({
+          code,
+          answer: el.querySelector<HTMLInputElement>(`input[name="answer-${code}"]:checked`)?.value ?? "",
+          comment: el.querySelector<HTMLTextAreaElement>("textarea")!.value,
+          reference: el.querySelector<HTMLInputElement>('[data-f="reference"]')!.value,
+        })),
+        name: (form.elements.namedItem("name") as HTMLInputElement).value,
+        affiliation: (form.elements.namedItem("affiliation") as HTMLInputElement).value,
+        token,
+      };
+    }
+
+    // A mailto link holding the same answers, for when sending fails.
+    function mailto(body: ReturnType<typeof collect>) {
+      const lines = body.checks.flatMap((c) => [
+        `${c.code}. ${entries.get(c.code)!.label}`,
+        `Answer: ${ANSWERS.find((a) => a.value === c.answer)?.label ?? ""}`,
+        `Comment: ${c.comment}`,
+        `Reference: ${c.reference}`,
+        "",
+      ]);
+      lines.push(`Name: ${body.name}`, `Department or institution: ${body.affiliation}`);
+      const subject = `Chemistry check: ${body.checks.map((c) => c.code).join(", ")}`;
+      return `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function say(kind: "error" | "done" | "", html: string) {
+      status.className = `qc-status-message${kind ? ` qc-msg-${kind}` : ""}`;
+      status.innerHTML = html;
+    }
+    const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending || entries.size === 0) return;
+      if (!form.reportValidity()) return;
+      const body = collect();
+      if (!body.token) {
+        say("error", "The spam check below the form has not finished yet. Wait a moment, then send again.");
+        return;
+      }
+      sending = true;
+      submit.disabled = true;
+      say("", "Sending your checks…");
+      let result: { ok?: boolean; url?: string; number?: number; error?: string } = {};
+      try {
+        const response = await fetch("/api/chemistry-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        result = await response.json().catch(() => ({ ok: false, error: `The server answered with HTTP ${response.status}.` }));
+      } catch {
+        result = { ok: false, error: "The server did not answer." };
+      }
+      sending = false;
+      submit.disabled = false;
+      token = null;
+      const turnstile = (window as unknown as { turnstile?: Turnstile }).turnstile;
+      if (widget !== undefined) turnstile?.reset(widget);
+      if (result.ok && result.url) {
+        const name = escape(body.name.trim());
+        for (const code of [...entries.keys()]) remove(code);
+        say("done", `<strong>Thank you, ${name}.</strong> We posted your checks as <a href="${escape(result.url)}">issue #${result.number ?? ""} on GitHub</a>, where you can follow the reply. Your name will appear beside each check on this page once the developer has recorded your answers. You can add more checks above whenever you like.`);
+      } else {
+        say("error", `<strong>We could not send your checks.</strong> ${escape(result.error ?? "Something went wrong.")} Your answers are still in the form, so you can try again, or <a href="${escape(mailto(body))}">email them to ${REVIEW_EMAIL}</a>.`);
+      }
+      heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      status.focus({ preventScroll: true });
+    });
+
+    update();
+  }
+</script>
+
+<style is:global>
+  /* Uses the landing page's colours (src/styles/landing.css), so it follows the light and dark themes. */
+  .qc-review { max-width: 940px; }
+  .qc-review p { margin: 0; }
+  .qc-group { border: 1px solid var(--rule); border-radius: 14px; margin-bottom: 14px; background: var(--paper-2); }
+  .qc-group > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: 14px; }
+  .qc-group > summary::-webkit-details-marker { display: none; }
+  .qc-group > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--text-2); border-bottom: 2px solid var(--text-2); transform: rotate(-45deg); transition: transform 0.15s; align-self: center; margin-right: 2px; }
+  .qc-group[open] > summary::before { transform: rotate(45deg); }
+  .qc-group > summary:hover { background: color-mix(in srgb, var(--teal) 6%, transparent); }
+  .qc-group-title { font-weight: 620; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); }
+  .qc-group-count { color: var(--text-2); font-family: var(--mono); font-size: 13px; }
+  .qc-group-start { border-left: 3px solid var(--coral); }
+  .qc-checks { list-style: none; margin: 0; padding: 0; }
+  .qc-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 22px; border-top: 1px dashed var(--rule); }
+  .qc-check-main { display: grid; gap: 6px; min-width: 0; }
+  .qc-check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .qc-code { font-family: var(--mono); font-size: 13px; color: var(--teal-text); }
+  .qc-label { color: var(--text); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .qc-badge { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--coral) 55%, transparent); color: var(--coral-text); }
+  .qc-check-group { color: var(--text-2); font-size: 0.85rem; }
+  .qc-now { color: var(--text-2); font-size: 0.95rem; }
+  .qc-key { font-weight: 600; color: var(--text); margin-right: 4px; }
+  .qc-status { font-size: 0.85rem; width: fit-content; padding: 1px 10px; border-radius: 999px; }
+  .qc-status-open { color: var(--text-2); border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); }
+  .qc-status-done { color: var(--teal-text); border: 1px solid color-mix(in srgb, var(--teal) 55%, transparent); background: color-mix(in srgb, var(--teal) 10%, transparent); }
+  .qc-status-done a { color: inherit; }
+  .qc-add { grid-column: 2; grid-row: 1; align-self: start; font: inherit; font-size: 0.92rem; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper) !important; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .qc-add:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); text-decoration: none; }
+  .qc-add.qc-added-button { background: transparent; color: var(--text) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent); }
+  .qc-more { grid-column: 1 / -1; font-size: 0.92rem; }
+  .qc-more > summary { cursor: pointer; color: var(--teal-text); width: fit-content; }
+  .qc-more-body { display: grid; gap: 10px; margin-top: 10px; padding: 4px 0 4px 16px; border-left: 2px solid var(--rule); color: var(--text-2); }
+  .qc-more-body ul, .qc-more-body ol { margin: 0; padding-left: 20px; }
+  .qc-more-body li + li { margin-top: 4px; }
+  .qc-set-in { font-size: 0.85rem; }
+  .qc-form-section { margin-top: 56px; }
+  .qc-form-section h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 640; letter-spacing: -0.03em; margin-bottom: 18px; }
+  .qc-form { display: grid; gap: 18px; }
+  .qc-empty { color: var(--text-2); border: 1px dashed var(--rule); border-radius: 14px; padding: 18px 22px; }
+  .qc-added { display: grid; gap: 18px; }
+  .qc-entry { border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); padding: 20px 22px; margin: 0; display: grid; gap: 14px; min-width: 0; }
+  .qc-entry > legend { font-weight: 620; color: var(--text); padding: 0 6px; font-size: 1.05rem; }
+  .qc-entry-now { font-size: 0.95rem; color: var(--text-2); }
+  .qc-entry-question { color: var(--text); }
+  .qc-answers { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .qc-answers > legend { font-weight: 600; color: var(--text); margin-bottom: 8px; padding: 0; }
+  .qc-answer-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qc-answer { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 16px 6px 12px; background: var(--paper); }
+  .qc-answer:has(input:checked) { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, var(--paper)); }
+  .qc-answer input { accent-color: var(--teal); margin: 0; width: 16px; height: 16px; }
+  .qc-answer label { cursor: pointer; }
+  .qc-field { display: grid; gap: 4px; }
+  .qc-field label { font-weight: 600; color: var(--text); }
+  .qc-optional { font-weight: 400; color: var(--text-2); }
+  .qc-hint { font-size: 0.85rem; color: var(--text-2); }
+  .qc-field input, .qc-field textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--paper); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 8px; padding: 9px 12px; width: 100%; }
+  .qc-field input:focus-visible, .qc-field textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 0; border-radius: 8px; }
+  .qc-remove { justify-self: start; font: inherit; font-size: 0.92rem; background: none; border: 0; padding: 2px 0; color: var(--coral-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .qc-person { display: grid; gap: 18px; border-top: 1px dashed var(--rule); padding-top: 22px; max-width: 560px; }
+  .qc-submit { justify-self: start; font: inherit; font-weight: 600; font-size: 15px; height: 50px; padding: 0 24px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper); cursor: pointer; }
+  .qc-submit:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); }
+  .qc-submit:disabled { opacity: 0.6; cursor: progress; }
+  .qc-status-message:empty { display: none; }
+  .qc-status-message { padding: 16px 20px; border-radius: 14px; margin-bottom: 18px !important; border: 1px solid var(--rule); background: var(--paper-2); }
+  .qc-status-message.qc-msg-done { border-left: 3px solid var(--teal); }
+  .qc-status-message.qc-msg-error { border-left: 3px solid var(--coral); }
+  .qc-turnstile:empty { display: none; }
+  @media (max-width: 760px) {
+    .qc-group > summary { padding: 16px; }
+    .qc-check { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .qc-add { grid-column: 1; grid-row: auto; justify-self: start; }
+    .qc-entry { padding: 16px; }
+  }
+</style>

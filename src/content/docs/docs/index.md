@@ -15,7 +15,7 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 6. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
 7. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster.
 8. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
-9. [Check the chemistry](/docs/chemistry-review/): review the chemistry defaults and send the project your answers.
+9. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
 
 ## For developers
 
