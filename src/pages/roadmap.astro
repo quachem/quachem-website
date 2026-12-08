@@ -8,7 +8,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
 ---
 <Landing
   title="Roadmap: Quachem Workbench"
-  description="What the current release of Quachem Workbench can do, how it is tested and what is planned before version 1.0.0."
+  description="What the current release of Quachem Workbench can do, how it is tested and what is planned."
 >
   <a class="skip" href="#main">Skip to the content</a>
   <SiteNav />
@@ -18,7 +18,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <Mesh class="hero-mesh" yShift={-0.6} yScale={1.1} />
       <div class="page-hero-inner">
         <p class="pill pill-dark"><span class="dot" aria-hidden="true"></span>Roadmap</p>
-        <h1 id="roadmap-title" class="display">From the first preview to <span class="chip">1.0</span></h1>
+        <h1 id="roadmap-title" class="display">What works and what is <span class="chip">planned</span></h1>
         <p class="lede">This page lists what the current release can do, how it is tested and what comes next. It gives no dates.</p>
       </div>
     </section>
@@ -71,13 +71,17 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <section class="band" id="next" aria-labelledby="next-title">
         <div class="col">
           <p class="pill">Next</p>
-          <h2 id="next-title" class="headline">Planned before <span class="chip">1.0</span></h2>
+          <h2 id="next-title" class="headline"><span class="chip">Planned</span></h2>
           <ul class="rows">
             <li><h3>UV-Vis validation</h3><div><p>The workbench computes UV-Vis spectra today (<a href="/docs/uv-vis-spectra/">guide</a>). The code and reference data are ready for tiers A0 and A1, tier B against QUESTDB and tier C against measured spectra, and the runs on rented GPUs are still to come. No UV-Vis validation results are published yet (<a href="/validation/">validation page</a>, <a href={blob("docs/superpowers/plans/2026-11-28-uv-vis.md")}>plan</a>).</p></div></li>
             <li><h3>Your own PySCF scripts</h3><div><p>A job that runs a PySCF script you wrote, on your computer, a workstation or a cluster, with its files, logs and engine version kept in the job record. A script that an AI agent submits waits for your approval (<a href={`${GH}/pull/32`}>design and plan</a>).</p></div></li>
             <li><h3>A job as a PySCF script</h3><div><p>The workbench will save any finished job as the plain PySCF script that runs the same calculation. You can read what a preset did, change the script, and run your version as your own script job (<a href={`${GH}/blob/script-export-design/docs/superpowers/specs/2026-12-03-script-export-design.md`}>design</a>).</p></div></li>
             <li><h3>NMR shifts</h3><div><p>Predicted chemical shifts to compare with a measured spectrum (<a href={blob("docs/superpowers/plans/2026-11-28-nmr.md")}>plan</a>).</p></div></li>
             <li><h3>Transition-state searches</h3><div><p>Reaction barriers, with a check that each transition state has exactly one imaginary frequency (<a href={blob("docs/superpowers/plans/2026-11-28-transition-states.md")}>plan</a>).</p></div></li>
+            <li><h3>Larger molecules on cluster GPUs</h3><div><p>Calculations on molecules of about 50 to 300 atoms on the GPUs of a cluster. The project will publish the time and memory that each size takes.</p></div></li>
+            <li><h3>QM/MM for biochemistry</h3><div><p>A quantum calculation on one region, such as an enzyme's active site or a bound ligand, with the surrounding protein and solvent described by a classical model.</p></div></li>
+            <li><h3>Periodic DFT for materials</h3><div><p>DFT calculations on crystals and surfaces, whose structure repeats in space.</p></div></li>
+            <li><h3>Editors for proteins and crystals</h3><div><p>2D and 3D editors for proteins and PDB files, active sites and ligands, and for crystals and CIF files, unit cells and surfaces.</p></div></li>
             <li><h3>Clusters set up from their address alone</h3><div><p>You will enter only a cluster's address and sign in. The workbench will then look at what the cluster offers, on the login node and in a short test job: its accounts, partitions, GPUs, container tools and free space. It will propose the target's settings in plain words. A check that fails will not stop the others, and the workbench will try other ways to find the answer. When something the workbench needs is missing, it will say what and give you a short report to send to the cluster's support team.</p></div></li>
             <li><h3>The workbench in Open OnDemand</h3><div><p>Many universities offer Open OnDemand, a web portal for their clusters. The workbench will be an Open OnDemand app, so you can start it from the portal and use it in your browser with nothing installed, and it will send its jobs straight to the cluster.</p></div></li>
             <li><h3>An installer and the new name</h3><div><p>Packaged releases will need no Git, Node.js or source checkout. The Python package will take the Quachem Workbench name in place of its earlier name, <code>qchem-workbench</code> (<a href={blob("docs/superpowers/plans/2026-11-23-roadmap.md")}>plan 7</a>).</p></div></li>
@@ -85,7 +89,6 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>A smaller engine image</h3><div><p>The engine image takes about half an hour to build the first time and is 9.5 GB, about half of it NVIDIA developer tools the engine does not use. A smaller GPU image and a CPU-only image for computers and clusters without a supported GPU are planned.</p></div></li>
             <li><h3>A chemist's review of every default</h3><div><p>The project removes a default's provisional mark only after a chemist has reviewed it. It records each reviewer's answer and source beside the value.</p></div></li>
             <li><h3>Published validation results</h3><div><p>UV-Vis spectra, NMR shifts and transition states each need their validation runs, and the project will publish the results on the <a href="/validation/">validation page</a>.</p></div></li>
-            <li><h3>Version 1.0.0</h3><div><p>Version 1.0.0 is due when these features work and are validated, and a chemist has reviewed the defaults.</p></div></li>
           </ul>
         </div>
       </section>
@@ -105,13 +108,12 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
       <section class="band" id="later" aria-labelledby="later-title">
         <div class="col">
           <p class="pill">Later</p>
-          <h2 id="later-title" class="headline">After <span class="chip">1.0</span></h2>
+          <h2 id="later-title" class="headline"><span class="chip">Later</span></h2>
           <p class="sub">These need engines beyond today's quantum chemistry, and chemists' feedback will set their order.</p>
           <ul class="rows">
             <li><h3>Molecular dynamics</h3><div><p>How a molecule or solvated system moves over time, with force fields.</p></div></li>
             <li><h3>Docking</h3><div><p>Placing a small molecule in a protein's binding pocket and scoring the fit.</p></div></li>
             <li><h3>Protein calculations</h3><div><p>Large biomolecules, with molecular dynamics or mixed quantum and classical methods.</p></div></li>
-            <li><h3>Larger molecules</h3><div><p>The workbench is designed for up to a few dozen atoms, and the project is looking at what more would need.</p></div></li>
           </ul>
           <div class="actions">
             <Button href="/docs/getting-started/">Get started</Button>
