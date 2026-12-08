@@ -5,6 +5,8 @@ import Button from "../components/Button.astro";
 import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import WhyWorkbench from "../components/WhyWorkbench.astro";
+import Evidence from "../components/Evidence.astro";
 import { GH, blob } from "../links";
 import shotIr from "../assets/screens/app-ir-spectrum.png";
 import shotNewJob from "../assets/screens/app-new-job.png";
@@ -17,7 +19,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
 >
   <a class="skip" href="#main">Skip to the content</a>
 
-  <SiteNav home />
+  <SiteNav />
 
   <main id="main">
     <!-- Hero -->
@@ -39,18 +41,9 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <!-- Validation -->
       <section class="band" id="checked" aria-labelledby="checked-title">
         <div class="col">
-          <p class="pill">Validated against published data</p>
-          <h2 id="checked-title" class="headline">Settings <span class="chip">checked</span> against published data</h2>
-          <p class="sub">An AI assistant can write a PySCF script for your molecule in seconds. It can also choose a method, basis set or solver setting that looks plausible and is wrong for your question, and the finished calculation gives you no sign of it. Quachem runs each method it offers for energies, geometries and frequencies through a validation suite that compares the results with published reference data, cites every source, and publishes the reports and the evidence.</p>
-          <div class="timings">
-            <p class="card-label">Checked so far</p>
-            <dl>
-              <div><dt>7 of 7</dt><dd>Published GMTKN55 results that the workbench reproduced to 0.10 kcal/mol per reaction, with the same method, basis set and geometry. <a href="/docs/validation-results/">Validation results</a>, November 2026.</dd></div>
-              <div><dt>6e-14</dt><dd>The largest difference, in hartree, between water energies computed on a university Slurm cluster and on a local computer. <a href={blob("docs/evidence/plan-3-manual-checks.md")}>Manual check 10</a>, 3 December 2026.</dd></div>
-              <div><dt>117 of 117</dt><dd>UV-Vis cases in which the GPU matched the CPU to 1e-4 eV, for every UV-Vis method, in the gas phase and in ethanol. <a href={blob("docs/evidence/2026-11-28-uv-vis-gpu-agreement/README.md")}>Engine evidence</a>, 1 December 2026.</dd></div>
-            </dl>
-          </div>
-          <p class="sub small">The comparison of UV-Vis spectra with benchmark and measured spectra is in progress, and the project will publish those results when the runs are done.</p>
+          <p class="pill">Why Quachem</p>
+          <WhyWorkbench titleId="checked-title" />
+          <Evidence short />
           <div class="actions">
             <Button href="/validation/">How Quachem is validated</Button>
             <Button href="/docs/validation-results/" variant="secondary">Validation results</Button>
@@ -84,16 +77,6 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             </article>
           </div>
 
-          <div class="why-ai">
-            <h3 class="why-ai-title">Why not ask your own AI assistant?</h3>
-            <p class="sub">You can, and it will write an sbatch script or a PySCF input in seconds. Quachem handles the problems that come after.</p>
-            <ul class="rows">
-              <li><h4>Bugs found once, fixed for everyone</h4><div><p>The engine carries tested patches for bugs the project found in Libxc and PySCF, which a script written from scratch meets again (<a href="/validation/">validation</a>).</p></div></li>
-              <li><h4>A record that outlasts the chat</h4><div><p>Every job keeps its settings and program versions and survives a dropped SSH connection.</p></div></li>
-              <li><h4>Polite to your cluster</h4><div><p>One service polls the queue for all your jobs, so an assistant using Quachem never polls the scheduler (<a href="#anywhere">how often</a>).</p></div></li>
-            </ul>
-          </div>
-
           <div class="compare-wrap">
             <table class="compare">
               <caption class="card-label">Quachem at a glance</caption>
@@ -102,7 +85,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
                 <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies and UV-Vis excited states with a UV-Vis spectrum tab, from the New job form, a job file or the command line</td></tr>
-                <tr><th scope="row">Planned for 1.0</th><td>UV-Vis validation, your own PySCF scripts, saving a job as a PySCF script, NMR shifts and transition-state searches (<a href="/roadmap/">roadmap</a>)</td></tr>
+                <tr><th scope="row">Planned</th><td>UV-Vis validation, your own PySCF scripts, saving a job as a PySCF script, NMR shifts, transition-state searches, larger molecules on cluster GPUs, QM/MM, periodic DFT, and editors for proteins and crystals (<a href="/roadmap/">roadmap</a>)</td></tr>
               </tbody>
             </table>
           </div>
@@ -128,7 +111,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">01 · Easy to use</p>
           <h2 id="easy-title" class="headline">Answers to <span class="chip">lab</span> questions</h2>
-          <p class="sub">Quachem answers everyday lab questions, such as which isomer is more stable or whether a predicted IR spectrum matches the one you measured. It is built for small molecules of up to a few dozen atoms.</p>
+          <p class="sub">Quachem answers everyday lab questions, such as which isomer is more stable or whether a predicted IR spectrum matches the one you measured. It is built for biochemists, materials scientists and applied chemists in research and development who run their calculations on supercomputers. So far its calculations are tested on molecules of up to 36 atoms. Larger molecules on cluster GPUs, QM/MM and periodic DFT are planned (<a href="/roadmap/">roadmap</a>).</p>
           <div class="feature">
             <div class="feature-text">
               <p class="counter">//_01</p>
