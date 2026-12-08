@@ -5,7 +5,8 @@ import Button from "../components/Button.astro";
 import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import ByTheNumbers from "../components/ByTheNumbers.astro";
+import WhyWorkbench from "../components/WhyWorkbench.astro";
+import Evidence from "../components/Evidence.astro";
 import { GH, blob } from "../links";
 import shotIr from "../assets/screens/app-ir-spectrum.png";
 import shotNewJob from "../assets/screens/app-new-job.png";
@@ -40,15 +41,9 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
       <!-- Validation -->
       <section class="band" id="checked" aria-labelledby="checked-title">
         <div class="col">
-          <p class="pill">Validated against published data</p>
-          <h2 id="checked-title" class="headline">Settings <span class="chip">checked</span> against published data</h2>
-          <p class="sub">An AI assistant can write a PySCF script for your molecule in seconds, and it can choose a method or setting that looks plausible and is wrong for your question. Quachem offers a fixed set of methods and checks each one before you rely on it.</p>
-          <ul class="rows">
-            <li><h4>Checked against published data</h4><div><p>A validation suite runs each method through the app and compares the results with published reference data and experimental frequencies, citing every source.</p></div></li>
-            <li><h4>A recorded source for every default</h4><div><p>Every chemistry default records where it came from and stays provisional until a chemist has reviewed it (<a href="/docs/chemistry-review/">checklist</a>).</p></div></li>
-            <li><h4>All the evidence is public</h4><div><p>The reports, results files, engine versions and commands are on GitHub, so you can read them or run the suite yourself.</p></div></li>
-          </ul>
-          <ByTheNumbers short />
+          <p class="pill">Why Quachem</p>
+          <WhyWorkbench titleId="checked-title" />
+          <Evidence short />
           <div class="actions">
             <Button href="/validation/">How Quachem is validated</Button>
             <Button href="/docs/validation-results/" variant="secondary">Validation results</Button>
@@ -80,16 +75,6 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
               <p>You can draw a molecule, check it against your measured IR spectrum, or let an AI agent submit jobs that wait for your approval.</p>
               <a class="more" href="/docs/first-calculation/">Your first calculation</a>
             </article>
-          </div>
-
-          <div class="why-ai">
-            <h3 class="why-ai-title">Why not ask your own AI assistant?</h3>
-            <p class="sub">You can, and it will write an sbatch script or a PySCF input in seconds. Quachem handles the problems that come after.</p>
-            <ul class="rows">
-              <li><h4>Bugs found once, fixed for everyone</h4><div><p>The engine carries tested patches for bugs the project found in Libxc and PySCF, which a script written from scratch meets again (<a href="/validation/">validation</a>).</p></div></li>
-              <li><h4>A record that outlasts the chat</h4><div><p>Every job keeps its settings and program versions and survives a dropped SSH connection.</p></div></li>
-              <li><h4>Polite to your cluster</h4><div><p>One service polls the queue for all your jobs, so an assistant using Quachem never polls the scheduler (<a href="#anywhere">how often</a>).</p></div></li>
-            </ul>
           </div>
 
           <div class="compare-wrap">

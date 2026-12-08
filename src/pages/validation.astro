@@ -4,7 +4,8 @@ import Button from "../components/Button.astro";
 import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import ByTheNumbers from "../components/ByTheNumbers.astro";
+import WhyWorkbench from "../components/WhyWorkbench.astro";
+import Evidence from "../components/Evidence.astro";
 import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
 ---
 <Landing
@@ -25,10 +26,12 @@ import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
     </section>
 
     <div class="paper">
-      <!-- By the numbers -->
-      <section class="band band-numbers" aria-label="By the numbers">
+      <!-- Why the workbench, and the evidence -->
+      <section class="band" id="why-workbench" aria-labelledby="why-workbench-title">
         <div class="col">
-          <ByTheNumbers id="numbers" />
+          <p class="pill">Why Quachem</p>
+          <WhyWorkbench titleId="why-workbench-title" />
+          <Evidence id="evidence-list" />
         </div>
       </section>
 
