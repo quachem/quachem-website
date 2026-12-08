@@ -1,6 +1,6 @@
 ---
 title: Performance on GPUs
-description: How long the same UV-Vis jobs take on an RTX 3070, a rented A100 and a rented H100, what the work costs, and when a large GPU pays off.
+description: How long the same UV-Vis jobs take on an RTX 3070, a rented A100 and a rented H100, what the work costs, whether packing jobs on one GPU helps, and how long a 168-atom molecule takes.
 ---
 
 import { blob, tree } from "../../../links";
@@ -42,14 +42,26 @@ The per-job times are in <a href={ev("jobs.csv")}>jobs.csv</a>. The CPU job ran 
 
 Both rented GPUs run these jobs about three times faster than the RTX 3070, and the largest job gains the most: the CAM-B3LYP/def2-TZVPD job runs 3.5 times faster on the A100 and 4.8 times faster on the H100.
 
-The H100 is only 1.25 times faster than the A100 on these jobs, and it costs 2.5 times as much per hour, so the same work costs twice as much on the H100. A molecule of 11 atoms does not give a large GPU enough work to keep it busy, and one job at a time leaves most of an A100 or H100 idle. A faster card therefore helps little when it runs one small job at a time.
+The H100 is only 1.25 times faster than the A100 on these jobs, and it costs 2.5 times as much per hour, so the same work costs twice as much on the H100. A molecule of 11 atoms gives a large GPU little work, so a faster card helps little when it runs one small job at a time.
 
-A large GPU pays off in two cases. You can run several jobs at once on one GPU, so that together they fill the card, and you can run larger molecules, which give each job enough work to use the card's speed. The two sections below will report measurements of both.
+Two ways to give a large GPU more work are to run several jobs at once and to run a larger molecule. The project measured both on an H100, and only the larger molecule paid off.
 
 ## Several jobs at once on one H100
 
-**This section is a placeholder: the measurement has not finished.** It will report how many of the six jobs an H100 completes per hour when eight run at once, against 69 per hour when they run one at a time.
+The H100 ran three copies of the six jobs, eight at a time, with the machine's 26 CPU threads shared between them, so each job had 3 threads.
+
+| | One at a time | Eight at once |
+|---|---|---|
+| Jobs | 6 | 18 |
+| Jobs per hour | 69 | 61 |
+| Mean time per job | 51 s | 415 s |
+| GPU busy | | 50% of the time |
+| Peak GPU memory | | 40,030 of 81,559 MiB |
+
+Running eight at once completed fewer jobs per hour. Each job took about eight times as long with 3 CPU threads as with 26, and the GPU sat idle half the time, so the CPU part of these small UV-Vis jobs limits their speed. Packing them on a large GPU gained nothing, and CPU cluster nodes or a smaller GPU suit them. The measurements are in the <a href={ev("README.md#packing-on-the-h100")}>packing evidence</a>, with every job's result in <a href={evTree("h100-packing/jobs")}>h100-packing/jobs</a>.
 
 ## A molecule of 168 atoms
 
-**This section is a placeholder: the measurement has not finished.** It will report the time and GPU memory of one ωB97X-3c energy of valinomycin, a molecule of 168 atoms, on an H100.
+The H100 also computed one ωB97X-3c energy of valinomycin, a molecule of 168 atoms with 1464 basis functions. The job finished in 438 seconds, about 7 minutes, used 3 GB of the card's 80 GB of memory and kept the GPU 98% busy (<a href={ev("h100-valinomycin/result.json")}>result</a>, <a href={ev("h100-valinomycin/p2-summary.txt")}>GPU summary</a>). A molecule of this size gives the GPU enough work to use its speed. This is a timing run: the workbench's validation covers molecules of up to 36 atoms.
+
+The packing and valinomycin run cost <a href={ev("README.md#runs-and-cost")}>about $3.44</a>, including 16 minutes of start-up and image upload.
