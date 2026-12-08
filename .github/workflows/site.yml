@@ -1,7 +1,8 @@
 name: site
 
-# Builds the website (quachem.org), checks that the committed chemistry review page matches the
-# page generated from the chemist review packet at APP_REF, checks that every internal link
+# Runs the tests of the chemistry checks parser and the check form's submission code, builds the
+# website (quachem.org), checks that the committed chemistry checks data and docs page match the
+# files generated from the app's checks list at APP_REF, checks that every internal link
 # resolves, and checks that the docs match the app's CLI reference and version at APP_REF. Cloudflare Pages builds and serves the site itself; this workflow only checks it.
 on:
   push:
@@ -21,11 +22,12 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npm test
       # The build downloads docs/chemist-review.md from quachem/quachem-workbench at APP_REF
-      # (scripts/make-chemistry-review.mjs) and rewrites the chemistry review page from it; the
-      # committed page must match.
+      # (scripts/make-chemistry-review.mjs) and rewrites the checks data and the docs page from
+      # it; the committed files must match.
       - run: npm run build
-      - run: git diff --exit-code -- src/content/docs/docs/chemistry-review.md
+      - run: git diff --exit-code -- src/data/chemistry-checks.json src/content/docs/docs/chemistry-review.md
       - run: npm run check-links
       # Compares every qcw command and option, and every app version, in the pages with
       # docs/cli-reference.json and the version in the app repository at APP_REF, and checks

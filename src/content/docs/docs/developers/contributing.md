@@ -3,7 +3,7 @@ title: Contributing
 description: Set up the repository, run the tests, and send a change.
 ---
 
-Bug reports, chemistry reviews, documentation and code are all welcome. The workbench is developed in [quachem/quachem-workbench](https://github.com/quachem/quachem-workbench), and this website and its docs are developed in [quachem/quachem-website](https://github.com/quachem/quachem-website). Report a problem with the [bug report form](https://github.com/quachem/quachem-workbench/issues/new?template=bug-report.yml), and send a review of a chemistry default with the [chemistry review form](https://github.com/quachem/quachem-workbench/issues/new?template=chemistry-review.yml), which the [chemistry review page](/docs/chemistry-review/) explains. For anything larger than a small fix, open an [issue](https://github.com/quachem/quachem-workbench/issues) first, so that the change can be discussed before you write it.
+Bug reports, chemistry reviews, documentation and code are all welcome. The workbench is developed in [quachem/quachem-workbench](https://github.com/quachem/quachem-workbench), and this website and its docs are developed in [quachem/quachem-website](https://github.com/quachem/quachem-website). Report a problem with the [bug report form](https://github.com/quachem/quachem-workbench/issues/new?template=bug-report.yml), and send a review of a chemistry default with the [chemistry review form](https://github.com/quachem/quachem-workbench/issues/new?template=chemistry-review.yml), or with the form on the [check page](/check/). For anything larger than a small fix, open an [issue](https://github.com/quachem/quachem-workbench/issues) first, so that the change can be discussed before you write it.
 
 ## How the project works
 
@@ -38,4 +38,4 @@ Tests cover what you cannot check by looking, which means numerical results, dat
 
 ## This website
 
-The website and these docs are built with Astro and Starlight in their own repository, [quachem/quachem-website](https://github.com/quachem/quachem-website). Run `npm ci` and `npm run dev` in a clone of it to preview the site, and run `npm run build` followed by `npm run check-links` to check it as continuous integration does. The build downloads the chemist review packet from the workbench repository at a pinned commit to write the [chemistry review page](/docs/chemistry-review/).
+The website and these docs are built with Astro and Starlight in their own repository, [quachem/quachem-website](https://github.com/quachem/quachem-website). Run `npm ci` and `npm run dev` in a clone of it to preview the site, and run `npm run build` followed by `npm run check-links` to check it as continuous integration does. The build downloads the chemistry checks list from the workbench repository at a pinned ref to write the [list of chemistry checks](/docs/chemistry-review/) and the data behind the [check page](/check/).
