@@ -1,15 +1,19 @@
 ---
-// The fixed navigation bar of the landing page, the roadmap page and the validation page. On the landing page the
-// section links are fragments; on other pages they point back to the landing page's sections.
+// The fixed navigation bar of the landing page, the roadmap page and the validation page. It links to pages only;
+// the landing page's sections are reached by scrolling and from the footer. Below the width where the links fit
+// on one line, a menu button opens a full-width panel with the same links, the GitHub link and the theme toggle.
 import { Image } from "astro:assets";
 import Button from "./Button.astro";
 import quacken from "../assets/quacken.svg";
 import { GH } from "../links";
 
-interface Props { home?: boolean }
-const { home = false } = Astro.props;
-const to = (id: string) => (home ? `#${id}` : `/#${id}`);
 const here = Astro.url.pathname.replace(/\/$/, "");
+const links = [
+  { href: "/docs/", label: "Docs", path: "/docs" },
+  { href: "/validation/", label: "Validation", path: "/validation" },
+  { href: "/roadmap/", label: "Roadmap", path: "/roadmap" },
+];
+const current = (path: string) => (here === path ? "page" : undefined);
 ---
 <header class="nav" data-nav>
   <div class="nav-inner">
@@ -17,15 +21,9 @@ const here = Astro.url.pathname.replace(/\/$/, "");
       <Image src={quacken} alt="" width={34} height={29} loading="eager" />
       <span>Quachem Workbench</span>
     </a>
-    <nav aria-label="Main">
+    <nav class="nav-bar" aria-label="Main">
       <ul class="nav-links">
-        <li><a href={to("easy")}>Easy to use</a></li>
-        <li><a href={to("anywhere")}>Clusters</a></li>
-        <li><a href={to("yours")}>Your data</a></li>
-        <li><a href="/validation/" aria-current={here === "/validation" ? "page" : undefined}>Validation</a></li>
-        <li><a href="/docs/">Docs</a></li>
-        <li><a href="/roadmap/" aria-current={here === "/roadmap" ? "page" : undefined}>Roadmap</a></li>
-        <li><a href={to("open-source")}>Open source</a></li>
+        {links.map((l) => <li><a href={l.href} aria-current={current(l.path)}>{l.label}</a></li>)}
       </ul>
     </nav>
     <div class="nav-end">
@@ -34,18 +32,68 @@ const here = Astro.url.pathname.replace(/\/$/, "");
       </button>
       <Button href={GH} variant="secondary" external>View on GitHub</Button>
     </div>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path class="menu-icon-open" d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        <path class="menu-icon-close" d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+  <div class="nav-panel" id="site-menu" data-menu hidden>
+    <nav aria-label="Main">
+      <ul class="nav-panel-links">
+        {links.map((l) => <li><a href={l.href} aria-current={current(l.path)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="nav-panel-end">
+      <Button href={GH} variant="secondary" external>View on GitHub</Button>
+      <button class="theme-toggle theme-toggle-wide" type="button" data-theme-toggle>
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14V3Z" fill="currentColor" /><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        <span>Switch theme</span>
+      </button>
+    </div>
   </div>
 </header>
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
-  toggle?.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("starlight-theme", next); } catch {}
-  });
-  const nav = document.querySelector("[data-nav]");
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+    toggle.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("starlight-theme", next); } catch {}
+    });
+  }
+
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
   const top = document.querySelector("[data-nav-until]");
   if (nav && top) {
     new IntersectionObserver(([e]) => nav.classList.toggle("nav-solid", !e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" }).observe(top);
+  }
+
+  // The menu. While it is open, the rest of the page is inert and does not scroll, so keyboard focus stays in the
+  // header. The media query matches the breakpoint in landing.css where the bar's links are hidden.
+  const button = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const panel = document.querySelector<HTMLElement>("[data-menu]");
+  const narrow = window.matchMedia("(max-width: 899.98px)");
+  if (nav && button && panel) {
+    const others = () => [...document.body.children].filter((el) => el !== nav && el.tagName !== "SCRIPT") as HTMLElement[];
+    const setOpen = (open: boolean, returnFocus = true) => {
+      if (open === !panel.hidden) return;
+      panel.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", open ? "Close menu" : "Menu");
+      nav.classList.toggle("nav-open", open);
+      document.documentElement.classList.toggle("menu-locked", open);
+      for (const el of others()) el.inert = open;
+      if (open) panel.querySelector<HTMLElement>("a, button")?.focus();
+      else if (returnFocus) button.focus();
+    };
+    button.addEventListener("click", () => setOpen(panel.hidden));
+    panel.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("a")) setOpen(false, false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); setOpen(false); }
+    });
+    narrow.addEventListener("change", (e) => { if (!e.matches) setOpen(false, false); });
   }
 </script>
