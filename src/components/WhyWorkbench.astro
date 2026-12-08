@@ -1,17 +1,17 @@
 ---
-// The answer to "why not ask your own AI assistant?", shown on the landing page and at the top of
-// the validation page.
+// The answer to "why not ask an AI assistant?", shown at the top of the landing page's validation
+// section and of the validation page. Each claim links to its evidence.
 import { blob } from "../links";
 interface Props { titleId: string }
 const { titleId } = Astro.props;
 ---
-<h2 id={titleId} class="headline headline-wide">Why not ask your own AI <span class="chip">assistant</span>?</h2>
+<h2 id={titleId} class="headline headline-wide">Why not just ask an AI assistant to write the <span class="chip">script</span>?</h2>
 <p class="sub">You can, and it will write an sbatch script or a PySCF input in seconds. Quachem handles the problems that come after.</p>
-<ul class="rows reasons">
-  <li><h4>Results you can rely on</h4><div><p>Extensive validation runs check the workbench's results against published reference data, and every default records its source (<a href="/validation/#checked">validation</a>).</p></div></li>
-  <li><h4>One engine for every connection</h4><div><p>One service manages your PC, workstations and clusters, with no separate chats or Python scripts running on their own. Every job and result shows up on one screen.</p></div></li>
-  <li><h4>A queue that waits for you</h4><div><p>Jobs wait for a free slot on the cluster and start on their own, overnight if you like, so you don't have to keep track.</p></div></li>
-  <li><h4>The same tested engine everywhere</h4><div><p>Your PC and a university cluster run the same engine image, and a water job on the cluster matched the local energies to 6e-14 hartree (<a href={blob("docs/evidence/plan-3-manual-checks.md")}>cluster check</a>).</p></div></li>
-  <li><h4>Results made to compare and publish</h4><div><p>You can rank isomers, overlay your measured spectrum, and export a methods paragraph with references for your paper.</p></div></li>
-  <li><h4>Nothing over your limits runs without your OK</h4><div><p>Jobs over your approval limits wait until you approve them.</p></div></li>
-</ul>
+<ol class="rows reasons">
+  <li><h4>Settings checked against published results</h4><div><p>An assistant picks a method, basis set and solver settings that look plausible, and nothing tells you when one is wrong for your question. The workbench reproduces all 240 published GMTKN55 benchmark reactions that it repeats to 0.10 kcal/mol, including all 225 with its default method, r²SCAN-3c (<a href="/docs/validation-results/#published-gmtkn55-results-tier-a1">results</a>). Every default records its source and stays provisional until a chemist has reviewed it (<a href="/docs/chemistry-review/">checklist</a>).</p></div></li>
+  <li><h4>Problems already found and handled</h4><div><p>The validation runs found a PySCF bug that made CPU frequency jobs fail at random (<a href={blob("docs/evidence/2026-11-28-pyscf-cphf-patch/README.md")}>evidence</a>), excited states that were dropped without an error when the ground state is unstable (<a href={blob("docs/evidence/2026-12-01-uv-vis-stability/README.md")}>evidence</a>), and two errors in published reference data (<a href="/docs/validation-results/#published-gmtkn55-results-tier-a1">details</a>). A script from an assistant meets those problems with no warning. The workbench patches the bug and stops a job with an unstable ground state with a message that says so.</p></div></li>
+  <li><h4>One service runs every job</h4><div><p>Jobs on your PC, workstations and clusters go through one service. It keeps one SSH connection per machine, keeps your jobs running when the network drops and collects their results when you reconnect (<a href="/docs/remote-targets/">remote targets</a>), checks the scheduler at most every two minutes (<a href="/docs/cluster-administrators/#the-polling-schedule">polling</a>), and keeps every job across restarts. Every job you are running and every result shows up on one screen.</p></div></li>
+  <li><h4>A queue that waits for you</h4><div><p>Jobs can be queued and wait for an open slot on the cluster, so you don't have to keep track of that.</p></div></li>
+  <li><h4>Results you can read and cite</h4><div><p>Each job shows its structure, spectrum and energies on one page, records the engine and every setting, and writes a methods paragraph with references for your paper (<a href="/docs/writing-up-results/">writing up results</a>).</p></div></li>
+  <li><h4>Your agent can use it too</h4><div><p>An AI agent will be able to submit its own PySCF scripts through the workbench and still get the tested engine, the queue, the records and your approval (<a href="/roadmap/">roadmap</a>).</p></div></li>
+</ol>
