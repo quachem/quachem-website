@@ -330,5 +330,3 @@ h1, h2, h3, h4 { margin: 0; }
   .compare tbody th { font-size: 1.05rem; margin-bottom: 4px; width: auto; }
   .compare caption { display: block; width: auto; }
 }
-.evidence-title { margin: 72px 0 0; font-size: 1.6rem; font-weight: 640; letter-spacing: -0.025em; line-height: 1.2; }
-.evidence-list { margin-top: 24px; }
