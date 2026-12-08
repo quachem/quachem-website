@@ -4,6 +4,8 @@ import Button from "../components/Button.astro";
 import Mesh from "../components/Mesh.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import WhyWorkbench from "../components/WhyWorkbench.astro";
+import Evidence from "../components/Evidence.astro";
 import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
 ---
 <Landing
@@ -24,6 +26,15 @@ import { GH, blob, tree, CHEMISTRY_ISSUE } from "../links";
     </section>
 
     <div class="paper">
+      <!-- Why the workbench, and the evidence -->
+      <section class="band" id="why-workbench" aria-labelledby="why-workbench-title">
+        <div class="col">
+          <p class="pill">Why Quachem</p>
+          <WhyWorkbench titleId="why-workbench-title" />
+          <Evidence id="evidence-list" />
+        </div>
+      </section>
+
       <!-- Why it matters -->
       <section class="band" id="why" aria-labelledby="why-title">
         <div class="col">
