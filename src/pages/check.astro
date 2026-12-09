@@ -1,0 +1,86 @@
+---
+// /check/: the list of chemistry checks with a form that sends a chemist's answers to the project
+// as one GitHub issue. The checks come from src/data/chemistry-checks.json (written by
+// scripts/make-chemistry-review.mjs); the form posts to functions/api/chemistry-check.js. The docs
+// page /docs/chemistry-review/ lists the same checks as plain tables.
+import Landing from "../layouts/Landing.astro";
+import Mesh from "../components/Mesh.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ChemistryChecks from "../components/ChemistryChecks.astro";
+import data from "../data/chemistry-checks.json";
+import { CHEMISTRY_ISSUE } from "../links";
+import { REVIEW_EMAIL } from "../review/chemistry-check.mjs";
+
+const agentBody = `### Question
+
+A1. Default method
+
+### Your answer
+
+It looks right
+
+### Comment
+
+(what you would change and why, or _No response_)
+
+### Reference
+
+(a DOI or a link, or _No response_)
+
+### Your name
+
+(the reviewer's name, which is required)
+
+### Your department or institution
+
+(or _No response_)`;
+---
+<Landing
+  title="Help check the chemistry: Quachem Workbench"
+  description="The chemistry defaults in Quachem Workbench that need a chemist's check, with a form to confirm or correct one or several of them."
+>
+  <a class="skip" href="#main">Skip to the content</a>
+  <SiteNav />
+
+  <main id="main">
+    <section class="dark page-hero" aria-labelledby="check-title" data-nav-until>
+      <Mesh class="hero-mesh" yShift={-0.6} yScale={1.1} />
+      <div class="page-hero-inner">
+        <p class="pill pill-dark"><span class="dot" aria-hidden="true"></span>Chemistry review</p>
+        <h1 id="check-title" class="display">Help check the <span class="chip">chemistry</span></h1>
+        <p class="lede">Quachem Workbench is an open-source application for quantum chemistry. Its chemistry defaults are provisional until a chemist reviews them, and this page lists each one.</p>
+        <p class="lede check-lede">We would really appreciate chemists validating our defaults to ensure the app gives good information. Items that benefit most from a chemist's oversight are labelled "Priority", so if you're willing to help, please start with those. Everyone who checks something is credited by name.</p>
+      </div>
+    </section>
+
+    <div class="paper">
+      <section class="band" id="checks" aria-labelledby="checks-title">
+        <div class="col">
+          <h2 id="checks-title" class="visually-hidden">The checks</h2>
+          <ChemistryChecks />
+
+          <h2 class="subhead">Other ways to send a check</h2>
+          <ul class="rows check-ways">
+            <li><h3>Email</h3><div><p>Send your answers to <a href={`mailto:${REVIEW_EMAIL}`}>{REVIEW_EMAIL}</a>.</p></div></li>
+            <li><h3>GitHub</h3><div><p>Open a <a href={CHEMISTRY_ISSUE}>chemistry review issue</a>, which needs a GitHub account.</p></div></li>
+            <li><h3>AI agents</h3><div>
+              <p>An agent can open the issue with the GitHub CLI: <code>gh issue create --repo quachem/quachem-workbench --label "chemistry review" --title "Chemistry check: A1 Default method" --body "…"</code>, with a body laid out like this, one block of four sections per check:</p>
+              <pre class="check-body"><code>{agentBody}</code></pre>
+            </div></li>
+          </ul>
+          <p class="sub small">The <a href={data.packetUrl}>full list of checks on GitHub</a> also gives the code that sets each default. The <a href="/docs/validation-results/">validation results</a> page reports the runs that several checks refer to.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+</Landing>
+
+<style>
+  .check-lede { margin-top: 16px; }
+  .check-ways code { overflow-wrap: anywhere; }
+  .check-body { margin: 14px 0 0; padding: 16px 18px; border-radius: 10px; background: var(--ink); color: var(--on-dark); font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+  .check-body code { background: none; padding: 0; font-size: inherit; }
+</style>

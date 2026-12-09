@@ -1,5 +1,5 @@
 ---
-// The fixed navigation bar of the landing page, the roadmap page and the validation page. It links to pages only;
+// The fixed navigation bar of the landing page, the roadmap page, the validation page and the chemistry check page. It links to pages only;
 // the landing page's sections are reached by scrolling and from the footer. Below the width where the links fit
 // on one line, a menu button opens a full-width panel with the same links, the GitHub link and the theme toggle.
 import { Image } from "astro:assets";
@@ -11,6 +11,7 @@ const here = Astro.url.pathname.replace(/\/$/, "");
 const links = [
   { href: "/docs/", label: "Docs", path: "/docs" },
   { href: "/validation/", label: "Validation", path: "/validation" },
+  { href: "/check/", label: "Check the chemistry", path: "/check" },
   { href: "/roadmap/", label: "Roadmap", path: "/roadmap" },
 ];
 const current = (path: string) => (here === path ? "page" : undefined);

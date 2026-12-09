@@ -157,7 +157,10 @@ h1, h2, h3, h4 { margin: 0; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, var(--ink)); z-index: 1; }
 
 /* The light middle: a centred column framed by thin vertical rules */
-.paper { background: var(--paper); }
+/* The corner marks of .col hang 4px outside it; where .col meets the screen edges (761 to 1247px) they would make
+   the page wider than the screen, which phones answer by zooming out. clip trims them without making a scroll
+   container, so sticky children keep working. */
+.paper { background: var(--paper); overflow-x: clip; }
 .band { border-top: 1px solid var(--rule); }
 .band:first-child { border-top: 0; }
 .col { max-width: 1240px; margin: 0 auto; padding: 112px 56px; border-inline: 1px solid var(--rule); position: relative; }
@@ -328,7 +331,9 @@ h1, h2, h3, h4 { margin: 0; }
 .subhead + .sub { margin-top: 14px; }
 @media (max-width: 760px) {
   .page-hero { padding: 132px 16px 80px; }
-  .rows > li { grid-template-columns: 1fr; gap: 8px; padding: 22px 0; }
+  /* minmax(0, 1fr), not 1fr: a 1fr track grows to its widest unbreakable child (a code block on /check/), which
+     made the page wider than a phone screen. */
+  .rows > li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 22px 0; }
   .subhead { margin-top: 56px; }
 }
 

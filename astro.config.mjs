@@ -32,7 +32,7 @@ export default defineConfig({
             { label: "Remote workstations and clusters", link: "/docs/remote-targets/" },
             { label: "For cluster administrators", link: "/docs/cluster-administrators/" },
             { label: "The command line and AI agents", link: "/docs/command-line-and-agents/" },
-            { label: "Check the chemistry", link: "/docs/chemistry-review/" },
+            { label: "Chemistry checks", link: "/docs/chemistry-review/" },
             { label: "How Quachem is built", link: "/docs/how-it-is-built/" },
             { label: "Validation results", link: "/docs/validation-results/" },
             { label: "Performance on GPUs", link: "/docs/performance-on-gpus/" },

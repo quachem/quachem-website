@@ -1,0 +1,754 @@
+---
+// The list of chemistry checks and the form on /check/ (src/pages/check.astro). The list comes from
+// src/data/chemistry-checks.json, which scripts/make-chemistry-review.mjs writes from the app's
+// checks list. Priority checks are listed first, in an open group, and the rest by group.
+// Each line's "Check this" link opens the GitHub issue form for that check. With JavaScript,
+// the script below replaces each link with a button that adds the check to the form (or removes it
+// again), keeps a running list of the added checks in a sticky card beside the list (or, on narrow
+// screens, in a drawer opened from a tab at the bottom of the screen), and posts every added check
+// to /api/chemistry-check (functions/api/chemistry-check.js), which opens one GitHub issue.
+import data from "../data/chemistry-checks.json";
+
+type Credit = { name: string; issue: number | null; url: string | null };
+type Item = (typeof data.groups)[number]["items"][number] & { checkedBy: Credit[] };
+const groups = data.groups as { title: string; items: Item[] }[];
+const priority = groups.flatMap((g) => g.items.filter((i) => i.priority).map((i) => ({ ...i, group: g.title })));
+const rest = groups.map((g) => ({ title: g.title, items: g.items.filter((i) => !i.priority) })).filter((g) => g.items.length);
+const plural = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
+const plain = (s: string) => s.replace(/`/g, "");
+const sections = [
+  { id: "priority", title: "Priority checks", items: priority, open: true, start: true },
+  ...rest.map((g, i) => ({ id: `group-${i + 1}`, title: g.title, items: g.items.map((it) => ({ ...it, group: "" })), open: false, start: false })),
+];
+---
+
+<div class="qc-review" data-review>
+  <div class="qc-layout" data-layout>
+  <div class="qc-list">
+  {sections.map((s) => (
+    <details class:list={["qc-group", { "qc-group-start": s.start }]} open={s.open} id={s.id}>
+      <summary>
+        <span class="qc-group-title">{s.title}</span>
+        <span class="qc-group-count">{plural(s.items.length)}</span>
+      </summary>
+      <ul class="qc-checks">
+        {s.items.map((it) => (
+          <li class:list={["qc-check", { "qc-check-priority": it.priority }]} id={`check-${it.code}`} data-code={it.code} data-label={it.label} data-now={plain(it.now)} data-question={plain(it.check)}>
+            <div class="qc-check-main">
+              <p class="qc-check-head">
+                <span class="qc-code">{it.code}</span>
+                <strong class="qc-label">{it.label}</strong>
+                {it.priority && <span class="qc-badge">Priority</span>}
+                {it.group && <span class="qc-check-group">{it.group}</span>}
+              </p>
+              <p class="qc-now"><span class="qc-key">Now</span> <span set:html={it.nowHtml} /></p>
+              {it.checkedBy.length === 0 ? (
+                <p class="qc-status qc-status-open">Needs a check</p>
+              ) : (
+                <p class="qc-status qc-status-done">
+                  Checked by{" "}
+                  {it.checkedBy.map((c, i) => (
+                    <>
+                      {i > 0 && (i === it.checkedBy.length - 1 ? " and " : ", ")}
+                      {c.url ? <a href={c.url}>{c.name}</a> : c.name}
+                    </>
+                  ))}
+                </p>
+              )}
+            </div>
+            <a class="qc-add" href={it.issueUrl} data-code={it.code}>Check this</a>
+            <details class="qc-more">
+              <summary>Details and source</summary>
+              <div class="qc-more-body">
+                <p><span class="qc-key">To check</span> {it.check}</p>
+                <Fragment set:html={it.detailsHtml} />
+                <p><span class="qc-key">Source</span> <span set:html={it.sourceHtml} /></p>
+                <p class="qc-set-in"><span class="qc-key">Set in</span> <span set:html={it.setInHtml} /></p>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+  </div>
+
+  <aside class="qc-tally" aria-labelledby="qc-tally-title" hidden data-tally>
+    <div class="qc-tally-card">
+      <div class="qc-tally-head">
+        <h2 id="qc-tally-title" tabindex="-1" data-tally-heading>Your checks</h2>
+        <span class="qc-tally-count" data-count></span>
+      </div>
+      <p class="qc-tally-empty" data-tally-empty>Choose "Check this" on any line to add that check here.</p>
+      <ul class="qc-tally-list" data-tally-list></ul>
+      <button type="button" class="qc-open-form" data-open-form hidden>Open the form</button>
+    </div>
+  </aside>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-announce></p>
+
+  <button type="button" class="qc-handle" aria-haspopup="dialog" aria-controls="qc-drawer" hidden data-handle>
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <span data-handle-text></span>
+  </button>
+
+  <!-- The drawer is a modal <dialog> that fills the screen: the browser keeps focus inside it and makes the
+       page behind it inert. It holds its own backdrop and a bottom sheet that can be dragged down to close. -->
+  <dialog class="qc-drawer" id="qc-drawer" aria-labelledby="qc-drawer-title" data-drawer>
+    <div class="qc-drawer-backdrop" data-drawer-backdrop></div>
+    <div class="qc-drawer-inner" data-drawer-sheet>
+      <div class="qc-drawer-grip" aria-hidden="true"></div>
+      <div class="qc-tally-head">
+        <h2 id="qc-drawer-title">Your checks</h2>
+        <span class="qc-tally-count" data-count></span>
+        <button type="button" class="qc-drawer-close" aria-label="Close" data-drawer-close>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="qc-tally-empty" data-tally-empty>Choose "Check this" on any line to add that check here.</p>
+      <ul class="qc-tally-list" data-tally-list></ul>
+      <button type="button" class="qc-open-form" data-open-form hidden>Open the form</button>
+      <p class="visually-hidden" aria-live="polite" data-announce></p>
+    </div>
+  </dialog>
+
+  <section class="qc-form-section" aria-labelledby="your-checks" hidden data-form-section>
+    <h2 id="your-checks" tabindex="-1">Your answers</h2>
+    <p class="qc-status-message" role="status" aria-live="polite" tabindex="-1" data-status></p>
+    <form class="qc-form" data-form novalidate>
+      <p class="qc-empty" data-empty>Choose "Check this" on any line above to add that check here. You can add one check or as many as you have looked at.</p>
+      <div class="qc-added" data-added></div>
+      <div class="qc-person" data-person>
+        <div class="qc-field">
+          <label for="qc-name">Your name</label>
+          <p class="qc-hint" id="qc-name-hint">We ask for your name so that each check can be credited to you. It appears beside the checks you answer.</p>
+          <input id="qc-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="qc-name-hint" />
+        </div>
+        <div class="qc-field">
+          <label for="qc-affiliation">Department or institution <span class="qc-optional">(optional)</span></label>
+          <p class="qc-hint" id="qc-affiliation-hint">It appears beside your name in the credit.</p>
+          <input id="qc-affiliation" name="affiliation" type="text" autocomplete="organization" maxlength="200" aria-describedby="qc-affiliation-hint" />
+        </div>
+        <p class="qc-hint">We post your answers, your name and your department or institution as a public issue in the project's GitHub repository.</p>
+        <div class="qc-turnstile" data-turnstile></div>
+        <button class="qc-submit" type="submit" data-submit>Send your check</button>
+      </div>
+    </form>
+  </section>
+
+  <template data-check-template>
+    <fieldset class="qc-entry">
+      <legend class="qc-entry-title"><span class="qc-code" data-f="code"></span> <span data-f="label"></span></legend>
+      <p class="qc-entry-now"><span class="qc-key">Now</span> <span data-f="now"></span></p>
+      <p class="qc-entry-question" data-f="question"></p>
+      <fieldset class="qc-answers">
+        <legend>Your answer</legend>
+        <div class="qc-answer-options" data-f="answers"></div>
+      </fieldset>
+      <div class="qc-field">
+        <label data-f="comment-label">Comment <span class="qc-optional">(optional)</span></label>
+        <p class="qc-hint" data-f="comment-hint">What you would change and why, or anything else worth saying. A sentence or two is enough.</p>
+        <textarea rows="3" maxlength="4000" data-f="comment"></textarea>
+      </div>
+      <div class="qc-field">
+        <label data-f="reference-label">Reference <span class="qc-optional">(optional)</span></label>
+        <p class="qc-hint" data-f="reference-hint">A paper, book or documentation page. A DOI or a link is enough.</p>
+        <input type="text" maxlength="500" data-f="reference" />
+      </div>
+      <button type="button" class="qc-remove" data-f="remove">Remove this check</button>
+    </fieldset>
+  </template>
+</div>
+
+<script>
+  import { ANSWERS, REVIEW_EMAIL } from "../review/chemistry-check.mjs";
+  import { TURNSTILE_SITE_KEY } from "../review/turnstile.mjs";
+
+  type Entry = { code: string; label: string; el: HTMLFieldSetElement };
+  type Turnstile = {
+    render: (el: HTMLElement, options: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-review]");
+  if (root) setUp(root);
+
+  function setUp(root: HTMLElement) {
+    const section = root.querySelector<HTMLElement>("[data-form-section]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const added = root.querySelector<HTMLElement>("[data-added]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const person = root.querySelector<HTMLElement>("[data-person]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const submit = root.querySelector<HTMLButtonElement>("[data-submit]")!;
+    const heading = root.querySelector<HTMLElement>("#your-checks")!;
+    const template = root.querySelector<HTMLTemplateElement>("[data-check-template]")!;
+    const entries = new Map<string, Entry>();
+    const buttons = new Map<string, HTMLButtonElement>();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Two columns fit from this width (the same value as the @media rules below); narrower
+    // screens get the tab and the drawer instead of the card.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const tally = root.querySelector<HTMLElement>("[data-tally]")!;
+    const layout = root.querySelector<HTMLElement>("[data-layout]")!;
+    const tallyHeading = root.querySelector<HTMLElement>("[data-tally-heading]")!;
+    const handle = root.querySelector<HTMLButtonElement>("[data-handle]")!;
+    const handleText = root.querySelector<HTMLElement>("[data-handle-text]")!;
+    const drawer = root.querySelector<HTMLDialogElement>("[data-drawer]")!;
+    const drawerClose = root.querySelector<HTMLButtonElement>("[data-drawer-close]")!;
+    // The card and the drawer show the same list, so each piece below comes in a pair.
+    const lists = [...root.querySelectorAll<HTMLUListElement>("[data-tally-list]")];
+    const counts = [...root.querySelectorAll<HTMLElement>("[data-count]")];
+    const empties = [...root.querySelectorAll<HTMLElement>("[data-tally-empty]")];
+    const openButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-open-form]")];
+    const [pageAnnounce, drawerAnnounce] = [...root.querySelectorAll<HTMLElement>("[data-announce]")];
+    let token: string | null = null;
+    let widget: string | undefined;
+    let sending = false;
+
+    section.hidden = false;
+    tally.hidden = false;
+    layout.classList.add("qc-layout-tally");
+
+    const plural = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
+    const labelOf = (code: string) => root.querySelector<HTMLElement>(`li.qc-check[data-code="${code}"]`)!.dataset.label!;
+
+    // Each "Check this" link becomes a button that adds its check to the form, and removes it again
+    // once it has been added.
+    for (const link of root.querySelectorAll<HTMLAnchorElement>("a.qc-add")) {
+      const code = link.dataset.code!;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "qc-add";
+      button.addEventListener("click", () => (entries.has(code) ? remove(code, "none") : add(code)));
+      link.replaceWith(button);
+      buttons.set(code, button);
+      setButton(code, false);
+    }
+
+    function setButton(code: string, isAdded: boolean) {
+      const button = buttons.get(code)!;
+      const label = labelOf(code);
+      button.classList.toggle("qc-added-button", isAdded);
+      if (isAdded) {
+        button.innerHTML = 'Added to your checks <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>';
+        button.setAttribute("aria-label", `Added to your checks: ${code}, ${label}. Choose to remove it.`);
+        button.title = "Remove from your checks";
+      } else {
+        button.textContent = "Check this";
+        button.setAttribute("aria-label", `Check this: ${code}, ${label}`);
+        button.removeAttribute("title");
+      }
+    }
+
+    function add(code: string) {
+      const line = root.querySelector<HTMLElement>(`li.qc-check[data-code="${code}"]`)!;
+      const el = template.content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+      const f = (name: string) => el.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+      f("code").textContent = code;
+      f("label").textContent = line.dataset.label!;
+      f("now").textContent = line.dataset.now!;
+      f("question").textContent = line.dataset.question!;
+      for (const answer of ANSWERS) {
+        const id = `qc-${code}-${answer.value}`;
+        const wrap = document.createElement("div");
+        wrap.className = "qc-answer";
+        const input = document.createElement("input");
+        Object.assign(input, { type: "radio", name: `answer-${code}`, value: answer.value, id, required: true });
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.textContent = answer.label;
+        wrap.append(input, label);
+        f("answers").append(wrap);
+      }
+      for (const field of ["comment", "reference"]) {
+        const input = f(field);
+        input.id = `qc-${code}-${field}`;
+        input.setAttribute("aria-describedby", `qc-${code}-${field}-hint`);
+        f(`${field}-hint`).id = `qc-${code}-${field}-hint`;
+        f(`${field}-label`).setAttribute("for", input.id);
+      }
+      f("remove").setAttribute("aria-label", `Remove check ${code}, ${line.dataset.label}`);
+      f("remove").addEventListener("click", () => remove(code, "form"));
+      entries.set(code, { code, label: line.dataset.label!, el });
+      added.append(el);
+      setButton(code, true);
+      update(code);
+      loadTurnstile();
+      announce(`${code}, ${line.dataset.label}, added. ${plural(entries.size)} in your list.`);
+    }
+
+    // `from` says which control removed the check, which decides where focus goes next: the form's
+    // heading, the next row of the card or drawer list it came from, or nowhere (the line's own
+    // button keeps it).
+    function remove(code: string, from: "form" | "none" | HTMLUListElement, quiet = false) {
+      const label = entries.get(code)?.label ?? labelOf(code);
+      const list = typeof from === "string" ? null : from;
+      const index = [...entries.keys()].indexOf(code);
+      entries.get(code)?.el.remove();
+      entries.delete(code);
+      setButton(code, false);
+      update();
+      if (from === "form") heading.focus();
+      if (list) {
+        const rows = list.querySelectorAll<HTMLButtonElement>("button");
+        const next = rows[Math.min(index, rows.length - 1)];
+        if (next) next.focus();
+        else if (list.closest("dialog")) drawerClose.focus();
+        else tallyHeading.focus();
+      }
+      if (!quiet) announce(`${code}, ${label}, removed. ${entries.size ? `${plural(entries.size)} in your list.` : "Your list is empty."}`);
+    }
+
+    function update(justAdded?: string) {
+      const n = entries.size;
+      empty.hidden = n > 0;
+      person.hidden = n === 0;
+      submit.textContent = n > 1 ? `Send your ${n} checks` : "Send your check";
+      for (const el of counts) el.textContent = n ? plural(n) : "";
+      for (const el of empties) el.hidden = n > 0;
+      for (const el of openButtons) el.hidden = n === 0;
+      handleText.textContent = plural(n);
+      handle.hidden = n === 0;
+      for (const list of lists) {
+        list.replaceChildren(
+          ...[...entries.values()].map(({ code, label }) => {
+            const li = document.createElement("li");
+            const codeEl = document.createElement("span");
+            codeEl.className = "qc-code";
+            codeEl.textContent = code;
+            const labelEl = document.createElement("span");
+            labelEl.className = "qc-tally-label";
+            labelEl.textContent = label;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "qc-tally-remove";
+            button.setAttribute("aria-label", `Remove ${code}, ${label}`);
+            button.title = "Remove";
+            button.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>';
+            button.addEventListener("click", () => remove(code, list));
+            li.append(codeEl, labelEl, button);
+            if (code === justAdded) {
+              li.classList.add("qc-tally-new");
+              window.setTimeout(() => li.classList.remove("qc-tally-new"), 1600);
+            }
+            return li;
+          }),
+        );
+      }
+      if (justAdded) {
+        // Restarts the brief highlight on the count and the tab, which motion-reduced users see without animation.
+        for (const el of [...counts, handle]) {
+          el.classList.remove("qc-bump");
+          void el.offsetWidth;
+          el.classList.add("qc-bump");
+        }
+      }
+      updateSheetScroll();
+    }
+
+    // Writes to the drawer's live region while the drawer is open, because the page outside a modal
+    // dialog is inert. Clearing first makes a repeated message announce again.
+    function announce(message: string) {
+      const region = drawer.open ? drawerAnnounce : pageAnnounce;
+      region.textContent = "";
+      window.setTimeout(() => (region.textContent = message), 50);
+    }
+
+    let focusHandleOnClose = true;
+
+    // Scrolls to the form and focuses the first check that has no answer yet (or the first check).
+    function openForm() {
+      if (drawer.open) {
+        focusHandleOnClose = false;
+        drawer.close();
+      }
+      const all = [...entries.values()];
+      if (!all.length) return;
+      const target = all.find((e) => !e.el.querySelector("input[type=radio]:checked")) ?? all[0];
+      (target === all[0] ? section : target.el).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      const radio = target.el.querySelector<HTMLInputElement>("input[type=radio]:checked") ?? target.el.querySelector<HTMLInputElement>("input[type=radio]");
+      radio?.focus({ preventScroll: true });
+    }
+    for (const button of openButtons) button.addEventListener("click", openForm);
+
+    // The drawer is a modal dialog, so the browser keeps focus inside it and makes the page inert. The
+    // script slides the sheet up when it opens and down before it closes, and lets the reader drag the
+    // sheet down to close it, like a native bottom sheet.
+    const sheet = drawer.querySelector<HTMLElement>("[data-drawer-sheet]")!;
+    const backdrop = drawer.querySelector<HTMLElement>("[data-drawer-backdrop]")!;
+    const drawerList = lists.find((list) => drawer.contains(list))!;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let closing = false;
+
+    // Moves the sheet `offset` pixels below its open position and dims the backdrop to match.
+    function setSheet(offset: number, animate: boolean) {
+      const transition = animate && !still.matches ? "" : "none";
+      sheet.style.transition = backdrop.style.transition = transition;
+      sheet.style.transform = offset ? `translate3d(0, ${offset}px, 0)` : "";
+      const height = sheet.offsetHeight || 1;
+      backdrop.style.opacity = String(Math.min(1, Math.max(0, 1 - offset / height)));
+    }
+
+    // When the drawer's list is long enough to scroll, a drag on the list scrolls it; otherwise a
+    // drag anywhere on the sheet moves the sheet.
+    function updateSheetScroll() {
+      if (drawer.open) sheet.classList.toggle("qc-sheet-scrolls", drawerList.scrollHeight > drawerList.clientHeight + 1);
+    }
+
+    function openDrawer() {
+      if (drawer.open) return;
+      closing = false;
+      focusHandleOnClose = true;
+      drawer.showModal();
+      handle.setAttribute("aria-expanded", "true");
+      updateSheetScroll();
+      setSheet(sheet.offsetHeight, false);
+      void sheet.offsetHeight;
+      setSheet(0, true);
+    }
+
+    function closeDrawer() {
+      if (!drawer.open || closing) return;
+      closing = true;
+      if (still.matches) {
+        drawer.close();
+        return;
+      }
+      setSheet(sheet.offsetHeight, true);
+      let timer = 0;
+      const done = () => {
+        sheet.removeEventListener("transitionend", onEnd);
+        window.clearTimeout(timer);
+        if (closing && drawer.open) drawer.close();
+      };
+      const onEnd = (event: TransitionEvent) => {
+        if (event.target === sheet && event.propertyName === "transform") done();
+      };
+      sheet.addEventListener("transitionend", onEnd);
+      // In case no transition runs (the sheet was already off screen).
+      timer = window.setTimeout(done, 600);
+    }
+
+    handle.addEventListener("click", openDrawer);
+    drawerClose.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    // Escape fires cancel; the script closes the drawer with the slide instead of at once.
+    drawer.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDrawer();
+    });
+    drawer.addEventListener("close", () => {
+      closing = false;
+      drag = null;
+      sheet.classList.remove("qc-dragging");
+      setSheet(0, false);
+      handle.setAttribute("aria-expanded", "false");
+      if (!focusHandleOnClose) return;
+      if (!handle.hidden) handle.focus();
+      else root.querySelector<HTMLElement>(".qc-group > summary")?.focus();
+    });
+
+    // Dragging. The sheet follows the pointer once it has moved a few pixels, which leaves taps on
+    // the buttons alone. On release the drawer closes if the sheet has moved down more than 40% of
+    // its height or was flicked down; otherwise the sheet springs back. Upward drags meet resistance.
+    let drag: { id: number; startY: number; lastY: number; lastT: number; speed: number; moving: boolean } | null = null;
+    let dragged = false;
+    sheet.addEventListener("pointerdown", (event) => {
+      if (!drawer.open || closing || event.button !== 0) return;
+      if (sheet.classList.contains("qc-sheet-scrolls") && (event.target as Element).closest(".qc-tally-list")) return;
+      drag = { id: event.pointerId, startY: event.clientY, lastY: event.clientY, lastT: event.timeStamp, speed: 0, moving: false };
+    });
+    sheet.addEventListener("pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dy = event.clientY - drag.startY;
+      if (!drag.moving) {
+        if (Math.abs(dy) < 6) return;
+        drag.moving = true;
+        sheet.setPointerCapture(event.pointerId);
+        sheet.classList.add("qc-dragging");
+      }
+      const dt = event.timeStamp - drag.lastT;
+      if (dt > 0) drag.speed = (event.clientY - drag.lastY) / dt;
+      drag.lastY = event.clientY;
+      drag.lastT = event.timeStamp;
+      setSheet(dy >= 0 ? dy : -Math.sqrt(-dy) * 2, false);
+    });
+    const endDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const { startY, lastY, lastT, speed, moving } = drag;
+      drag = null;
+      if (!moving) return;
+      dragged = true;
+      window.setTimeout(() => (dragged = false), 0);
+      sheet.classList.remove("qc-dragging");
+      const dy = lastY - startY;
+      const flicked = speed > 0.5 && event.timeStamp - lastT < 120;
+      if (event.type === "pointerup" && dy > 0 && (dy > sheet.offsetHeight * 0.4 || flicked)) closeDrawer();
+      else setSheet(0, true);
+    };
+    sheet.addEventListener("pointerup", endDrag);
+    sheet.addEventListener("pointercancel", endDrag);
+    // A drag that ends over a button is not a press of that button.
+    sheet.addEventListener("click", (event) => {
+      if (dragged) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    handle.setAttribute("aria-expanded", "false");
+    wide.addEventListener("change", () => {
+      if (wide.matches && drawer.open) drawer.close();
+    });
+
+    function loadTurnstile() {
+      if (document.querySelector("script[data-turnstile-script]")) return;
+      (window as unknown as Record<string, unknown>).qcTurnstileReady = () => {
+        const turnstile = (window as unknown as { turnstile: Turnstile }).turnstile;
+        widget = turnstile.render(root.querySelector<HTMLElement>("[data-turnstile]")!, {
+          sitekey: TURNSTILE_SITE_KEY,
+          callback: (t: string) => (token = t),
+          "expired-callback": () => (token = null),
+          "error-callback": () => {
+            token = null;
+          },
+        });
+      };
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=qcTurnstileReady";
+      script.async = true;
+      script.dataset.turnstileScript = "";
+      document.head.append(script);
+    }
+
+    function collect() {
+      return {
+        checks: [...entries.values()].map(({ code, el }) => ({
+          code,
+          answer: el.querySelector<HTMLInputElement>(`input[name="answer-${code}"]:checked`)?.value ?? "",
+          comment: el.querySelector<HTMLTextAreaElement>("textarea")!.value,
+          reference: el.querySelector<HTMLInputElement>('[data-f="reference"]')!.value,
+        })),
+        name: (form.elements.namedItem("name") as HTMLInputElement).value,
+        affiliation: (form.elements.namedItem("affiliation") as HTMLInputElement).value,
+        token,
+      };
+    }
+
+    // A mailto link holding the same answers, for when sending fails.
+    function mailto(body: ReturnType<typeof collect>) {
+      const lines = body.checks.flatMap((c) => [
+        `${c.code}. ${entries.get(c.code)!.label}`,
+        `Answer: ${ANSWERS.find((a) => a.value === c.answer)?.label ?? ""}`,
+        `Comment: ${c.comment}`,
+        `Reference: ${c.reference}`,
+        "",
+      ]);
+      lines.push(`Name: ${body.name}`, `Department or institution: ${body.affiliation}`);
+      const subject = `Chemistry check: ${body.checks.map((c) => c.code).join(", ")}`;
+      return `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function say(kind: "error" | "done" | "", html: string) {
+      status.className = `qc-status-message${kind ? ` qc-msg-${kind}` : ""}`;
+      status.innerHTML = html;
+    }
+    const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending || entries.size === 0) return;
+      if (!form.reportValidity()) return;
+      const body = collect();
+      if (!body.token) {
+        say("error", "The spam check below the form has not finished yet. Wait a moment, then send again.");
+        return;
+      }
+      sending = true;
+      submit.disabled = true;
+      say("", "Sending your checks…");
+      let result: { ok?: boolean; url?: string; number?: number; error?: string } = {};
+      try {
+        const response = await fetch("/api/chemistry-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        result = await response.json().catch(() => ({ ok: false, error: `The server answered with HTTP ${response.status}.` }));
+      } catch {
+        result = { ok: false, error: "The server did not answer." };
+      }
+      sending = false;
+      submit.disabled = false;
+      token = null;
+      const turnstile = (window as unknown as { turnstile?: Turnstile }).turnstile;
+      if (widget !== undefined) turnstile?.reset(widget);
+      if (result.ok && result.url) {
+        const name = escape(body.name.trim());
+        for (const code of [...entries.keys()]) remove(code, "none", true);
+        say("done", `<strong>Thank you, ${name}.</strong> We posted your checks as <a href="${escape(result.url)}">issue #${result.number ?? ""} on GitHub</a>, where you can follow the reply. Your name will appear beside each check on this page once the developer has recorded your answers. You can add more checks above whenever you like.`);
+      } else {
+        say("error", `<strong>We could not send your checks.</strong> ${escape(result.error ?? "Something went wrong.")} Your answers are still in the form, so you can try again, or <a href="${escape(mailto(body))}">email them to ${REVIEW_EMAIL}</a>.`);
+      }
+      heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      status.focus({ preventScroll: true });
+    });
+
+    update();
+  }
+</script>
+
+<style is:global>
+  /* Uses the landing page's colours (src/styles/landing.css), so it follows the light and dark themes. */
+  .qc-list, .qc-form-section { max-width: 940px; }
+  .qc-review p { margin: 0; }
+  .qc-check, .qc-entry { overflow-wrap: anywhere; }
+  .qc-more-body > * { min-width: 0; }
+  .qc-group { border: 1px solid var(--rule); border-radius: 14px; margin-bottom: 14px; background: var(--paper-2); }
+  .qc-group > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: 14px; }
+  .qc-group > summary::-webkit-details-marker { display: none; }
+  .qc-group > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--text-2); border-bottom: 2px solid var(--text-2); transform: rotate(-45deg); transition: transform 0.15s; align-self: center; margin-right: 2px; }
+  .qc-group[open] > summary::before { transform: rotate(45deg); }
+  .qc-group > summary:hover { background: color-mix(in srgb, var(--teal) 6%, transparent); }
+  .qc-group-title { font-weight: 620; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); }
+  .qc-group-count { color: var(--text-2); font-family: var(--mono); font-size: 13px; }
+  .qc-group-start { border-left: 3px solid var(--coral); }
+  .qc-checks { list-style: none; margin: 0; padding: 0; }
+  .qc-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 22px; border-top: 1px dashed var(--rule); }
+  .qc-check-main { display: grid; gap: 6px; min-width: 0; }
+  .qc-check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .qc-code { font-family: var(--mono); font-size: 13px; color: var(--teal-text); }
+  .qc-label { color: var(--text); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .qc-badge { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--coral) 55%, transparent); color: var(--coral-text); }
+  .qc-check-group { color: var(--text-2); font-size: 0.85rem; }
+  .qc-now { color: var(--text-2); font-size: 0.95rem; }
+  .qc-key { font-weight: 600; color: var(--text); margin-right: 4px; }
+  .qc-status { font-size: 0.85rem; width: fit-content; padding: 1px 10px; border-radius: 999px; }
+  .qc-status-open { color: var(--text-2); border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); }
+  .qc-status-done { color: var(--teal-text); border: 1px solid color-mix(in srgb, var(--teal) 55%, transparent); background: color-mix(in srgb, var(--teal) 10%, transparent); }
+  .qc-status-done a { color: inherit; }
+  .qc-add { grid-column: 2; grid-row: 1; align-self: start; font: inherit; font-size: 0.92rem; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper) !important; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .qc-add:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); text-decoration: none; }
+  .qc-add.qc-added-button { background: transparent; color: var(--text) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent); }
+  .qc-more { grid-column: 1 / -1; font-size: 0.92rem; }
+  .qc-more > summary { cursor: pointer; color: var(--teal-text); width: fit-content; }
+  .qc-more-body { display: grid; gap: 10px; margin-top: 10px; padding: 4px 0 4px 16px; border-left: 2px solid var(--rule); color: var(--text-2); }
+  .qc-more-body ul, .qc-more-body ol { margin: 0; padding-left: 20px; }
+  .qc-more-body li + li { margin-top: 4px; }
+  .qc-set-in { font-size: 0.85rem; }
+  .qc-form-section { margin-top: 56px; }
+  .qc-form-section h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 640; letter-spacing: -0.03em; margin-bottom: 18px; }
+  .qc-form { display: grid; gap: 18px; }
+  .qc-empty { color: var(--text-2); border: 1px dashed var(--rule); border-radius: 14px; padding: 18px 22px; }
+  .qc-added { display: grid; gap: 18px; }
+  /* Each added check is one card. Its legend is floated, which takes it out of the border (a float is not
+     the fieldset's rendered legend), so it shows as the card's title inside the card. */
+  .qc-entry { border: 1px solid var(--card-rule); border-radius: 14px; background: var(--paper-2); padding: 20px 22px; margin: 0; display: grid; gap: 14px; min-width: 0; box-shadow: 0 14px 30px -24px rgba(6, 20, 22, 0.35); --card-rule: var(--rule); }
+  :root[data-theme="dark"] .qc-entry { --card-rule: color-mix(in srgb, var(--text) 16%, var(--paper-2)); }
+  .qc-entry > .qc-entry-title { float: left; width: 100%; margin: 0; padding: 0 0 12px; border-bottom: 1px dashed var(--rule); font-weight: 620; color: var(--text); font-size: 1.05rem; line-height: 1.35; }
+  .qc-entry-now { font-size: 0.95rem; color: var(--text-2); }
+  .qc-entry-question { color: var(--text); }
+  .qc-answers { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .qc-answers > legend { font-weight: 600; color: var(--text); margin-bottom: 8px; padding: 0; }
+  .qc-answer-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qc-answer { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 16px 6px 12px; background: var(--paper); }
+  .qc-answer:has(input:checked) { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, var(--paper)); }
+  .qc-answer input { accent-color: var(--teal); margin: 0; width: 16px; height: 16px; }
+  .qc-answer label { cursor: pointer; }
+  .qc-field { display: grid; gap: 4px; }
+  .qc-field label { font-weight: 600; color: var(--text); }
+  .qc-optional { font-weight: 400; color: var(--text-2); }
+  .qc-hint { font-size: 0.85rem; color: var(--text-2); }
+  .qc-field input, .qc-field textarea { font: inherit; font-size: max(16px, 1rem); min-width: 0; color: var(--text); background: var(--paper); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 8px; padding: 9px 12px; width: 100%; }
+  /* Form controls stay at 16px or more: mobile Safari zooms the page in when a smaller field takes focus. */
+  .qc-field input:focus-visible, .qc-field textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 0; border-radius: 8px; }
+  .qc-remove { justify-self: start; font: inherit; font-size: 0.92rem; background: none; border: 0; padding: 2px 0; color: var(--coral-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .qc-person { display: grid; gap: 18px; border-top: 1px dashed var(--rule); padding-top: 22px; max-width: 560px; }
+  .qc-submit { justify-self: start; font: inherit; font-weight: 600; font-size: 15px; height: 50px; padding: 0 24px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper); cursor: pointer; }
+  .qc-submit:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); }
+  .qc-submit:disabled { opacity: 0.6; cursor: progress; }
+  .qc-status-message:empty { display: none; }
+  .qc-status-message { padding: 16px 20px; border-radius: 14px; margin-bottom: 18px !important; border: 1px solid var(--rule); background: var(--paper-2); }
+  .qc-status-message.qc-msg-done { border-left: 3px solid var(--teal); }
+  .qc-status-message.qc-msg-error { border-left: 3px solid var(--coral); }
+  .qc-turnstile:empty { display: none; }
+  /* The running list of added checks: a sticky card beside the list where two columns fit, else a
+     tab at the bottom of the screen that opens the same list in a drawer. 1024px matches the script. */
+  .qc-tally, .qc-handle { display: none; }
+  @media (min-width: 1024px) {
+    .qc-layout-tally { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 28px; align-items: start; }
+    .qc-layout-tally .qc-list { max-width: none; }
+    .qc-tally:not([hidden]) { display: block; position: sticky; top: 96px; }
+  }
+  .qc-tally-card { border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); padding: 18px; display: grid; gap: 14px; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); grid-template-rows: auto auto minmax(0, 1fr) auto; box-shadow: 0 18px 40px -28px rgba(6, 20, 22, 0.35); }
+  .qc-tally-card:has(.qc-tally-empty:not([hidden])) .qc-tally-list { display: none; }
+  .qc-tally-head { display: flex; align-items: baseline; gap: 10px; }
+  .qc-tally-head h2 { margin: 0; font-size: 1.1rem; font-weight: 640; letter-spacing: -0.02em; color: var(--text); }
+  .qc-tally-head h2:focus { outline: none; }
+  .qc-tally-count { font-family: var(--mono); font-size: 12.5px; color: var(--text-2); border-radius: 999px; padding: 1px 8px; }
+  .qc-tally-count:empty { display: none; }
+  .qc-tally-empty { color: var(--text-2); font-size: 0.92rem; }
+  .qc-tally-empty[hidden] { display: none; }
+  .qc-tally-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .qc-tally-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 6px 7px 8px; border-radius: 8px; }
+  .qc-tally-list li + li { border-top: 1px dashed var(--rule); }
+  .qc-tally-label { color: var(--text); font-size: 0.92rem; line-height: 1.35; }
+  .qc-tally-remove { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); cursor: pointer; }
+  .qc-tally-remove:hover { background: color-mix(in srgb, var(--coral) 14%, transparent); color: var(--coral-text); }
+  .qc-open-form { font: inherit; font-weight: 600; font-size: 15px; height: 46px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--text); color: var(--paper); cursor: pointer; width: 100%; }
+  .qc-open-form:hover { background: color-mix(in srgb, var(--text) 82%, var(--paper)); }
+  .qc-open-form[hidden] { display: none; }
+  .qc-review button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qc-add { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* The tab and the drawer for narrower screens. */
+  @media (max-width: 1023.98px) {
+    .qc-handle:not([hidden]) { display: inline-flex; }
+  }
+  .qc-handle { position: fixed; z-index: 40; left: 50%; bottom: 0; transform: translateX(-50%); align-items: center; gap: 8px; font: inherit; font-weight: 600; font-size: 15px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); border: 1px solid var(--rule); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--text); color: var(--paper); cursor: pointer; box-shadow: 0 -10px 30px -16px rgba(6, 20, 22, 0.5); }
+  /* The drawer: a dialog that fills the screen, holding a dimmed backdrop and a bottom sheet with a grip.
+     The script sets the sheet's transform while it is dragged and the backdrop's opacity to match. */
+  .qc-drawer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden; overscroll-behavior: contain; }
+  .qc-drawer[open] { display: flex; flex-direction: column; justify-content: flex-end; }
+  .qc-drawer::backdrop { background: transparent; }
+  .qc-drawer-backdrop { position: absolute; inset: 0; background: rgba(4, 12, 14, 0.6); touch-action: none; transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
+  .qc-drawer-inner { position: relative; display: grid; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; max-height: min(82vh, 640px); max-height: min(82dvh, 640px); padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.45); touch-action: none; transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); will-change: transform; }
+  /* Fills the gap below the sheet when it is pulled up past fully open. */
+  .qc-drawer-inner::after { content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 120px; background: var(--paper-2); border-inline: 1px solid var(--rule); }
+  .qc-sheet-scrolls .qc-tally-list { touch-action: pan-y; }
+  .qc-dragging { transition: none !important; user-select: none; -webkit-user-select: none; }
+  .qc-drawer-grip { justify-self: center; width: 44px; height: 5px; margin-bottom: 4px; border-radius: 999px; background: color-mix(in srgb, var(--text) 24%, transparent); }
+  .qc-drawer-inner:has(.qc-tally-empty:not([hidden])) .qc-tally-list { display: none; }
+  .qc-drawer .qc-tally-head h2 { flex: 1; }
+  .qc-drawer-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; align-self: center; }
+  .qc-drawer-close:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .qc-drawer-close:focus-visible, .qc-drawer button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qc-drawer .qc-tally-list li { padding-block: 10px; }
+  .qc-drawer .qc-tally-remove { width: 36px; height: 36px; }
+  @media (prefers-reduced-motion: reduce) {
+    .qc-drawer-inner, .qc-drawer-backdrop { transition: none; }
+  }
+  html:has(.qc-drawer[open]) { overflow: hidden; }
+
+  /* A brief, calm highlight when a check is added. */
+  @media (prefers-reduced-motion: no-preference) {
+    .qc-tally-new { animation: qc-row-new 1.6s ease-out; }
+    .qc-tally-count.qc-bump { animation: qc-bump 1.2s ease-out; }
+    @keyframes qc-row-new { from { background: color-mix(in srgb, var(--teal) 24%, transparent); } }
+    @keyframes qc-bump { from { background: color-mix(in srgb, var(--teal) 30%, transparent); color: var(--text); } }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qc-handle.qc-bump { animation: qc-handle-bump 0.9s ease-out; }
+    @keyframes qc-handle-bump { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 45%, transparent), 0 -10px 30px -16px rgba(6, 20, 22, 0.5); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .qc-tally-new { background: color-mix(in srgb, var(--teal) 12%, transparent); }
+  }
+  @media (max-width: 760px) {
+    .qc-group > summary { padding: 16px; }
+    .qc-check { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .qc-add { grid-column: 1; grid-row: auto; justify-self: start; }
+    .qc-entry { padding: 16px; }
+  }
+</style>
