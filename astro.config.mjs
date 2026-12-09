@@ -35,6 +35,7 @@ export default defineConfig({
             { label: "Chemistry checks", link: "/docs/chemistry-review/" },
             { label: "How Quachem is built", link: "/docs/how-it-is-built/" },
             { label: "Validation results", link: "/docs/validation-results/" },
+            { label: "Performance on GPUs", link: "/docs/performance-on-gpus/" },
           ],
         },
         {
