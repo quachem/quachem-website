@@ -48,6 +48,8 @@ A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw
 5. Show the set: `uv run qcw sets show <set id>`.
 6. Write a UV-Vis spectrum: `uv run qcw jobs spectrum <job id> --kind uv-vis --out spectrum.csv`.
 
+A job that uses something the validation suite has not yet checked, such as a metal or a UV-Vis spectrum, prints a note such as "Metals are unvalidated. Please check your work." when you submit it, and its JSON lists the notes in the `unvalidated` field. `uv run qcw unvalidated batch.toml` lists the notes before you submit.
+
 ## Exit codes
 
 | Code | Meaning |

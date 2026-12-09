@@ -25,7 +25,8 @@ The project page opens. The workbench saves every job in the project as files in
    The form explains each method in plain language. A default marked provisional has not yet been reviewed by a chemist collaborator, and the form names the source of each default.
 
 5. Under **Where and when**, choose the `local` target, which is your own computer. Leave **Device** as **Automatic**, which uses the GPU when it can run the method and the CPU otherwise.
-6. Click **Submit**.
+6. Check the summary on the right. It lists any part of the job that the validation suite has not yet checked, such as thermochemistry, with a note such as "Thermochemistry is unvalidated. Please check your work."
+7. Click **Submit**.
 
 ![The New job form with water entered as a SMILES string in the Molecules section, and the summary of the job on the right](../../../assets/screens/app-new-job.png)
 
