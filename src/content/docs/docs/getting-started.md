@@ -5,7 +5,7 @@ description: Install the latest release of Quachem Workbench from its source cod
 
 The workbench is an early preview, and you install its latest release from the source code. An installer is [planned](/roadmap/#next).
 
-The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. Continuous integration installs the app and runs its unit tests on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds the browser interface on Ubuntu 26.04, but nobody has yet followed these steps by hand on Linux or macOS. The engine image uses NVIDIA's CUDA libraries, and the project has built and run it only on 64-bit Intel and AMD machines with Linux, under WSL2 and on a rented cloud machine. It has not been tried on macOS.
+The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. Continuous integration installs the app and runs its unit tests on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds the browser interface on Ubuntu 26.04, but nobody has yet followed these steps by hand on Linux or macOS. Each release publishes engine images for 64-bit Intel and AMD computers and for arm64 computers such as Apple silicon Macs. GPU jobs need an NVIDIA GPU on an Intel or AMD computer, and on arm64 computers jobs run on the CPU. CI runs the engine tests that need no GPU on amd64 and arm64 Linux, and nobody has yet run a job on an Apple silicon Mac by hand.
 
 ## What you need
 
@@ -48,13 +48,13 @@ You do not need a C compiler, because the engine and its compiled libraries are 
 
    `npm ci` installs the exact package versions that the project has checked, and `npm run build` checks their licences before it builds the interface.
 
-4. Build the engine image:
+4. Get the engine image:
 
    ```sh
    uv run qcw engine build
    ```
 
-   The command builds the engine image, tagged `qcw-engine:` followed by the engine's own version. That version changes only when the engine changes, so a new release of the workbench needs a new build only when its release notes say so. The first build compiles the engine's libraries and takes about half an hour. Later builds reuse the cached steps.
+   The command downloads the engine image that the release publishes on the GitHub Container Registry for your computer, the gpu image if it has an NVIDIA GPU and the cpu image otherwise, and checks its image ID against the release record. The image is tagged `qcw-engine:` followed by the engine's own version, which changes only when the engine changes, so a new release needs a new download only when its release notes say so. A checkout between releases has no published image, and `uv run qcw engine build --from-source` builds one; the first build takes about half an hour.
 
 5. Check which GPU the engine can use:
 
@@ -79,6 +79,10 @@ You do not need a C compiler, because the engine and its compiled libraries are 
 3. If you close the browser tab, run `uv run qcw open` in a second terminal to open the workbench again.
 
 4. To stop the workbench, press Ctrl+C in the first terminal. If jobs are running, the workbench tells you what will happen to them, and you press Ctrl+C again within 5 seconds to stop it.
+
+## GPU memory
+
+Each GPU job uses at most a share of the GPU's memory. On your own computer the provisional default leaves the larger of 2 GB and a quarter of the card for the desktop, so a job on an 8 GB card uses at most 6 GB. To change the share, run `uv run qcw targets set local --gpu-memory 4` (in GB) or edit the target on the **Targets and queues** page, and `--default-gpu-memory` returns to the default. On other targets a job gets 90% of the card. A job that needs more than its share fails with a message that names the share. The share does not apply to [script jobs](/docs/script-jobs/), which start GPU4PySCF themselves.
 
 ## Try it without the engine
 

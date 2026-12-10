@@ -49,7 +49,7 @@ uv run qcw targets add-slurm hpc --host hpc.example.org --user clg_x \
 uv run qcw targets image build hpc
 ```
 
-The workbench uploads the local engine image, checks its SHA-256 checksum on the remote machine and builds the Apptainer image file (a SIF file) there. On a cluster, the build runs as a Slurm job, because other users share the login nodes. For an enroot cluster, the workbench uploads the image's files instead, and the build job packs them into a `.sqsh` file with `mksquashfs`, which the compute nodes need. Run `uv run qcw targets show hpc` to follow the build.
+Where the target can reach the GitHub Container Registry, it downloads the published engine image for its architecture by digest: Docker pulls it, Apptainer builds a SIF file from it, and an enroot cluster downloads its layers and packs them into a `.sqsh` file with `mksquashfs`. Otherwise the workbench uploads the image from your computer and checks its SHA-256 checksum on the remote machine. On a cluster, these builds run as a Slurm job, because other users share the login nodes. The target gets the gpu image if its jobs have NVIDIA GPUs and the cpu image otherwise; `--variant cpu-full` or `gpu-full` adds the QM/MM and Materials layers. Run `uv run qcw targets show hpc` to follow the build.
 
 ## Run a job
 

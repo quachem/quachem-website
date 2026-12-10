@@ -28,6 +28,7 @@ export default defineConfig({
             { label: "Your first calculation", link: "/docs/first-calculation/" },
             { label: "Checking a structure by IR", link: "/docs/check-a-structure-by-ir/" },
             { label: "Ranking isomers by energy", link: "/docs/rank-isomers/" },
+            { label: "Your own PySCF scripts", link: "/docs/script-jobs/" },
             { label: "Writing up results", link: "/docs/writing-up-results/" },
             { label: "Remote workstations and clusters", link: "/docs/remote-targets/" },
             { label: "For cluster administrators", link: "/docs/cluster-administrators/" },
