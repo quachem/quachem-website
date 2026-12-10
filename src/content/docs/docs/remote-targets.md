@@ -41,7 +41,7 @@ uv run qcw targets add-slurm hpc --host hpc.example.org --user clg_x \
 3. Answer the password, Duo or device-code prompts in the dialog that the workbench opens for each one. If you close a dialog, the bell at the top of the window lists the prompt. The workbench never shows these prompts in the terminal.
 4. Open **Targets and queues** to see the connection. The state `connected` means the workbench can submit and check jobs on that target.
 
-![The Targets and queues page, with each target's state, queue, jobs at once and run windows](../../../assets/screens/app-targets.png)
+![The Targets and queues page, with each target's state, queue, jobs at once, run windows and GPU memory per job](../../../assets/screens/app-targets.png)
 
 ## Put the engine on the target
 
