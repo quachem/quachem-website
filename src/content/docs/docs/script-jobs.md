@@ -13,6 +13,8 @@ A script job runs a PySCF script that you, or an AI agent working for you, wrote
 4. Add molecules if the script needs them. Each molecule becomes one job, and a script with no molecule runs once.
 5. Submit the job. The job page shows the energies, structures and values the script reports, and lists the files it writes for download.
 
+![The New job form with Your script chosen and the single-point template in the editor, with the note that your own scripts are unvalidated](../../../assets/screens/app-new-job-script.png)
+
 ## Report results with qcw_script
 
 The engine image includes the `qcw_script` helper:
