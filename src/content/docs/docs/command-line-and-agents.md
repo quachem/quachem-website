@@ -63,6 +63,7 @@ A job that uses something the validation suite has not yet checked, such as a me
 | 6 | Timed out |
 | 7 | Disk full |
 | 8 | Settings file or keyring error |
+| 9 | Every job the command follows waits for your approval |
 | 130 | Interrupted |
 
 With `--json`, an error prints a `qcw.error.v1` document. `uv run qcw schemas` lists every published schema.
@@ -72,6 +73,7 @@ With `--json`, an error prints a `qcw.error.v1` document. `uv run qcw schemas` l
 1. Have the agent read the guide written for it: `uv run qcw guide`.
 2. Give its jobs an actor label with `QCW_ACTOR=my-agent` or `--actor`, which the workbench saves with each job.
 3. Set approval limits, such as the largest molecule, on the **Approvals** page. Jobs above a limit wait there for you, and the bell at the top of the window lists them. You can approve or reject a job there, on its own page or from its row in the job lists, and the command line cannot approve jobs or change the limits.
+4. Every [script](/docs/script-jobs/) an agent submits waits for your approval. In the non-interactive mode, `qcw run` and `qcw jobs wait` exit with code 9 once every job they follow waits for approval, and `--wait-for-approval` keeps them waiting.
 
 The command line has an interactive mode for a person at a console and a non-interactive mode for agents and scripts, with the same commands, options and JSON. In the interactive mode, a command may ask before a consequential step. For example, `qcw start` offers to restart a running service whose code folder is gone or differs. A command runs in the non-interactive mode when it has an actor label, `--no-input` (or `QCW_NO_INPUT=1`) or `--json`, or when it has no console. In that mode no command asks a question. It uses the safe default and says which option changes it, or it stops with a message that names the missing option. Every command accepts `--actor` and `--no-input` before or after its name.
 

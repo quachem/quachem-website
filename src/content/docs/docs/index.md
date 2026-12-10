@@ -12,10 +12,11 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 3. [Checking a structure by IR](/docs/check-a-structure-by-ir/): compare a predicted spectrum with your measured peaks.
 4. [Ranking isomers by energy](/docs/rank-isomers/): compare the energies of several molecules in one table.
 5. [UV-Vis spectra](/docs/uv-vis-spectra/): compute excited states, read the spectrum and compare it with your measured bands.
-6. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
-7. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster.
-8. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
-9. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
+6. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job and read what it reports.
+7. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
+8. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster.
+9. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
+10. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
 
 ## For developers
 
