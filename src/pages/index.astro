@@ -60,7 +60,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <article class="cell">
               <p class="counter">//_01</p>
               <h3>Researchers with cluster access</h3>
-              <p>You can run jobs on a Slurm cluster with Apptainer or with Pyxis and enroot, without writing batch scripts.</p>
+              <p>You can run jobs on a Slurm cluster with the cluster's own Python and PySCF, without writing batch scripts and without a container image.</p>
               <a class="more" href="/docs/remote-targets/">Remote workstations and clusters</a>
             </article>
             <article class="cell">
@@ -81,7 +81,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <table class="compare">
               <caption class="card-label">Quachem at a glance</caption>
               <tbody>
-                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster with Apptainer or with Pyxis and enroot</td></tr>
+                <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster with its own Python and PySCF modules, or with Apptainer or Pyxis and enroot</td></tr>
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
                 <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies, UV-Vis excited states with a UV-Vis spectrum tab, and your own PySCF scripts, from the New job form, a job file or the command line</td></tr>
@@ -184,7 +184,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
           <div class="cols3">
             <div class="cell"><p class="counter">//_GPU</p><h3>Your computer, GPU or CPU</h3><p>GPU4PySCF runs the job on an NVIDIA GPU, or PySCF runs it on the CPU.</p></div>
             <div class="cell"><p class="counter">//_SSH</p><h3>A workstation</h3><p>Quachem runs jobs on a Linux machine over SSH, in Docker or Apptainer.</p></div>
-            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Quachem runs jobs in Apptainer or with Pyxis and enroot, and login and Duo prompts appear in the app.</p></div>
+            <div class="cell"><p class="counter">//_HPC</p><h3>A Slurm cluster</h3><p>Quachem runs jobs as ordinary sbatch jobs with the cluster's own PySCF, and login and Duo prompts appear in the app.</p></div>
           </div>
           <p class="sub small">Quachem checks a cluster's queue with one <code>squeue</code> at most every two minutes (<a href="/docs/cluster-administrators/">for cluster administrators</a>).</p>
           <div class="timings">
