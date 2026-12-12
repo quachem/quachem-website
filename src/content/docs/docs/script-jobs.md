@@ -55,4 +55,4 @@ Every script an agent submits waits for your approval, and the approval screen s
 - At most 256 KiB of script, 20 input files and 10 MiB of inputs.
 - The [GPU memory share](/docs/getting-started/#gpu-memory) does not apply to script jobs.
 
-The full guide is [docs/guides/script-jobs.md](https://github.com/quachem/quachem-workbench/blob/v0.7.0/docs/guides/script-jobs.md).
+The full guide is [docs/guides/script-jobs.md](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/guides/script-jobs.md).

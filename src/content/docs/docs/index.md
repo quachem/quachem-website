@@ -14,7 +14,7 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 5. [UV-Vis spectra](/docs/uv-vis-spectra/): compute excited states, read the spectrum and compare it with your measured bands.
 6. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job and read what it reports.
 7. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
-8. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster.
+8. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster, and [how Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/) with the cluster's own software.
 9. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
 10. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
 

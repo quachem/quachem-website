@@ -31,6 +31,7 @@ export default defineConfig({
             { label: "Your own PySCF scripts", link: "/docs/script-jobs/" },
             { label: "Writing up results", link: "/docs/writing-up-results/" },
             { label: "Remote workstations and clusters", link: "/docs/remote-targets/" },
+            { label: "How Quachem runs on your cluster", link: "/docs/how-quachem-runs-on-your-cluster/" },
             { label: "For cluster administrators", link: "/docs/cluster-administrators/" },
             { label: "The command line and AI agents", link: "/docs/command-line-and-agents/" },
             { label: "Chemistry checks", link: "/docs/chemistry-review/" },
