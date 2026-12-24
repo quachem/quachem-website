@@ -32,6 +32,7 @@ export default defineConfig({
             { label: "UV-Vis spectra", link: "/docs/uv-vis-spectra/" },
             { label: "Finding a transition state and a barrier", link: "/docs/transition-states-and-barriers/" },
             { label: "Editing proteins and crystals in 3D", link: "/docs/edit-proteins-and-crystals/" },
+            { label: "Computing a crystal or a slab", link: "/docs/crystals-and-slabs/" },
             { label: "QM/MM on a protein", link: "/docs/qm-mm-on-a-protein/" },
             { label: "Your own PySCF scripts", link: "/docs/script-jobs/" },
             { label: "Writing up results", link: "/docs/writing-up-results/" },

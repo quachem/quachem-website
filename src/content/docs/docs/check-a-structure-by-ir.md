@@ -29,11 +29,13 @@ You have a measured IR spectrum and a candidate structure. In this guide, you pr
 
    Or load your spectrum with **Measured spectrum file** (JCAMP-DX or a two-column text file).
 
-3. Read the plot. Your peaks appear as dashed lines over the predicted spectrum. Point at the chart, or move to it with the keyboard, and a crosshair shows the wavenumber, the intensity, the nearest mode and the nearest measured peak.
+3. To see a vibration, click **Show** beside its mode in the table.
+
+4. Read the plot. Your peaks appear as dashed lines over the predicted spectrum. Point at the chart, or move to it with the keyboard, and a crosshair shows the wavenumber, the intensity, the nearest mode and the nearest measured peak.
 
    ![The IR spectrum tab with three measured peaks typed in and drawn as dashed lines over the predicted spectrum](../../../assets/screens/app-ir-spectrum.png)
 
-4. Read the table under the modes. The workbench pairs each predicted mode with at most one measured peak, within 60 cm⁻¹, and pairs the closest peaks and the strong bands first. A peak left unpaired names the nearest mode within 15 cm⁻¹ and is marked weak. These rules are provisional. The pairing helps you read the plot, and you still assign the bands yourself.
+5. Read the table under the modes. The workbench pairs each predicted mode with at most one measured peak, within 60 cm⁻¹, and pairs the closest peaks and the strong bands first. A peak left unpaired names the nearest mode within 15 cm⁻¹ and is marked weak. These rules are provisional. The pairing helps you read the plot, and you still assign the bands yourself.
 
 ## Scale the frequencies
 
