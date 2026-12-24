@@ -7,8 +7,10 @@ The `qcw` command line does everything the interface does, through the same work
 
 ## Run one job and wait
 
+Download the example [water-opt-freq.toml](https://github.com/quachem/quachem-workbench/blob/main/examples/water-opt-freq.toml), then run it:
+
 ```sh
-uv run qcw run examples/water-opt-freq.toml
+qcw run water-opt-freq.toml
 ```
 
 The command starts the service if needed, submits the job and waits for the result.
@@ -30,25 +32,25 @@ name = "formaldehyde"
 smiles = "C=O"
 ```
 
-A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)), and a `[calculation.nmr]` section asks for NMR shifts ([Checking a structure by NMR](/docs/check-a-structure-by-nmr/)). [Transition states and barriers](/docs/transition-states-and-barriers/) and [QM/MM](/docs/qm-mm-on-a-protein/) have their own job files.
+A file that names no method uses the provisional default, r2SCAN-3c. `qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)), and a `[calculation.nmr]` section asks for NMR shifts ([Checking a structure by NMR](/docs/check-a-structure-by-nmr/)). [Transition states and barriers](/docs/transition-states-and-barriers/) and [QM/MM](/docs/qm-mm-on-a-protein/) have their own job files.
 
 ## Submit a batch and follow it
 
 1. Submit without waiting:
 
    ```sh
-   uv run qcw submit batch.toml --project "First steps" --set-name "single points" --json
+   qcw submit batch.toml --project "First steps" --set-name "single points" --json
    ```
 
    `--start-at 2026-12-01T20:00` delays the start, for example to run overnight.
 
-2. List the jobs: `uv run qcw jobs list --project "First steps"`.
-3. Wait for them: `uv run qcw jobs wait <job id> <job id>`.
-4. Read a result: `uv run qcw jobs result <job id>`.
-5. Show the set: `uv run qcw sets show <set id>`.
-6. Write a UV-Vis spectrum: `uv run qcw jobs spectrum <job id> --kind uv-vis --out spectrum.csv`.
+2. List the jobs: `qcw jobs list --project "First steps"`.
+3. Wait for them: `qcw jobs wait <job id> <job id>`.
+4. Read a result: `qcw jobs result <job id>`.
+5. Show the set: `qcw sets show <set id>`.
+6. Write a UV-Vis spectrum: `qcw jobs spectrum <job id> --kind uv-vis --out spectrum.csv`.
 
-A job that uses something the validation suite has not yet checked, such as a metal or a UV-Vis spectrum, prints a note such as "Metals are unvalidated. Please check your work." when you submit it, and its JSON lists the notes in the `unvalidated` field. `uv run qcw unvalidated batch.toml` lists the notes before you submit.
+A job that uses something the validation suite has not yet checked, such as a metal or a UV-Vis spectrum, prints a note such as "Metals are unvalidated. Please check your work." when you submit it, and its JSON lists the notes in the `unvalidated` field. `qcw unvalidated batch.toml` lists the notes before you submit.
 
 ## Exit codes
 
@@ -66,11 +68,11 @@ A job that uses something the validation suite has not yet checked, such as a me
 | 9 | Every job the command follows waits for your approval |
 | 130 | Interrupted |
 
-With `--json`, an error prints a `qcw.error.v1` document. `uv run qcw schemas` lists every published schema.
+With `--json`, an error prints a `qcw.error.v1` document. `qcw schemas` lists every published schema.
 
 ## AI agents
 
-1. Have the agent read the guide written for it: `uv run qcw guide`.
+1. Have the agent read the guide written for it: `qcw guide`.
 2. Give its jobs an actor label with `QCW_ACTOR=my-agent` or `--actor`, which the workbench saves with each job.
 3. Set approval limits, such as the largest molecule, on the **Approvals** page. Jobs above a limit wait there for you, and the bell at the top of the window lists them. You can approve or reject a job there, on its own page or from its row in the job lists, and the command line cannot approve jobs or change the limits.
 4. Every [script](/docs/script-jobs/) an agent submits waits for your approval. In the non-interactive mode, `qcw run` and `qcw jobs wait` exit with code 9 once every job they follow waits for approval, and `--wait-for-approval` keeps them waiting.
@@ -82,7 +84,7 @@ A cloud-hosted agent sends what it reads to its model provider, so use a local m
 ## Edit a structure from the command line
 
 ```sh
-uv run qcw edit run methanol.xyz -c "distance 2, 6, 0.97" -c "pointgroup" --out methanol-edited.xyz
+qcw edit run methanol.xyz -c "distance 2, 6, 0.97" -c "pointgroup" --out methanol-edited.xyz
 ```
 
-`uv run qcw edit commands` lists the 3D editor's commands, which also work on [proteins and crystals](/docs/edit-proteins-and-crystals/).
+`qcw edit commands` lists the 3D editor's commands, which also work on [proteins and crystals](/docs/edit-proteins-and-crystals/).

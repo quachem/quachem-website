@@ -24,7 +24,7 @@ export default defineConfig({
           label: "For researchers",
           items: [
             { label: "All docs", link: "/docs/" },
-            { label: "Getting started from source", link: "/docs/getting-started/" },
+            { label: "Getting started", link: "/docs/getting-started/" },
             { label: "Your first calculation", link: "/docs/first-calculation/" },
             { label: "Checking a structure by IR", link: "/docs/check-a-structure-by-ir/" },
             { label: "Checking a structure by NMR", link: "/docs/check-a-structure-by-nmr/" },

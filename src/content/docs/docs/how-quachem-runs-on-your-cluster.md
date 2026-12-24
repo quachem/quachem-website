@@ -12,7 +12,7 @@ Quachem Workbench runs jobs on a Slurm cluster with the cluster's own Python and
 
 ## Set up a cluster
 
-Add the cluster on the **Targets and queues** page, or with `uv run qcw targets add-slurm hpc --host hpc.example.org --user you --root /home/you/scratch/qcw`, and connect to it. The workbench then checks the cluster's modules and its wheel collection, and asks:
+Add the cluster on the **Targets and queues** page, or with `qcw targets add-slurm hpc --host hpc.example.org --user you --root /home/you/scratch/qcw`, and connect to it. The workbench then checks the cluster's modules and its wheel collection, and asks:
 
 > Quachem would like to launch these modules in your home folder on the cluster. Do you want that? You can also run them manually.
 
@@ -20,7 +20,7 @@ Add the cluster on the **Targets and queues** page, or with `uv run qcw targets 
 - **Show the commands** lists them, so you can open a terminal with `ssh you@hpc.example.org`, paste them, and then click **Check again**.
 - **Use an existing environment** takes the modules and the path of a venv or conda environment you already have.
 
-On a cluster with a wheel collection, the commands load the newest `python` module that has every wheel the setup needs, make a venv in `~/quachem/env`, and install PySCF and its companions with `pip install --no-index`. From the command line, `uv run qcw targets setup-env hpc --show` prints them.
+On a cluster with a wheel collection, the commands load the newest `python` module that has every wheel the setup needs, make a venv in `~/quachem/env`, and install PySCF and its companions with `pip install --no-index`. From the command line, `qcw targets setup-env hpc --show` prints them.
 
 Without a wheel collection, pip installs the packages from the Python Package Index (PyPI).
 
@@ -31,14 +31,14 @@ Many clusters provide PySCF 2.14, which cannot run r2SCAN-3c, ωB97X-3c, UV-Vis 
 1. On the target, under **How to set up ~/quachem/env**, choose **Use uv and the engine's packages**.
 2. Click **Yes** to run the commands, or open **Show the commands** to run them yourself.
 
-From the command line, `uv run qcw targets setup-env hpc --with uv` does the same, and `--show` prints the commands. The setup downloads [uv](https://docs.astral.sh/uv/), a tool that installs Python packages, and uses it to install Python 3.12 and the packages into `~/quachem`. The target then reads, for example, "Ready: uv environment, Python 3.12.16, PySCF 2.15.1."
+From the command line, `qcw targets setup-env hpc --with uv` does the same, and `--show` prints the commands. The setup downloads [uv](https://docs.astral.sh/uv/), a tool that installs Python packages, and uses it to install Python 3.12 and the packages into `~/quachem`. The target then reads, for example, "Ready: uv environment, Python 3.12.16, PySCF 2.15.1."
 
 - The login node must be able to reach github.com and pypi.org. The workbench checks this and says when it cannot.
 - Allow up to 1 GB in your home folder.
 - This setup is for CPU jobs only. The workbench refuses it for a target whose jobs ask for GPUs.
 - Results carry the note "Results from PySCF 2.15.1 installed with uv on the cluster are unvalidated. Please check your work."
 
-On a university cluster on 21 December 2026 the setup took 54 seconds, and the energy of a water molecule with r2SCAN-3c matched the engine image's to 3e-14 Eh ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-21-uv-setup-cluster/README.md)). To go back, run `uv run qcw targets setup-env hpc --with cluster`.
+On a university cluster on 21 December 2026 the setup took 54 seconds, and the energy of a water molecule with r2SCAN-3c matched the engine image's to 3e-14 Eh ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-21-uv-setup-cluster/README.md)). To go back, run `qcw targets setup-env hpc --with cluster`.
 
 ## What runs where
 

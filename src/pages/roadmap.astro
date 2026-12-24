@@ -29,7 +29,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
         <div class="col">
           <p class="pill">Where we are</p>
           <h2 id="now-title" class="headline">The <span class="chip">current</span> release</h2>
-          <p class="sub">The <a href={`${GH}/releases/latest`}>latest release</a> is an early preview that you install from source, and every chemistry default in it is provisional until a chemist has reviewed it.</p>
+          <p class="sub">The <a href={`${GH}/releases/latest`}>latest release</a> is an early preview that you <a href="/docs/getting-started/">install with one command</a>, and every chemistry default in it is provisional until a chemist has reviewed it.</p>
 
           <h3 class="subhead">What works today</h3>
           <ul class="rows">
@@ -87,7 +87,7 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>Periodic DFT for materials</h3><div><p>DFT calculations on crystals and surfaces, whose structure repeats in space.</p></div></li>
             <li><h3>Clusters set up from their address alone</h3><div><p>You will enter only a cluster's address and sign in. The workbench will then look at what the cluster offers, on the login node and in a short test job: its accounts, partitions, GPUs, container tools and free space. It will propose the target's settings in plain words. A check that fails will not stop the others, and the workbench will try other ways to find the answer. When something the workbench needs is missing, it will say what and give you a short report to send to the cluster's support team.</p></div></li>
             <li><h3>The workbench in Open OnDemand</h3><div><p>Many universities offer Open OnDemand, a web portal for their clusters. The workbench will be an Open OnDemand app, so you can start it from the portal and use it in your browser with nothing installed, and it will send its jobs straight to the cluster.</p></div></li>
-            <li><h3>An installer and the new name</h3><div><p>Packaged releases will need no Git, Node.js or source checkout. The Python package will take the Quachem Workbench name in place of its earlier name, <code>qchem-workbench</code> (<a href={blob("docs/superpowers/plans/2026-11-23-roadmap.md")}>plan 7</a>).</p></div></li>
+            <li><h3>An installer</h3><div><p>An installer for people who do not use a terminal (<a href={blob("docs/superpowers/plans/2026-11-23-roadmap.md")}>plan 7</a>).</p></div></li>
             <li><h3>A test on ARM GPUs</h3><div><p>The GPU image for NVIDIA GH200 nodes is published, and its first run on a GH200 is still to come (<a href={blob("docs/superpowers/plans/2026-12-23-arm64-gh200.md")}>plan</a>).</p></div></li>
             <li><h3>A smaller GPU image</h3><div><p>The gpu image is built on NVIDIA's CUDA developer image, which holds tools the engine does not use. A smaller GPU image is planned.</p></div></li>
             <li><h3>A chemist's review of every default</h3><div><p>The project removes a default's provisional mark only after a chemist has reviewed it. It records each reviewer's answer and source beside the value.</p></div></li>

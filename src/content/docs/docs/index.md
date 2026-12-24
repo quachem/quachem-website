@@ -7,7 +7,7 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 
 ## For researchers
 
-1. [Getting started from source](/docs/getting-started/): install the workbench and open it.
+1. [Getting started](/docs/getting-started/): install the workbench and open it.
 2. [Your first calculation](/docs/first-calculation/): optimise a molecule and read its result.
 3. [Checking a structure by IR](/docs/check-a-structure-by-ir/): compare a predicted spectrum with your measured peaks.
 4. [Checking a structure by NMR](/docs/check-a-structure-by-nmr/): predict chemical shifts and compare candidate structures with the shifts you measured.

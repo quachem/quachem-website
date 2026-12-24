@@ -61,15 +61,15 @@ The workbench saves your shifts and groups with the job.
 
 ## From the command line
 
-You can skip this section if you use the browser.
+You can skip this section if you use the browser. The example file is [nmr-candidates.toml](https://github.com/quachem/quachem-workbench/blob/main/examples/nmr-candidates.toml).
 
 ```sh
-uv run qcw sets nmr-submit examples/nmr-candidates.toml --project "First steps"
-uv run qcw sets nmr-measured <set id> --nucleus C --set 209.56 --set 36.89 --set 29.49 --set 7.86
-uv run qcw sets nmr-shifts <set id>
+qcw sets nmr-submit nmr-candidates.toml --project "First steps"
+qcw sets nmr-measured <set id> --nucleus C --set 209.56 --set 36.89 --set 29.49 --set 7.86
+qcw sets nmr-shifts <set id>
 ```
 
-Add `--dry-run` to the first command to list the conformers without submitting anything. For one job, `uv run qcw jobs nmr-shifts <job id>` prints the shifts and `uv run qcw jobs nmr-export <job id> --nucleus C --out shifts.csv` writes them to a file.
+Add `--dry-run` to the first command to list the conformers without submitting anything. For one job, `qcw jobs nmr-shifts <job id>` prints the shifts and `qcw jobs nmr-export <job id> --nucleus C --out shifts.csv` writes them to a file.
 
 ## Limits to know
 

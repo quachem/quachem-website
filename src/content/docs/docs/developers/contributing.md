@@ -14,7 +14,17 @@ Bug reports, chemistry reviews, documentation and code are all welcome. The work
 
 ## Set up
 
-Follow [Getting started from source](/docs/getting-started/), then, in a clone of the workbench repository, install the development tools and run the host tests:
+You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or later, and Docker for the engine. Get the source, then build the browser interface:
+
+```sh
+git clone https://github.com/quachem/quachem-workbench.git
+cd quachem-workbench
+(cd web && npm ci && npm run build)
+```
+
+In the checkout, `uv run qcw start` runs the workbench from the source. `uv run qcw engine build` downloads a release's engine image, and `uv run qcw engine build --from-source` builds one, which takes about half an hour the first time.
+
+Install the development tools and run the host tests:
 
 ```sh
 uv sync --extra app

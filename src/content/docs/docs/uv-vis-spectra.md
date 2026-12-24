@@ -3,7 +3,7 @@ title: UV-Vis spectra
 description: Compute excited states from the New job form or a job file, read the broadened spectrum in the UV-Vis spectrum tab, and compare it with your measured bands.
 ---
 
-The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `uv run qcw engine build` once ([Getting started from source](/docs/getting-started/)). UV-Vis spectra are unvalidated. Please check your work. Every default on this page is provisional until a chemist has reviewed it.
+The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `qcw engine build` once ([Getting started from source](/docs/getting-started/)). UV-Vis spectra are unvalidated. Please check your work. Every default on this page is provisional until a chemist has reviewed it.
 
 :::caution[Run your older GPU spectra again]
 In releases 0.3.0 to 0.8.0, a UV-Vis spectrum computed on a GPU could leave out excited states, with no warning. Please run those jobs again if the molecule has symmetry, and for any other result you rely on. The current release shows a note on each stored spectrum that could be affected.
@@ -72,7 +72,7 @@ Every key is optional. The app fills a missing key with a provisional default an
 | `solvent` | gas phase | A solvent name, which turns on an IEF-PCM model with non-equilibrium excitations |
 | `conv_tol`, `max_cycle`, `grid_level` | 1e-5, 100, 3 | Solver convergence, iteration limit and integration grid |
 
-`uv run qcw methods` lists the UV-Vis methods and solvents. The step refuses r2SCAN-3c and ωB97X-V and prints the reason. r2SCAN-3c is a meta-GGA without exact exchange, a class that underestimates excitation energies. ωB97X-V cannot run its excitations because the CPU code cannot build its VV10 response.
+`qcw methods` lists the UV-Vis methods and solvents. The step refuses r2SCAN-3c and ωB97X-V and prints the reason. r2SCAN-3c is a meta-GGA without exact exchange, a class that underestimates excitation energies. ωB97X-V cannot run its excitations because the CPU code cannot build its VV10 response.
 
 ## What the result holds
 
@@ -83,8 +83,8 @@ When the reference state is unstable for the spin that the step computes, the st
 ## Export the spectrum and save measured bands from the command line
 
 ```sh
-uv run qcw jobs spectrum <job id> --kind uv-vis --format jcamp --out pyridine.jdx
-uv run qcw jobs uv-vis-bands <job id> --set "254 12000 benzenoid" --fwhm 0.3
+qcw jobs spectrum <job id> --kind uv-vis --format jcamp --out pyridine.jdx
+qcw jobs uv-vis-bands <job id> --set "254 12000 benzenoid" --fwhm 0.3
 ```
 
 `qcw jobs spectrum` writes the broadened spectrum as CSV or JCAMP-DX, for UV-Vis or IR, and the file header states the width and shift that it used. `qcw jobs uv-vis-bands` lists or saves your measured bands, the broadening width (0.3 eV full width at half maximum unless you change it) and an energy shift. Each `--set` value is a wavelength in nm, then an optional molar absorption coefficient and an optional label. The service sends the same spectrum at `GET /jobs/{id}/spectrum`.
