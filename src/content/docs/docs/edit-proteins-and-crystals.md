@@ -76,9 +76,9 @@ Choose a format under **Save as**: XYZ, SDF, PDB, mmCIF, CIF, POSCAR, extended X
 You can skip this section if you use the browser. The same commands run without the window:
 
 ```sh
-uv run qcw edit fetch 1L2Y
-uv run qcw edit run 1L2Y.cif -c "protonate" --out 1l2y-h.pdb --format pdb
-uv run qcw edit run POSCAR -c "conventional" -c "supercell 2 2 2" --out POSCAR-222 --format poscar
+qcw edit fetch 1L2Y
+qcw edit run 1L2Y.cif -c "protonate" --out 1l2y-h.pdb --format pdb
+qcw edit run POSCAR -c "conventional" -c "supercell 2 2 2" --out POSCAR-222 --format poscar
 ```
 
 ## Limits to know

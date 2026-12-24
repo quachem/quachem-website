@@ -61,8 +61,8 @@ You can skip this section if you use the browser.
 Save the prepared system and write the setup:
 
 ```sh
-uv run qcw jobs system <job id> > 1L2Y.system.json
-uv run qcw edit run 1L2Y.system.json -c "qmregion resi 9 and sidechain" \
+qcw jobs system <job id> > 1L2Y.system.json
+qcw edit run 1L2Y.system.json -c "qmregion resi 9 and sidechain" \
   --out asp9.qmmm.json --format qmmm
 ```
 
@@ -75,7 +75,7 @@ setup = ["asp9.qmmm.json"]
 task = "opt"
 ```
 
-Check the setup with `uv run qcw qmmm check 1L2Y.system.json asp9.qmmm.json`, run the file with `uv run qcw run qmmm.toml`, and read the energies with `uv run qcw jobs result <job id>`. The [QM/MM guide in the repository](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/qmmm.md) lists every key.
+Check the setup with `qcw qmmm check 1L2Y.system.json asp9.qmmm.json`, run the file with `qcw run qmmm.toml`, and read the energies with `qcw jobs result <job id>`. The [QM/MM guide in the repository](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/qmmm.md) lists every key.
 
 ## Limits to know
 
@@ -84,5 +84,5 @@ Check the setup with `uv run qcw qmmm check 1L2Y.system.json asp9.qmmm.json`, ru
 - QM/MM jobs are single points and optimisations. Frequencies, transition states and spectra are not available.
 - The protein's charges act on the quantum region, and they stay fixed when it changes.
 - Metals are unvalidated. High-spin transition metals may fail to converge: an iron(II) test case did not.
-- On a workstation or a cluster, QM/MM needs the engine image with the QM/MM layer: `uv run qcw targets image build <target> --variant cpu-full`, or `gpu-full` for GPU jobs. It does not run on a cluster's own software.
+- On a workstation or a cluster, QM/MM needs the engine image with the QM/MM layer: `qcw targets image build <target> --variant cpu-full`, or `gpu-full` for GPU jobs. It does not run on a cluster's own software.
 - The demo's `stub` target does not run protein jobs.

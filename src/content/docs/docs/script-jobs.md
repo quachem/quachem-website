@@ -42,7 +42,7 @@ name = "water"
 smiles = "O"
 ```
 
-Run it with `uv run qcw run job.toml --out results --json`, then read the result with `uv run qcw jobs result JOB_ID` and copy its files with `uv run qcw jobs files JOB_ID --out results/files`. `uv run qcw scripts templates` lists the templates.
+Run it with `qcw run job.toml --out results --json`, then read the result with `qcw jobs result JOB_ID` and copy its files with `qcw jobs files JOB_ID --out results/files`. `qcw scripts templates` lists the templates.
 
 ## Save a finished job as a script
 
@@ -51,7 +51,7 @@ The workbench can write a finished calculation as the plain PySCF script that ru
 1. Open the finished job and click the **Export** tab.
 2. Under **PySCF script**, open **Read the script**, click **Download the script (.py)**, or click **Open as a script job** to load it into the New job form.
 
-From the command line, `uv run qcw jobs script JOB_ID --out run.py` writes the same script, and the [download for a paper](/docs/writing-up-results/#download-for-a-paper) includes it.
+From the command line, `qcw jobs script JOB_ID --out run.py` writes the same script, and the [download for a paper](/docs/writing-up-results/#download-for-a-paper) includes it.
 
 - Every setting has its own line, with a comment that says whether you, the workbench or the method set it.
 - The header gives the commands that install the package versions the job used, and lists anything the script does differently.
@@ -70,4 +70,4 @@ Every script an agent submits waits for your approval, and the approval screen s
 - At most 256 KiB of script, 20 input files and 10 MiB of inputs.
 - The [GPU memory share](/docs/getting-started/#gpu-memory) does not apply to script jobs.
 
-The full guide is [docs/guides/script-jobs.md](https://github.com/quachem/quachem-workbench/blob/v0.9.0/docs/guides/script-jobs.md).
+The full guide is [docs/guides/script-jobs.md](https://github.com/quachem/quachem-workbench/blob/v0.9.1/docs/guides/script-jobs.md).

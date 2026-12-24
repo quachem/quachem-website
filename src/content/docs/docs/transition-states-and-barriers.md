@@ -46,7 +46,7 @@ If the search ends at a minimum or finds more than one imaginary frequency, star
 
 A barrier compares the transition state with the optimised reactant and product at the same method. You submit the three together as a reaction set. The New job form does not offer reaction sets yet, so this step uses a text file and one command.
 
-1. Save a file with the three structures. Each molecule has a role. This one is `examples/ts-hcn-isomerisation.toml` in the workbench's folder:
+1. Save a file with the three structures. Each molecule has a role. This one is [ts-hcn-isomerisation.toml](https://github.com/quachem/quachem-workbench/blob/main/examples/ts-hcn-isomerisation.toml):
 
    ```toml
    [calculation]
@@ -74,7 +74,7 @@ A barrier compares the transition state with the optimised reactant and product 
 2. While the workbench runs, open a second terminal in the workbench's folder and type:
 
    ```sh
-   uv run qcw sets reaction-submit examples/ts-hcn-isomerisation.toml --project "First steps"
+   qcw sets reaction-submit ts-hcn-isomerisation.toml --project "First steps"
    ```
 
    `First steps` is the name of your project.

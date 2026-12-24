@@ -46,4 +46,4 @@ Click a molecule's name to open its job.
 
 ## From the command line
 
-`uv run qcw sets show <set id>` prints the same ranking in the terminal. To submit a set in one command, write a TOML input file with one `[[molecule]]` block per molecule ([The command line and AI agents](/docs/command-line-and-agents/)).
+`qcw sets show <set id>` prints the same ranking in the terminal. To submit a set in one command, write a TOML input file with one `[[molecule]]` block per molecule ([The command line and AI agents](/docs/command-line-and-agents/)).
