@@ -9,16 +9,12 @@ QM/MM is unvalidated. Please check your work. The project's [engine tests](https
 
 ## Before you start
 
-QM/MM needs an engine image with the QM/MM layer.
-
-- **On your own computer,** the workbench downloads the larger image when a job first needs it.
-- **On a workstation or a cluster that runs the engine image,** run `uv run qcw targets image build hpc --variant cpu-full`, or `gpu-full` for GPU jobs.
-- **On a cluster's own software,** QM/MM is not available, because neither setup installs OpenMM.
+Run your first QM/MM job on your own computer. The workbench downloads a larger engine image when the first job needs it, so that job starts later than usual. For a workstation or a cluster, see [the limits](#limits-to-know).
 
 ## 1. Prepare the protein
 
 1. Click **New job in this project**, then **Protein (QM/MM)** at the top of the form.
-2. Under **Prepare a protein**, choose a PDB or mmCIF file. `uv run qcw edit fetch 1L2Y` downloads one from the RCSB Protein Data Bank; 1L2Y is Trp-cage, a protein of 20 residues (Neidigh et al., *Nat. Struct. Biol.* 2002, 9, 425).
+2. Under **Prepare a protein**, choose a PDB or mmCIF file. This guide uses Trp-cage, a protein of 20 residues (Neidigh et al., *Nat. Struct. Biol.* 2002, 9, 425). You can download it from the [Protein Data Bank](https://www.rcsb.org/structure/1L2Y).
 3. Set the pH, which is 7.0 unless you change it, and click **Submit**.
 
 The job adds missing atoms, chooses each residue's protonation state from its predicted pKa, adds hydrogens and an 8 Å layer of water, and relaxes the hydrogens and the water. Its page lists each pKa and state. Check the residues near your active site, because a wrong state changes the result.
@@ -29,16 +25,16 @@ The preparation does not build missing residues. It leaves a chain break and lis
 
 1. On the preparation's page, click **Start QM/MM from this structure**.
 2. Click **Choose the quantum region in the 3D editor**.
-3. Type `qmregion` and a selection. `qmregion resi 9 and sidechain` takes the side chain of aspartate 9. The editor prints the number of atoms, the charge and the bonds it cuts.
-4. Click **Use this quantum region**. The form adds it as a setup, checks it, and says how many bonds it cuts and how many atoms can move.
+3. Type a command into the line under the view and press Enter. `qmregion resi 9 and sidechain` takes the side chain of residue 9, an aspartate. The editor prints the number of atoms, the charge and the bonds it cuts.
+4. Click **Use this quantum region**. The form lists the region as a setup, checks it, and says how many bonds it cuts and how many atoms can move.
 
 ![The 3D editor on a small prepared system, with the side chain of an aspartate chosen as the quantum region and the button Use this quantum region](../../../assets/screens/app-quantum-region.png)
 
 The editor refuses a region that the job could not run and says why. When a region cuts peptide bonds, it can also give you a command that works. These rules help:
 
 - Cut only single bonds, with a saturated carbon on the quantum side. The CA-CB bond at the start of a side chain is the usual choice.
-- Include a metal's whole coordination shell.
-- Keep the region to 150 atoms or fewer, with the hydrogens that cap the cut bonds.
+- Include every atom bonded to a metal.
+- Keep the region to 150 atoms or fewer. The workbench caps each cut bond with a hydrogen, which counts.
 
 To include the neighbours, use `qmregion (byres within 4 of resi 9) and sidechain`, which takes the side chain of every residue with an atom within 4 Å. A proline side chain is bonded to the backbone nitrogen, so leave prolines out, for example with `and not resn PRO`. [Editing proteins and crystals in 3D](/docs/edit-proteins-and-crystals/#select-atoms) lists more selections.
 
@@ -59,6 +55,8 @@ The **Energies** tab gives the total energy and its parts: the quantum region in
 - Each energy belongs to one arrangement of the protein. Energies from different starting structures can differ by tens of kJ/mol.
 
 ## From the command line
+
+You can skip this section if you use the browser.
 
 Save the prepared system and write the setup:
 
@@ -84,6 +82,7 @@ Check the setup with `uv run qcw qmmm check 1L2Y.system.json asp9.qmmm.json`, ru
 - A system has at most 20,000 atoms with its water, and an optimisation moves at most 500.
 - The workbench cannot yet prepare a protein with its ligand or cofactor.
 - QM/MM jobs are single points and optimisations. Frequencies, transition states and spectra are not available.
-- The quantum region polarises in the field of the protein, and the protein does not respond to it.
+- The protein's charges act on the quantum region, and they stay fixed when it changes.
 - Metals are unvalidated. High-spin transition metals may fail to converge: an iron(II) test case did not.
+- On a workstation or a cluster, QM/MM needs the engine image with the QM/MM layer: `uv run qcw targets image build <target> --variant cpu-full`, or `gpu-full` for GPU jobs. It does not run on a cluster's own software.
 - The demo's `stub` target does not run protein jobs.

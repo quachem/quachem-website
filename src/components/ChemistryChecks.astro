@@ -11,14 +11,14 @@ import data from "../data/chemistry-checks.json";
 
 type Credit = { name: string; issue: number | null; url: string | null };
 type Item = (typeof data.groups)[number]["items"][number] & { checkedBy: Credit[] };
-const groups = data.groups as { title: string; items: Item[] }[];
+const groups = data.groups as { title: string; introHtml: string; items: Item[] }[];
 const priority = groups.flatMap((g) => g.items.filter((i) => i.priority).map((i) => ({ ...i, group: g.title })));
-const rest = groups.map((g) => ({ title: g.title, items: g.items.filter((i) => !i.priority) })).filter((g) => g.items.length);
+const rest = groups.map((g) => ({ title: g.title, introHtml: g.introHtml, items: g.items.filter((i) => !i.priority) })).filter((g) => g.items.length);
 const plural = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
 const plain = (s: string) => s.replace(/`/g, "");
 const sections = [
-  { id: "priority", title: "Priority checks", items: priority, open: true, start: true },
-  ...rest.map((g, i) => ({ id: `group-${i + 1}`, title: g.title, items: g.items.map((it) => ({ ...it, group: "" })), open: false, start: false })),
+  { id: "priority", title: "Priority checks", introHtml: "", items: priority, open: true, start: true },
+  ...rest.map((g, i) => ({ id: `group-${i + 1}`, title: g.title, introHtml: g.introHtml, items: g.items.map((it) => ({ ...it, group: "" })), open: false, start: false })),
 ];
 ---
 
@@ -31,6 +31,7 @@ const sections = [
         <span class="qc-group-title">{s.title}</span>
         <span class="qc-group-count">{plural(s.items.length)}</span>
       </summary>
+      {s.introHtml && <div class="qc-group-intro" set:html={s.introHtml} />}
       <ul class="qc-checks">
         {s.items.map((it) => (
           <li class:list={["qc-check", { "qc-check-priority": it.priority }]} id={`check-${it.code}`} data-code={it.code} data-label={it.label} data-now={plain(it.now)} data-question={plain(it.check)}>
@@ -613,6 +614,7 @@ const sections = [
   .qc-group > summary:hover { background: color-mix(in srgb, var(--teal) 6%, transparent); }
   .qc-group-title { font-weight: 620; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); }
   .qc-group-count { color: var(--text-2); font-family: var(--mono); font-size: 13px; }
+  .qc-group-intro { padding: 0 22px 6px; color: var(--text-2); }
   .qc-group-start { border-left: 3px solid var(--coral); }
   .qc-checks { list-style: none; margin: 0; padding: 0; }
   .qc-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 22px; border-top: 1px dashed var(--rule); }

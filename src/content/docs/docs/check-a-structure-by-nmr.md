@@ -20,9 +20,9 @@ This example asks whether a C₄H₈O compound is 2-butanone or butanal.
 
 ![The Spectra section of the New job form with NMR shifts switched on, the default NMR method, and Search conformers and average them ticked](../../../assets/screens/app-new-job-nmr.png)
 
-The shieldings use B3LYP with the pcSseg-2 basis set unless you change them, and both are provisional. PBE0, CAM-B3LYP and Hartree-Fock are also offered. B3LYP and PBE0 can run on the GPU, and the other two run on the CPU. The method you choose for the structure does not have to be one of these four.
+The NMR step uses B3LYP with the pcSseg-2 basis set unless you change them, and both are provisional. PBE0, CAM-B3LYP and Hartree-Fock are also offered. B3LYP and PBE0 can run on the GPU, and the other two run on the CPU.
 
-The first time you use a combination of methods, the workbench also submits a job for tetramethylsilane (TMS), the zero of the ppm scale. It keeps these jobs in a project named **NMR references** and reuses them. Your shifts appear when both your job and the TMS job have finished.
+The first time you use a combination of methods, the workbench also submits a job for tetramethylsilane (TMS), the zero of the ppm scale, and keeps it in a project named **NMR references** for next time. Your shifts appear when both your job and the TMS job have finished.
 
 ## Compare the candidates
 
@@ -50,7 +50,7 @@ The ranking suggests which candidate fits best. Your assignment still needs your
 Open a job and click the **NMR shifts** tab.
 
 - The chart draws one line for each group of equivalent atoms, and your measured shifts as dashed lines.
-- The table lists each group with its atoms, shielding and shift. Point at a row to highlight its atoms in the structure.
+- The table lists each group with its atoms and shift, and the computed shielding the shift comes from. Point at a row to highlight its atoms in the structure.
 - The three hydrogens of a methyl group are averaged, and so are atoms related by symmetry. To change a group, choose rows and click **Merge the selected groups**, or click **Split**.
 - Type your measured shifts, or load a peak list from a JCAMP-DX file, a TopSpin `peaklist.xml` or a CSV file. To assign a shift, add atom numbers after it, for example `2.14 6,7,8`. The workbench pairs the others in order of their values.
 - **Download the shifts (CSV)** and **Download the peak table (JCAMP-DX)** save the computed shifts.
@@ -60,6 +60,8 @@ Open a job and click the **NMR shifts** tab.
 The workbench saves your shifts and groups with the job.
 
 ## From the command line
+
+You can skip this section if you use the browser.
 
 ```sh
 uv run qcw sets nmr-submit examples/nmr-candidates.toml --project "First steps"
@@ -72,6 +74,5 @@ Add `--dry-run` to the first command to list the conformers without submitting a
 ## Limits to know
 
 - The shieldings are for the gas phase. Measured shifts depend on the solvent, most of all for O-H and N-H hydrogens.
-- Only ¹H and ¹³C get shifts. For other nuclei the workbench gives shieldings.
-- The workbench does not compute coupling constants.
-- On a cluster, NMR needs PySCF 2.15 or later and the pyscf-properties package. The [uv setup](/docs/how-quachem-runs-on-your-cluster/#when-the-clusters-pyscf-is-older) installs both, and the setup from the cluster's own packages does not install pyscf-properties.
+- Only ¹H and ¹³C get shifts, and the workbench does not compute coupling constants.
+- If you run jobs on a cluster, NMR needs the [uv setup](/docs/how-quachem-runs-on-your-cluster/#when-the-clusters-pyscf-is-older) or the engine image.

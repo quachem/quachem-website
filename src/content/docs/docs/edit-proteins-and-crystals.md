@@ -14,7 +14,7 @@ On the **New job** form, under **Or start from**:
 - Click **Upload a file**. Proteins (PDB or mmCIF) and crystals (CIF, POSCAR or extended XYZ) open in the 3D editor.
 - Or type a PDB ID, such as `1L2Y`, into **Fetch a PDB entry** and click **Fetch from the RCSB**. The workbench sends only the ID, and you can turn lookups off in **Settings**.
 
-You type commands into the line under the view, and the editor completes them with the Tab key. Type `help` for the list, or `help slab` for one command. Ctrl+Z undoes an edit.
+Some tools are buttons, and the rest are short commands. Type a command into the line under the view and press Enter. Type `help` for the list, or `help slab` for one command. Ctrl+Z undoes an edit.
 
 ## Work on a protein
 
@@ -73,7 +73,7 @@ Choose a format under **Save as**: XYZ, SDF, PDB, mmCIF, CIF, POSCAR, extended X
 
 ## From the command line
 
-The same commands run without the window:
+You can skip this section if you use the browser. The same commands run without the window:
 
 ```sh
 uv run qcw edit fetch 1L2Y
