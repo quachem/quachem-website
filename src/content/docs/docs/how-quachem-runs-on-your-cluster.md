@@ -6,7 +6,7 @@ description: Quachem Workbench runs jobs on a Slurm cluster with the cluster's o
 Quachem Workbench runs jobs on a Slurm cluster with the cluster's own Python and PySCF. Nothing is installed for other users, and no container image is needed.
 
 1. Quachem connects to the cluster over SSH as you, with your normal login.
-2. It uses the cluster's own Python and PySCF modules. Everything it adds goes into one folder in your home directory, `~/quachem`, and nothing is installed for other users.
+2. It uses the cluster's own Python and PySCF modules, or [a newer PySCF installed with uv](#when-the-clusters-pyscf-is-older) if you choose that. Everything it adds goes into one folder in your home directory, `~/quachem`, and nothing is installed for other users.
 3. For each job it writes an ordinary Slurm script, submits it with `sbatch`, and reads the results back when the job ends. You can open the script from the job page.
 4. Every result records the cluster's modules and package versions.
 
@@ -22,10 +22,30 @@ Add the cluster on the **Targets and queues** page, or with `uv run qcw targets 
 
 On a cluster with a wheel collection, the commands load the newest `python` module that has every wheel the setup needs, make a venv in `~/quachem/env`, and install PySCF and its companions with `pip install --no-index`. From the command line, `uv run qcw targets setup-env hpc --show` prints them.
 
+Without a wheel collection, pip installs the packages from the Python Package Index (PyPI).
+
+## When the cluster's PySCF is older
+
+Many clusters provide PySCF 2.14, which cannot run r2SCAN-3c, ωB97X-3c, UV-Vis spectra or NMR shifts. You can choose a second setup, which installs the engine image's own package versions, PySCF 2.15.1 among them, in your home folder. No container is involved.
+
+1. On the target, under **How to set up ~/quachem/env**, choose **Use uv and the engine's packages**.
+2. Click **Yes** to run the commands, or open **Show the commands** to run them yourself.
+
+From the command line, `uv run qcw targets setup-env hpc --with uv` does the same, and `--show` prints the commands. The setup downloads [uv](https://docs.astral.sh/uv/), a tool that installs Python packages, and uses it to install Python 3.12 and the packages into `~/quachem`. The target then reads, for example, "Ready: uv environment, Python 3.12.16, PySCF 2.15.1."
+
+- The login node must be able to reach github.com and pypi.org. The workbench checks this and says when it cannot.
+- Allow up to 1 GB in your home folder.
+- This setup is for CPU jobs only. The workbench refuses it for a target whose jobs ask for GPUs.
+- Results carry the note "Results from PySCF 2.15.1 installed with uv on the cluster are unvalidated. Please check your work."
+
+On a university cluster on 21 December 2026 the setup took 54 seconds, and the energy of a water molecule with r2SCAN-3c matched the engine image's to 3e-14 Eh ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-21-uv-setup-cluster/README.md)). To go back, run `uv run qcw targets setup-env hpc --with cluster`.
+
 ## What runs where
 
 - The cluster needs Python 3.12 or later and PySCF 2.14.0 or later, and GPU jobs need GPU4PySCF 1.8.0 or later.
-- r2SCAN-3c, ωB97X-3c and UV-Vis spectra need PySCF 2.15 or later. On PySCF 2.14 the workbench refuses them when you submit and says why; choose B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-V or Hartree-Fock there.
+- r2SCAN-3c, ωB97X-3c and UV-Vis spectra need PySCF 2.15 or later. On PySCF 2.14 the workbench refuses them when you submit and says why; choose B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-V or Hartree-Fock there, or use the [uv setup](#when-the-clusters-pyscf-is-older).
+- NMR shifts need PySCF 2.15 or later and the pyscf-properties package. The uv setup installs both, and the setup from the cluster's packages does not install pyscf-properties.
+- QM/MM jobs need the engine image, because neither setup installs OpenMM.
 - r2SCAN-3c runs on the GPU only with a patch that the engine image carries, so on a cluster's own GPU4PySCF it runs on the CPU.
 - Results from the cluster's PySCF carry the note "Results from the cluster's PySCF 2.14.0 are unvalidated. Please check your work." until the validation suite has run on that version.
 - Your own scripts run as ordinary cluster jobs under your account, without the engine image's network and read-only limits. Scripts that an agent submits still wait for your approval.
@@ -34,4 +54,4 @@ The engine image stays available for workstations and for clusters that allow co
 
 ## For cluster administrators
 
-Each job is an ordinary sbatch script with no container. It loads the modules, activates the researcher's environment, checks the workbench's runner files against their SHA-256 sums, and runs `python -m qchem_workbench.runner` on the job folder. The workbench writes only to the researcher's home folder (`~/quachem/env` and `~/quachem/runner/<version>/`) and to the job folders the researcher chooses, and it polls the queue with one `squeue` at most every two minutes. [For cluster administrators](/docs/cluster-administrators/) lists every command, and the [guide in the repository](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/cluster-software.md) shows a sample job script.
+Each job is an ordinary sbatch script with no container. It loads the modules if the setup uses any, activates the researcher's environment, checks the workbench's runner files against their SHA-256 sums, and runs `python -m qchem_workbench.runner` on the job folder. The workbench puts its files in `~/quachem` in the researcher's home folder and in the job folders the researcher chooses, and it polls the queue with one `squeue` at most every two minutes. [For cluster administrators](/docs/cluster-administrators/) lists every command and has a [summary for a security team](/docs/cluster-administrators/#summary-for-a-security-team), and the [guide in the repository](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/cluster-software.md) shows a sample job script.

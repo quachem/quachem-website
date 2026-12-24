@@ -7,14 +7,15 @@ Quachem Workbench is developed by a software developer who directs the project, 
 
 ## Where the chemistry comes from
 
-The workbench writes no quantum chemistry of its own. Every energy, gradient, frequency and spectrum comes from established open-source libraries that chemists have developed and published over many years:
+The energies, gradients, frequencies and spectra come from established open-source libraries that chemists have developed and published over many years:
 
 - [PySCF](https://pyscf.org/) and [GPU4PySCF](https://github.com/pyscf/gpu4pyscf) compute the energies, gradients and frequencies, on the CPU or on an NVIDIA GPU.
 - [Libxc](https://libxc.gitlab.io/) evaluates the density functionals.
 - [geomeTRIC](https://github.com/leeping/geomeTRIC) optimises the geometries.
+- [OpenMM](https://openmm.org/) computes the classical part of a QM/MM energy with the Amber force fields.
 - [RDKit](https://www.rdkit.org/) reads SMILES strings and structure files and builds the starting 3D structures.
 
-The workbench's own code takes your molecule and settings, writes the job, runs it on your computer, a workstation or a Slurm cluster, reads the results back and shows them. It records every setting the job used, with the program versions, in the job's provenance, so you or a reviewer can repeat the calculation without the workbench.
+The workbench's own code takes your molecule and settings, writes the job, runs it on your computer, a workstation or a Slurm cluster, reads the results back and shows them. It also does some arithmetic on those results. It adds the quantum and classical parts of a QM/MM energy and sets the charges at the boundary, converts shieldings to chemical shifts, and works out reaction barriers and rates. It records every setting the job used, with the program versions, in the job's provenance, so you or a reviewer can repeat the calculation without the workbench.
 
 ## How the code is written and checked
 

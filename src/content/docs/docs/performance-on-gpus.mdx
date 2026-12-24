@@ -8,7 +8,7 @@ import { blob, tree } from "../../../links";
 export const ev = (p) => blob(`docs/evidence/2026-12-08-gpu-benchmarks/${p}`);
 export const evTree = (p) => tree(`docs/evidence/2026-12-08-gpu-benchmarks/${p}`);
 
-The project ran the same six UV-Vis jobs on three GPUs: an NVIDIA GeForce RTX 3070 in the developer's workstation, and an A100 and an H100 rented from Lambda Cloud. This page gives the times and the cost and explains what they mean for choosing a GPU. Every number comes from the <a href={ev("README.md")}>benchmark evidence on GitHub</a>, where you can also find the scripts to <a href={blob("scripts/benchmarks/cloud-gpu/README.md")}>run the benchmark yourself</a>.
+The project ran the same six UV-Vis jobs on three GPUs: an NVIDIA GeForce RTX 3070 in the developer's workstation, and an A100 and an H100 rented from Lambda Cloud. This page gives the times and the cost and explains what they mean for choosing a GPU. The runs used an engine from before a [fix to GPU spectra](/docs/uv-vis-spectra/) that makes the solver follow more states, and the project has not timed the current engine. Every number comes from the <a href={ev("README.md")}>benchmark evidence on GitHub</a>, where you can also find the scripts to <a href={blob("scripts/benchmarks/cloud-gpu/README.md")}>run the benchmark yourself</a>.
 
 ## The jobs
 

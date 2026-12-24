@@ -3,7 +3,13 @@ title: UV-Vis spectra
 description: Compute excited states from the New job form or a job file, read the broadened spectrum in the UV-Vis spectrum tab, and compare it with your measured bands.
 ---
 
-The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `uv run qcw engine build` once ([Getting started from source](/docs/getting-started/)). The UV-Vis results are not yet validated against published reference data, and every default on this page is provisional until a chemist has reviewed it.
+The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `uv run qcw engine build` once ([Getting started from source](/docs/getting-started/)). UV-Vis spectra are unvalidated. Please check your work. Every default on this page is provisional until a chemist has reviewed it.
+
+:::caution[Run your older GPU spectra again]
+UV-Vis spectra computed on a GPU with releases 0.3.0 to 0.8.0 could miss absorption bands, with no warning. If you have such a spectrum, please run the job again. The **Provenance** tab shows the device and the workbench version of each job.
+
+The known case is benzene, whose bright band was missing from half of the test jobs. The other 13 molecules the project compared were not affected, but they do not show that yours is safe. Spectra computed on the CPU are not known to be affected ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-09-uv-vis-davidson-space/README.md)).
+:::
 
 ## Ask for excited states in the New job form
 
@@ -70,7 +76,7 @@ Every key is optional. The app fills a missing key with a provisional default an
 
 ## What the result holds
 
-For each state the result records the energy, wavelength, oscillator strength, transition dipole, the main orbital pairs and whether the solver converged. It also records the Λ diagnostic of Peach and co-workers, which flags charge-transfer character.
+If a state does not converge, the step tries again with more iterations, and the result records each retry. For each state the result records the energy, wavelength, oscillator strength, transition dipole, the main orbital pairs and whether the solver converged. It also records the Λ diagnostic of Peach and co-workers, which flags charge-transfer character.
 
 When the reference state is unstable for the spin that the step computes, the step fails with `ground_state_unstable`. The job keeps its ground-state results, and the job page, summary, command line, paper ZIP and project archive show them. A job set's comparison does not rank such a job and states why.
 

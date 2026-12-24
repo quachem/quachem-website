@@ -5,7 +5,7 @@ description: Install the latest release of Quachem Workbench from its source cod
 
 The workbench is an early preview, and you install its latest release from the source code. An installer is [planned](/roadmap/#next).
 
-The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. Continuous integration installs the app and runs its unit tests on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds the browser interface on Ubuntu 26.04, but nobody has yet followed these steps by hand on Linux or macOS. Each release publishes engine images for 64-bit Intel and AMD computers and for arm64 computers such as Apple silicon Macs. GPU jobs need an NVIDIA GPU on an Intel or AMD computer, and on arm64 computers jobs run on the CPU. CI runs the engine tests that need no GPU on amd64 and arm64 Linux, and nobody has yet run a job on an Apple silicon Mac by hand.
+The project has verified these steps on Windows 11 with Git Bash, Docker Desktop (WSL2 backend) and an NVIDIA GPU. On Linux and macOS the commands are the same. Continuous integration installs the app and runs its unit tests on Ubuntu 26.04, Windows Server 2025 and macOS 26, and builds the browser interface on Ubuntu 26.04, but nobody has yet followed these steps by hand on Linux or macOS. Each release publishes engine images for 64-bit Intel and AMD computers and for arm64 computers such as Apple silicon Macs. GPU jobs need an NVIDIA GPU on an Intel or AMD computer, and on arm64 computers such as Macs jobs run on the CPU. There is also a GPU image for NVIDIA GH200 nodes, which has not yet run a job on a GH200, so GH200 results are unvalidated. Please check your work. CI runs the engine tests that need no GPU on amd64 and arm64 Linux, and nobody has yet run a job on an Apple silicon Mac by hand.
 
 ## What you need
 
@@ -82,7 +82,7 @@ You do not need a C compiler, because the engine and its compiled libraries are 
 
 ## GPU memory
 
-Each GPU job uses at most a share of the GPU's memory. On your own computer the provisional default leaves the larger of 2 GB and a quarter of the card for the desktop, so a job on an 8 GB card uses at most 6 GB. To change the share, run `uv run qcw targets set local --gpu-memory 4` (in GB) or edit the target on the **Targets and queues** page, and `--default-gpu-memory` returns to the default. On other targets a job gets 90% of the card. A job that needs more than its share fails with a message that names the share. The share does not apply to [script jobs](/docs/script-jobs/), which start GPU4PySCF themselves.
+Each GPU job uses at most a share of the GPU's memory. On your own computer the provisional default leaves the larger of 2 GB and a quarter of the card for the desktop, so a job on an 8 GB card uses at most 6 GB. To change the share, run `uv run qcw targets set local --gpu-memory 4` (in GB) or edit the target on the **Targets and queues** page, and `--default-gpu-memory` returns to the default. Several small jobs can share one GPU: `uv run qcw targets set local --max-concurrent 3 --jobs-per-gpu 3` runs three at once and divides the memory between them. On other targets a job gets 90% of the card. A job that needs more than its share fails with a message that names the share. The share does not apply to [script jobs](/docs/script-jobs/), which start GPU4PySCF themselves.
 
 ## Try it without the engine
 

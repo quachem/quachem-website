@@ -84,8 +84,8 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
                 <tr><th scope="row">Where jobs run</th><td>Your computer, a lab workstation over SSH, or a Slurm cluster with its own Python and PySCF modules, or with Apptainer or Pyxis and enroot</td></tr>
                 <tr><th scope="row">Price</th><td>Free, with no accounts or usage limits</td></tr>
                 <tr><th scope="row">Licence</th><td>Open source under Apache 2.0</td></tr>
-                <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies, UV-Vis excited states with a UV-Vis spectrum tab, and your own PySCF scripts, from the New job form, a job file or the command line</td></tr>
-                <tr><th scope="row">Planned</th><td>UV-Vis validation, saving a job as a PySCF script, NMR shifts, transition-state searches, larger molecules on cluster GPUs, QM/MM, periodic DFT, and editors for proteins and crystals (<a href="/roadmap/">roadmap</a>)</td></tr>
+                <tr><th scope="row">Calculations today</th><td>Geometry optimisations, frequencies, IR spectra, isomer energies, UV-Vis spectra, NMR shifts, transition states and barriers, QM/MM on proteins, and your own PySCF scripts, from the New job form, a job file or the command line</td></tr>
+                <tr><th scope="row">Planned</th><td>validation of UV-Vis spectra, NMR shifts, barriers and QM/MM, larger molecules on cluster GPUs, and periodic DFT (<a href="/roadmap/">roadmap</a>)</td></tr>
               </tbody>
             </table>
           </div>
@@ -111,13 +111,13 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
         <div class="col">
           <p class="pill">01 · Easy to use</p>
           <h2 id="easy-title" class="headline">Answers to <span class="chip">lab</span> questions</h2>
-          <p class="sub">Quachem answers everyday lab questions, such as which isomer is more stable or whether a predicted IR spectrum matches the one you measured. It is built for biochemists, materials scientists and applied chemists in research and development who run their calculations on supercomputers. So far its calculations are validated on molecules of up to 36 atoms, and a 168-atom molecule ran in about 7 minutes on one H100 (<a href="/docs/performance-on-gpus/#a-molecule-of-168-atoms">performance</a>). Larger molecules on cluster GPUs, QM/MM and periodic DFT are planned (<a href="/roadmap/">roadmap</a>).</p>
+          <p class="sub">Quachem answers everyday lab questions, such as which isomer is more stable or whether a predicted IR spectrum matches the one you measured. It is built for biochemists, materials scientists and applied chemists in research and development who run their calculations on supercomputers. So far its calculations are validated on molecules of up to 36 atoms, and a 168-atom molecule ran in about 7 minutes on one H100 (<a href="/docs/performance-on-gpus/#a-molecule-of-168-atoms">performance</a>). UV-Vis spectra, NMR shifts, transition states and QM/MM run today and are not validated yet. Larger molecules on cluster GPUs and periodic DFT are planned (<a href="/roadmap/">roadmap</a>).</p>
           <div class="feature">
             <div class="feature-text">
               <p class="counter">//_01</p>
               <h3>Draw it, paste it or look it up</h3>
-              <p>Type a SMILES string, read an XYZ, MOL, SDF or PDB file, look a name up in PubChem, or draw the molecule in the 2D sketcher, and RDKit builds the 3D structure on your computer.</p>
-              <p>The 3D editor opens inside the app from the New job form and from a finished job's structure. In it you can set exact bond lengths, angles and dihedrals, attach fragments and symmetrise a structure, and the job keeps a log of your edits. Scripts run the same commands with <code>qcw edit</code>.</p>
+              <p>Type a SMILES string, read an XYZ, MOL, SDF or PDB file, fetch a PDB entry, look a name up in PubChem, or draw the molecule in the 2D sketcher, and RDKit builds the 3D structure on your computer.</p>
+              <p>The 3D editor opens inside the app from the New job form and from a finished job's structure. In it you can set exact bond lengths, angles and dihedrals, attach fragments and symmetrise a structure, and the job keeps a log of your edits. It also opens <a href="/docs/edit-proteins-and-crystals/">proteins and crystals</a>. Scripts run the same commands with <code>qcw edit</code>.</p>
             </div>
             <figure class="frame">
               <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -148,7 +148,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_03</p>
               <h3>Did I make what I think I made?</h3>
-              <p>Type your measured peaks or load a JCAMP-DX file, and the IR tab draws them over the predicted spectrum and saves them with the job (<a href="/docs/check-a-structure-by-ir/">guide</a>).</p>
+              <p>Type your measured peaks or load a JCAMP-DX file, and the IR tab draws them over the predicted spectrum and saves them with the job (<a href="/docs/check-a-structure-by-ir/">guide</a>). You can also compare your <a href="/docs/check-a-structure-by-nmr/">NMR shifts</a>.</p>
             </div>
             <div class="card mono-card">
               <p class="card-label">Measured peaks, one per line</p>
@@ -221,7 +221,7 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
             <div class="feature-text">
               <p class="counter">//_01</p>
               <h3>One folder, one ZIP</h3>
-              <p>Each project is a folder of inputs, results, provenance and raw engine output, and it exports as one ZIP. Nothing leaves your computer except the optional PubChem name lookup.</p>
+              <p>Each project is a folder of inputs, results, provenance and raw engine output, and it exports as one ZIP. Nothing leaves your computer except jobs you send to your own remote machines and two optional lookups, which send only a compound name to PubChem or a PDB ID to the Protein Data Bank.</p>
             </div>
             <div class="card methods">
               <p class="card-label">Files you can download</p>
@@ -229,7 +229,8 @@ import shotMethods from "../assets/screens/methods-paragraph-recorded.png";
                 <li><span>Structure</span><em>XYZ</em></li>
                 <li><span>Summary</span><em>text, with references</em></li>
                 <li><span>Full result</span><em>JSON, with provenance</em></li>
-                <li><span>Frequencies</span><em>CSV or JCAMP-DX</em></li>
+                <li><span>Frequencies and NMR shifts</span><em>CSV or JCAMP-DX</em></li>
+                <li><span>PySCF script</span><em>runs the job again</em></li>
                 <li><span>For a paper</span><em>ZIP of a job or a job set</em></li>
                 <li><span>Project</span><em>ZIP, with METHODS.md</em></li>
               </ul>

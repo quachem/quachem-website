@@ -1,13 +1,46 @@
 ---
 title: For cluster administrators
-description: Which commands Quachem Workbench runs on a Slurm login node, how often, over how many SSH connections, what it adds to a researcher's home folder, and what its optional image builds for Apptainer and for Pyxis and enroot need.
+description: Which commands Quachem Workbench runs on a Slurm login node, how often, over how many SSH connections, what it adds to a researcher's home folder, a summary for a security team, and what its optional image builds for Apptainer and for Pyxis and enroot need.
 ---
 
 Quachem Workbench submits a researcher's calculations to Slurm over SSH, from a service on the researcher's own computer. This page lists what that service runs on the login node. Its links point at the code of the [current release](https://github.com/quachem/quachem-workbench/releases), so their line numbers match the code a researcher installs.
 
+## Summary for a security team
+
+Quachem Workbench runs on the researcher's own computer. It reaches the cluster over SSH and runs quantum-chemistry jobs through Slurm. Each point links to the file that shows it.
+
+**Who it runs as.** Every command runs in the researcher's own SSH login, under their account and permissions ([`remote/session.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/session.py)). It uses no `sudo`, installs nothing system-wide, and needs no service or open port on the cluster. Passwords and login codes are typed in the workbench window and are not written to its logs, events or files ([tests](https://github.com/quachem/quachem-workbench/blob/main/tests/invariants/test_login_secrets.py)).
+
+**What it runs.** On the login node it runs short commands: a check after each login, file copies with `tar`, and Slurm's own commands ([full list](#commands-on-the-login-node)). Calculations run in ordinary `sbatch` jobs on compute nodes ([`remote/jobscript.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/jobscript.py)). The researcher starts the one-time setup of the Python environment, which runs on the login node, and can read its commands first or run them by hand.
+
+**What it puts on the cluster.** The Python environment is `~/quachem/env`, and the workbench's job runner is `~/quachem/runner/<version>/`. The uv setup also uses `~/quachem/bin`, `~/quachem/python` and `~/quachem/cache`. Jobs, and the engine image where one is used, go in the folder the researcher chose for the target.
+
+**What it downloads, and what is checked.** The setup the researcher chooses decides this ([`remote/environment.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/environment.py)):
+
+| Setup | Downloads to the cluster | Check |
+|---|---|---|
+| Cluster packages (the default), with a site wheel collection | Nothing from the internet: `pip install --no-index` | pip installs what your collection holds. The workbench checks no hashes of its own. |
+| Cluster packages (the default), without a wheel collection | PySCF and its companions from pip's package index, normally pypi.org | The workbench pins no versions or hashes here. It requires ready-built wheels for the compiled packages. |
+| uv (the researcher's choice) | uv from github.com | A SHA-256 pinned in the workbench |
+| | Python 3.12, fetched by uv | uv chooses the build. The workbench pins no hash for it. |
+| | Python packages from pypi.org, and one source archive from github.com | Exact versions with a SHA-256 for every file ([`requirements.lock`](https://github.com/quachem/quachem-workbench/blob/main/container/engine/requirements.lock), [`build.lock`](https://github.com/quachem/quachem-workbench/blob/main/container/engine/build.lock)) |
+| Engine image (the researcher's choice) | The image from ghcr.io, or a copy from the researcher's computer | The image is requested by its SHA-256 digest, and a copy's SHA-256 is checked after the upload. |
+
+After each login the workbench also tests what the login node can reach, with one web request each to ghcr.io and, when jobs use the cluster's software, to github.com and pypi.org.
+
+**The workbench's own code.** The job runner is copied over SSH as readable Python files. A `SHA256SUMS` file is checked after the copy and again at the start of every job, and a job stops if a file has changed ([`remote/runner_files.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/runner_files.py)).
+
+**Researchers' own scripts.** A researcher can submit their own PySCF script. With the cluster's software it runs as any batch job they could submit themselves, with their permissions and the node's network. Scripts that a labelled AI agent submits wait for the researcher's approval unless the researcher has turned that off.
+
+**What it never does.**
+
+- It never runs calculations on the login node.
+- It never leaves a program of its own running on the login node when the connection closes.
+- It never deletes job folders, so your purge rules apply. It does replace its own `~/quachem/env` when the researcher sets it up again, and its own runner folder when a file there has changed.
+
 ## No container image needed
 
-By default the workbench runs each job with your cluster's own Python and PySCF modules, as an ordinary sbatch script with no container ([How Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/)). It installs nothing system-wide. In the researcher's home folder it writes `~/quachem/env`, a venv made from your modules with `pip install --no-index` from your wheel collection (after the researcher agrees, or by the researcher's own hand), and `~/quachem/runner/<version>/`, its job runner as plain Python files with a `SHA256SUMS` file that every job checks. A researcher may name an environment of their own instead. The engine image and its build, described below, are optional.
+By default the workbench runs each job with your cluster's own Python and PySCF modules, as an ordinary sbatch script with no container ([How Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/)). It installs nothing system-wide. If your PySCF is older than 2.15, the researcher can choose a second setup that installs a newer one in their home folder with uv ([what it downloads](#summary-for-a-security-team)). In the researcher's home folder the default setup writes `~/quachem/env`, a venv made from your modules with `pip install --no-index` from your wheel collection (after the researcher agrees, or by the researcher's own hand), and `~/quachem/runner/<version>/`, its job runner as plain Python files with a `SHA256SUMS` file that every job checks. A researcher may name an environment of their own instead. The engine image and its build, described below, are optional.
 
 ## Less load on the scheduler
 
@@ -28,7 +61,7 @@ The workbench leaves scheduling to Slurm. It hands a delayed start to Slurm with
 | Command timeout | 60 s; a timeout closes only that channel | [`jobs/targets.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/jobs/targets.py#L220) |
 | Jobs held by Slurm at once | the target's limit (`--max-concurrent`, 4 when the target is added with `qcw targets add-slurm`), one `sbatch` per job | [`cli/admin_cmds.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/cli/admin_cmds.py#L748) |
 | Automatic reconnection | off by default | [`jobs/targets.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/jobs/targets.py#L212) |
-| Image build job | 4 CPUs, 8 GB, 2 hours, in the target's partition and account | [`remote/images.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L135) |
+| Image build job | 4 CPUs, 16 GB, 2 hours, in the target's partition and account | [`remote/images.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L135) |
 
 The 600 s maximum, the keepalive and the build job's resources are provisional. The decision record gives the reasons for [the polling limits](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/decisions.md#polling-slurm-and-reconciling-after-a-drop), [the keepalive](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/decisions.md#host-keys-prompts-and-keepalive) and [running the image build as a Slurm job](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/decisions.md#engine-images-on-remote-targets).
 
@@ -39,6 +72,8 @@ Each command is a fixed list of words with no shell syntax ([`remote/commands.py
 | When | Command | How often |
 |---|---|---|
 | After login | one `bash -lc` probe that loads the modules and reports `id -un`, `nproc`, which of `sbatch squeue sacct scancel scontrol srun tar apptainer enroot mksquashfs docker setsid nvidia-smi` are on `PATH`, the GPUs, the CPU architecture from `uname -m`, whether `curl https://ghcr.io/v2/` gets an answer within 10 s, and the image file's size and digest ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/commands.py#L221-L248)) | once per login and after an image build |
+| After login, with the cluster's own software | a second `bash -lc` check that reports the home folder, the module system, the `python` and `scipy-stack` modules, the wheels that `avail_wheels` lists, `uname -m`, the glibc version, whether github.com and pypi.org answer within 8 s, and the packages in the environment; then a copy of the job runner if this version is not there yet ([`remote/environment.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/environment.py)) | once per login, and when the researcher clicks **Check again** |
+| Environment setup | the commands of the [chosen setup](/docs/how-quachem-runs-on-your-cluster/#set-up-a-cluster), in one `bash -lc` that stops at the first failure | when the researcher starts it |
 | Submission | `mkdir -p <job folder>`, `tar -xf - -C <job folder>`, `sbatch --parsable [--begin=now+<seconds>] <job folder>/job.sh` ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/executors/slurm.py#L255-L264)) | once per job |
 | Poll | `squeue -u <user> -h -o %i:%j:%T:%r` ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/executors/slurm.py#L397)) | at most once per interval, for all tracked jobs |
 | Jobs that left the queue | `sacct -j <id>,<id>,... -n -P -o JobID,JobName,State,ExitCode,Reason`, which lists job steps so that a step killed for memory shows, or the same with `-X` where an automation host's guard is older than version 3 ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/executors/slurm.py#L429-L440)) | in the same poll |
@@ -87,7 +122,7 @@ User certificates are untested. From the code and asyncssh's source, they should
 
 This section applies only when a researcher chooses the engine image for a target.
 
-`qcw targets image build` puts the engine on the cluster as a SIF file, using only the researcher's interactive login. It gets the image published for the cluster's architecture from the GitHub Container Registry (GHCR) where it can, and uploads it from the researcher's computer otherwise ([`remote/images.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L1108-L1145)). The target gets the gpu image when it is an x86-64 cluster whose jobs ask for GPUs, and the cpu image otherwise; `--image-variant` on `add-slurm` chooses another.
+`qcw targets image build` puts the engine on the cluster as a SIF file, using only the researcher's interactive login. It gets the image published for the cluster's architecture from the GitHub Container Registry (GHCR) where it can, and uploads it from the researcher's computer otherwise ([`remote/images.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L1108-L1145)). The target gets the gpu image when its jobs ask for GPUs, and the cpu image otherwise; `--image-variant` on `add-slurm` chooses another.
 
 When the login probe got an answer from GHCR, or could not check because `curl` is missing, the workbench submits `<root>/images/build-<token>.sh` with `sbatch --parsable`, and the job runs this command on a compute node ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L587-L625)):
 
@@ -114,14 +149,14 @@ For a target with `--runtime enroot`, `qcw targets image build` puts the engine 
 
 1. A Slurm job runs `qcw-fetch-image.sh`, which the workbench sends with it. The script downloads the image's layers and config from GHCR with `curl`, checks each one's SHA-256 against the manifest digest and image ID in the release record, and unpacks the layers on the node's local disk (`$SLURM_TMPDIR`, or `/tmp`) ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L700-L736)).
 2. When the node cannot reach GHCR, the workbench uploads the image instead: `docker create` and `docker export` write the image's files to one flat archive, which goes to `<root>/images/qcw-engine-<12 hex>.rootfs.tar.partial` with the same disk and `sha256sum` checks as for Apptainer, together with a file of the image's environment, and a build job unpacks it ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/images.py#L649-L697)).
-3. The job empties `etc/fstab`, writes the environment to `etc/environment` and the image ID to `/qcw-image`, and runs `mksquashfs <folder> <sqsh>.partial -noappend -all-root -comp zstd -processors 4`.
+3. The job empties `etc/fstab`, writes the environment to `etc/environment` and the image ID to `/qcw-image`, and runs `mksquashfs <folder> <sqsh>.partial -noappend -all-root -comp zstd -processors 4 -mem 4G`.
 4. The script renames the file into place, writes `<sqsh>.digest`, and removes the unpacked folder and the downloads or uploads, also when the job is cancelled.
 
 Each engine version adds a file of about 4 to 5 GB, and the workbench does not delete old images.
 
 ## The batch job
 
-Each job's script sets the name `qcw-<job id>`, one node, one task, `--no-requeue`, the researcher's CPUs, time and memory, and `--gres=gpu:<n>` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L357-L393)). It runs `apptainer run --containall --cleanenv --net --network none`, with `--nv` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L162-L187)), and the engine makes no network calls. On an enroot target the script runs `srun --cpus-per-task=<n> --container-image=<sqsh> --container-mounts=<job folder>:/bundle,<root>/cache:/cache --container-workdir=/bundle --container-readonly --no-container-mount-home --no-container-remap-root --container-unshare=net`, mounting `/etc/slurm` too when it exists for the site's task prolog, and the job first checks that `/qcw-image` names its image, because Pyxis runs the command on the node itself when the container fails to start ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L190-L221)). Slurm writes output to `<job folder>/qcw-state/slurm-<id>.out`, and the build's to `<root>/images/build-<token>.out`.
+Each job's script sets the name `qcw-<job id>`, one node, one task, `--no-requeue`, the researcher's CPUs, time and memory, and `--gres=gpu:<n>` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L357-L393)). On an Apptainer target it runs `apptainer run --containall --cleanenv --net --network none`, with `--nv` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L162-L187)), and the engine makes no network calls. With the cluster's own software, the default, there is no container line: the script loads the modules, activates the environment, checks `SHA256SUMS` and runs `python -m qchem_workbench.runner` on the job folder. On an enroot target the script runs `srun --cpus-per-task=<n> --container-image=<sqsh> --container-mounts=<job folder>:/bundle,<root>/cache:/cache --container-workdir=/bundle --container-readonly --no-container-mount-home --no-container-remap-root --container-unshare=net`, mounting `/etc/slurm` too when it exists for the site's task prolog, and the job first checks that `/qcw-image` names its image, because Pyxis runs the command on the node itself when the container fails to start ([source](https://github.com/quachem/quachem-workbench/blob/v0.8.0/src/qchem_workbench/remote/jobscript.py#L190-L221)). Slurm writes output to `<job folder>/qcw-state/slurm-<id>.out`, and the build's to `<root>/images/build-<token>.out`.
 
 ## Open OnDemand and the Slurm REST API
 
@@ -130,7 +165,7 @@ The workbench uses SSH only, and the [roadmap](/roadmap/#considered) lists both 
 ## What has been tested
 
 - **Containerised Slurm 23.11.4** runs in CI on every push to `main` and tests submission, polling, `sacct` reconciliation, cancels, time limits, dropped connections and the job-folder fallback ([workflow](https://github.com/quachem/quachem-workbench/blob/v0.8.0/.github/workflows/slurm-cluster.yml)). Its `apptainer` is a stand-in, so Apptainer and the image build are untested ([decision record](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/decisions.md#the-containerised-slurm-test-cluster)).
-- **A university cluster (Slurm 26.05.6):** its `squeue`, `sacct` and `scontrol` output, recorded on 27 November 2026, parses unchanged ([evidence](https://github.com/quachem/quachem-workbench/tree/v0.8.0/docs/evidence/2026-11-27-university-cluster-slurm-output)). On 3 December 2026 the workbench built the engine image there with enroot and ran a water single point and an optimisation with frequencies on its CPUs, and the energies matched local runs to 6e-14 Eh ([manual check 10](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/evidence/plan-3-manual-checks.md)). GPU jobs through enroot are untested.
+- **A university cluster (Slurm 26.05.6):** its `squeue`, `sacct` and `scontrol` output, recorded on 27 November 2026, parses unchanged ([evidence](https://github.com/quachem/quachem-workbench/tree/v0.8.0/docs/evidence/2026-11-27-university-cluster-slurm-output)). On 3 December 2026 the workbench built the engine image there with enroot and ran a water single point and an optimisation with frequencies on its CPUs, and the energies matched local runs to 6e-14 Eh ([manual check 10](https://github.com/quachem/quachem-workbench/blob/v0.8.0/docs/evidence/plan-3-manual-checks.md)). GPU jobs through enroot are untested. On 12 December 2026 a job ran on a university cluster with the cluster's own PySCF 2.14.0 with no image ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-12-cluster-software-check/README.md)), and on 21 December 2026 one ran with the uv setup ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-21-uv-setup-cluster/README.md)).
 - **An in-process fake cluster** tests the `scontrol` fallback, keyboard-interactive and Duo logins, and automation hosts ([`tests/remote_fakes.py`](https://github.com/quachem/quachem-workbench/blob/v0.8.0/tests/remote_fakes.py)).
 
 If your site has a rule the workbench breaks, please open a [bug report](https://github.com/quachem/quachem-workbench/issues/new?template=bug-report.yml).
