@@ -32,7 +32,7 @@ If you have a guess structure already:
 
 Open the job's **Transition state** tab.
 
-- **Structure** says whether the result is a first-order saddle point, which is a transition state. It must have exactly one imaginary frequency. The jobs list and the **Summary** tab mark a transition state **NOT A MINIMUM**, which is expected here.
+- **Structure** says whether the result is a first-order saddle point, which is a transition state. It must have exactly one imaginary frequency. The jobs list then reads "1 imaginary frequency, as a transition state has". Two or more are marked **NOT A TRANSITION STATE**.
 - **The imaginary mode** shows the atoms moving along the reaction. The motion should form and break the bonds you expect.
 - **Reaction path (IRC)** plots the energy along the path. Move along it with the slider to see each structure.
 - The table below lists the two optimised ends and their energies. Check that they are your reactant and product.

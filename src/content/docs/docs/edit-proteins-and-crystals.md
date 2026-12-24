@@ -24,9 +24,17 @@ You type commands into the line under the view, and the editor completes them wi
 2. Click **Add hydrogens at pH 7**, or type `protonate 6.5` for another pH. The editor prints each titratable residue with its predicted pKa. To set a state yourself, type for example `protonate resi 57 and chain A, HIE`.
 3. Beside a ligand, click **Name the site** to put every residue within 6 Å of it into a group called `site`, which you can then use in commands.
 
+To add a ligand:
+
+1. Select the residues where it should go.
+2. Type its SMILES string into **Add a ligand** and click **Add**, or click **Sketch a ligand** and draw it. The editor places it near your selection, where it has the fewest close contacts.
+3. Drag it to move it, and hold Alt while you drag to turn it. Then type `clashes` to list contacts that are too close.
+
+This is a starting position. The editor does not dock the ligand or score how well it binds.
+
 To compute an active site as an ordinary molecule:
 
-1. Type `qmregion` and a selection, for example `qmregion (byres within 4 of resi 9) and sidechain`, which takes the side chains near residue 9. The editor lists the bonds it cuts. It refuses a selection that cuts a peptide bond, a double bond or a bond to a metal, so choose side chains or a whole ligand.
+1. Type `qmregion` and a selection, for example `qmregion (byres within 4 of resi 9) and sidechain`, which takes the side chains near residue 9. The editor lists the bonds it cuts. It refuses a selection that cuts a peptide bond, a double bond or a bond to a metal, so choose side chains or a whole ligand. When you select whole residues, the refusal can give you a command for their side chains.
 2. Type `cluster`. The editor adds a new structure that holds the region, with a hydrogen on each cut bond.
 3. Click **Use this structure** to put it into the New job form.
 
@@ -78,4 +86,3 @@ uv run qcw edit run POSCAR -c "conventional" -c "supercell 2 2 2" --out POSCAR-2
 - A structure has at most 20,000 atoms. The project has not yet measured how the editor performs on large structures.
 - The editor opens the first model of a PDB entry and the most occupied position of each atom, and prints what it left out.
 - It refuses a CIF file with partly occupied sites.
-- You cannot yet draw a ligand into an open protein.

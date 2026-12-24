@@ -25,18 +25,16 @@ The job adds missing atoms, chooses each residue's protonation state from its pr
 
 The preparation does not build missing residues. It leaves a chain break and lists it. It also **removes ligands and cofactors** and keeps only water and ions.
 
-4. Click **Download the system (ProteinSystem JSON)**. For this file the browser saves `1L2Y.system.json`.
-
 ## 2. Choose the quantum region
 
-You choose the quantum region on the command line, because the New job form cannot open a prepared system in the 3D editor yet. This command takes the side chain of aspartate 9:
+1. On the preparation's page, click **Start QM/MM from this structure**.
+2. Click **Choose the quantum region in the 3D editor**.
+3. Type `qmregion` and a selection. `qmregion resi 9 and sidechain` takes the side chain of aspartate 9. The editor prints the number of atoms, the charge and the bonds it cuts.
+4. Click **Use this quantum region**. The form adds it as a setup, checks it, and says how many bonds it cuts and how many atoms can move.
 
-```sh
-uv run qcw edit run 1L2Y.system.json -c "qmregion resi 9 and sidechain" \
-  --out asp9.qmmm.json --format qmmm
-```
+![The 3D editor on a small prepared system, with the side chain of an aspartate chosen as the quantum region and the button Use this quantum region](../../../assets/screens/app-quantum-region.png)
 
-It prints the number of atoms, the charge and the bonds it cuts, and writes the setup file `asp9.qmmm.json`. It refuses a region that the job could not run and says why:
+The editor refuses a region that the job could not run and says why. When a region cuts peptide bonds, it can also give you a command that works. These rules help:
 
 - Cut only single bonds, with a saturated carbon on the quantum side. The CA-CB bond at the start of a side chain is the usual choice.
 - Include a metal's whole coordination shell.
@@ -46,13 +44,12 @@ To include the neighbours, use `qmregion (byres within 4 of resi 9) and sidechai
 
 ## 3. Run the job
 
-1. On the preparation's page, click **Start QM/MM from this structure**.
-2. Under **Setups**, choose `asp9.qmmm.json`. The form checks it and says how many bonds it cuts and how many atoms can move. Several setups make a job set.
-3. Choose **Single point** or **Optimisation**. An optimisation moves the quantum region and the whole residues and waters within 5 Å of it.
-4. Keep the method ωB97X-3c and the other settings, which are all provisional, or change them.
-5. Choose a target and click **Submit**.
+1. Choose **Single point** or **Optimisation**. An optimisation moves the quantum region and the whole residues and waters within 5 Å of it.
+2. Keep the method ωB97X-3c and the other settings, which are all provisional, or change them.
+3. To compare several regions, choose another in the 3D editor. Several setups make a job set.
+4. Choose a target and click **Submit**.
 
-![The QM/MM form with a protein system and a setup file chosen, the message that the setup can run, and the method, boundary and movable-radius settings](../../../assets/screens/app-qmmm-job.png)
+![The QM/MM form with a protein system and the quantum region chosen in the 3D editor, the message that the setup can run, and the method, boundary and movable-radius settings](../../../assets/screens/app-qmmm-job.png)
 
 ## 4. Read the result
 
@@ -62,6 +59,16 @@ The **Energies** tab gives the total energy and its parts: the quantum region in
 - Each energy belongs to one arrangement of the protein. Energies from different starting structures can differ by tens of kJ/mol.
 
 ## From the command line
+
+Save the prepared system and write the setup:
+
+```sh
+uv run qcw jobs system <job id> > 1L2Y.system.json
+uv run qcw edit run 1L2Y.system.json -c "qmregion resi 9 and sidechain" \
+  --out asp9.qmmm.json --format qmmm
+```
+
+Then name both in a job file:
 
 ```toml
 [qmmm]
