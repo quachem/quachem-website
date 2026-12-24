@@ -10,13 +10,17 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 1. [Getting started from source](/docs/getting-started/): install the workbench and open it.
 2. [Your first calculation](/docs/first-calculation/): optimise a molecule and read its result.
 3. [Checking a structure by IR](/docs/check-a-structure-by-ir/): compare a predicted spectrum with your measured peaks.
-4. [Ranking isomers by energy](/docs/rank-isomers/): compare the energies of several molecules in one table.
-5. [UV-Vis spectra](/docs/uv-vis-spectra/): compute excited states, read the spectrum and compare it with your measured bands.
-6. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job and read what it reports.
-7. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
-8. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster, and [how Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/) with the cluster's own software.
-9. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
-10. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
+4. [Checking a structure by NMR](/docs/check-a-structure-by-nmr/): predict chemical shifts and compare candidate structures with the shifts you measured.
+5. [Ranking isomers by energy](/docs/rank-isomers/): compare the energies of several molecules in one table.
+6. [UV-Vis spectra](/docs/uv-vis-spectra/): compute excited states, read the spectrum and compare it with your measured bands.
+7. [Finding a transition state and a barrier](/docs/transition-states-and-barriers/): scan a bond, search for the transition state and read the barrier.
+8. [Editing proteins and crystals in 3D](/docs/edit-proteins-and-crystals/): open a PDB entry or a crystal, add hydrogens, and build active sites, supercells and slabs.
+9. [QM/MM on a protein](/docs/qm-mm-on-a-protein/): compute one region of a protein with DFT inside the rest of the protein.
+10. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job, or save a finished job as a script.
+11. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
+12. [Remote workstations and clusters](/docs/remote-targets/): run jobs on a workstation over SSH or on a Slurm cluster, and [how Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/) with the cluster's own software.
+13. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
+14. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
 
 ## For developers
 
@@ -24,4 +28,4 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 - [Validation](/docs/developers/validation/): how the validation suite checks the workbench against published reference data.
 - [Contributing](/docs/developers/contributing/): set up the repository and run the tests.
 
-The screenshots in these guides were taken with the demo service, which fills in placeholder values without running a calculation, and the app labels every such result. The app is being renamed from its working name, qchem-workbench, to Quachem Workbench, so some screens and commands still show the working name.
+The screenshots in these guides were taken with the demo service, which fills in placeholder values without running a calculation, and the app labels every such result. The 3D editor's screenshots show real structures. The app is being renamed from its working name, qchem-workbench, to Quachem Workbench, so some screens and commands still show the working name.

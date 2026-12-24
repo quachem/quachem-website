@@ -30,7 +30,7 @@ name = "formaldehyde"
 smiles = "C=O"
 ```
 
-A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)).
+A file that names no method uses the provisional default, r2SCAN-3c. `uv run qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)), and a `[calculation.nmr]` section asks for NMR shifts ([Checking a structure by NMR](/docs/check-a-structure-by-nmr/)). [Transition states and barriers](/docs/transition-states-and-barriers/) and [QM/MM](/docs/qm-mm-on-a-protein/) have their own job files.
 
 ## Submit a batch and follow it
 
@@ -85,4 +85,4 @@ A cloud-hosted agent sends what it reads to its model provider, so use a local m
 uv run qcw edit run methanol.xyz -c "distance 2, 6, 0.97" -c "pointgroup" --out methanol-edited.xyz
 ```
 
-`uv run qcw edit commands` lists the 3D editor's commands.
+`uv run qcw edit commands` lists the 3D editor's commands, which also work on [proteins and crystals](/docs/edit-proteins-and-crystals/).

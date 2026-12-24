@@ -78,6 +78,18 @@ test("an item whose letter differs from its group's fails", () => {
   assert.throws(() => parse(fixture.replace("### A2.", "### C2.")), /item C2 is in the group of A items/);
 });
 
+test("a group's introduction is kept, and a group without one has an empty introduction", () => {
+  const text = fixture.replace("## Numerical settings\n", "## Numerical settings\n\nThese cover the `grid`.\n");
+  assert.deepEqual(parse(text).groups.map((g) => [g.intro, g.introHtml]), [
+    ["", ""],
+    ["These cover the `grid`.", "<p>These cover the <code>grid</code>.</p>"],
+  ]);
+});
+
+test("a field before a group's first item heading fails", () => {
+  assert.throws(() => parse(fixture.replace("### B1. DFT grid\n", "")), /a list in group "Numerical settings" before its first item/);
+});
+
 test("a group with no items fails", () => {
   assert.throws(() => parse(fixture.replace("## Numerical settings", "## Empty group\n\n## Numerical settings")), /group "Empty group" \(line \d+\) has no items/);
 });

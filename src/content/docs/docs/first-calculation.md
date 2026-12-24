@@ -17,7 +17,7 @@ The project page opens. The workbench saves every job in the project as files in
 1. On the project page, click **New job in this project**.
 2. Type `water` in **Name** and `O` in **SMILES**.
 
-   A SMILES string describes a molecule's atoms and bonds in one line of text. The workbench checks the string as you type and uses RDKit to build a 3D structure from it on your computer. You can also read a structure file, look a name up in PubChem, draw the molecule with **Draw it**, or adjust the structure with **Open in the 3D editor**.
+   A SMILES string describes a molecule's atoms and bonds in one line of text. The workbench checks the string as you type and uses RDKit to build a 3D structure from it on your computer. You can also read a structure file, look a name up in PubChem, fetch a protein by its PDB ID, draw the molecule with **Draw it**, or adjust the structure with **Open in the 3D editor**.
 
 3. Leave the task as **Optimisation then frequencies**.
 4. Leave the method as **Default: r2SCAN-3c (provisional)**.

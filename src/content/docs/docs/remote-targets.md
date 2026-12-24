@@ -29,7 +29,7 @@ uv run qcw targets add-slurm hpc --host hpc.example.org --user clg_x \
   --root /home/clg_x/scratch/qcw --partition compute
 ```
 
-After you connect, the workbench checks the cluster and proposes the commands that set up `~/quachem/env` with the cluster's own Python and PySCF. The targets page asks before it runs them, and `uv run qcw targets setup-env hpc` runs them from the command line (`--show` prints them).
+After you connect, the workbench checks the cluster and proposes the commands that set up `~/quachem/env` with the cluster's own Python and PySCF. The targets page asks before it runs them, and `uv run qcw targets setup-env hpc` runs them from the command line (`--show` prints them). If the cluster's PySCF is older than 2.15, `--with uv` installs a newer one in your home folder ([when the cluster's PySCF is older](/docs/how-quachem-runs-on-your-cluster/#when-the-clusters-pyscf-is-older)).
 
 - `--partition` and `--account` set the Slurm partition and account.
 - `--runtime apptainer` runs the engine image with Apptainer instead, and `--runtime enroot` with `srun --container-image` (Pyxis and enroot). Both need the engine image on the cluster (see below). The default is `--runtime cluster`, the cluster's own software.
@@ -53,7 +53,7 @@ This step is only for a target that runs the engine image (`--runtime docker`, `
 uv run qcw targets image build hpc
 ```
 
-Where the target can reach the GitHub Container Registry, it downloads the published engine image for its architecture by digest: Docker pulls it, Apptainer builds a SIF file from it, and an enroot cluster downloads its layers and packs them into a `.sqsh` file with `mksquashfs`. Otherwise the workbench uploads the image from your computer and checks its SHA-256 checksum on the remote machine. On a cluster, these builds run as a Slurm job, because other users share the login nodes. The target gets the gpu image if its jobs have NVIDIA GPUs and the cpu image otherwise; `--variant cpu-full` or `gpu-full` adds the QM/MM and Materials layers. Run `uv run qcw targets show hpc` to follow the build.
+Where the target can reach the GitHub Container Registry, it downloads the published engine image for its architecture by digest: Docker pulls it, Apptainer builds a SIF file from it, and an enroot cluster downloads its layers and packs them into a `.sqsh` file with `mksquashfs`. Otherwise the workbench uploads the image from your computer and checks its SHA-256 checksum on the remote machine. On a cluster, these builds run as a Slurm job, because other users share the login nodes. The target gets the gpu image if its jobs have NVIDIA GPUs and the cpu image otherwise; `--variant cpu-full` or `gpu-full` adds the layers that [QM/MM](/docs/qm-mm-on-a-protein/) needs. An arm64 cluster with NVIDIA GH200 nodes gets an arm64 gpu image, which has not yet run a job on a GH200. Run `uv run qcw targets show hpc` to follow the build.
 
 ## Run a job
 
@@ -68,6 +68,7 @@ If you add `--stub` to `add-ssh` or `add-slurm`, the target runs no calculation.
 ## Limits to know
 
 - Workstations must run Linux with Docker or Apptainer.
+- GH200 results are unvalidated. Please check your work. On an arm64 machine with an older NVIDIA GPU, jobs run on the CPU.
 - GPU jobs through Pyxis and enroot are untested until a cluster with supported GPUs is available.
 - The workbench does not delete job folders on the remote machine, so the cluster's own rules for clearing old files from scratch storage apply.
 - On a Slurm cluster, a run window sets the earliest time a job can start, and Slurm may start the job later if the cluster is busy.

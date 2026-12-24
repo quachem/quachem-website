@@ -5,6 +5,7 @@
 //   # Chemistry checks
 //   <introduction>
 //   ## <group title>
+//   <introduction to the group: paragraphs only, optional>
 //   ### A1. <label>
 //   - Priority: yes                  (only on priority items)
 //   - Now: <current value>
@@ -108,7 +109,8 @@ export function parseCheckedBy(value, { issuesUrl, where }) {
 }
 
 /**
- * Parses the whole checks list. Returns { groups: [{ title, items }] } where each item has code,
+ * Parses the whole checks list. Returns { groups: [{ title, intro, introHtml, items }] }, with an
+ * empty intro for a group without an introduction, where each item has code,
  * label, priority, now, check, source, setIn, checkedBy and details, with the HTML versions in
  * nowHtml, sourceHtml, setInHtml and detailsHtml.
  */
@@ -161,7 +163,7 @@ export function parsePacket(text, { appBlob, issuesUrl }) {
         group = null;
         return;
       }
-      group = { title: h2[1].trim(), line: n, items: [] };
+      group = { title: h2[1].trim(), line: n, items: [], intro: [] };
       groups.push(group);
       return;
     }
@@ -183,7 +185,10 @@ export function parsePacket(text, { appBlob, issuesUrl }) {
       return;
     }
     if (!item) {
-      if (group && line.trim() !== "") throw new Error(`line ${n}: text in group "${group.title}" before its first item: "${line}"`);
+      if (!group) return;
+      // A list here would be an item's fields without its heading.
+      if (/^\s*([-*]|\d+\.)\s/.test(line)) throw new Error(`line ${n}: a list in group "${group.title}" before its first item: "${line}"`);
+      group.intro.push(line);
       return;
     }
     if (item.inFields) {
@@ -203,5 +208,12 @@ export function parsePacket(text, { appBlob, issuesUrl }) {
   });
   if (!ended) finishGroup();
   if (groups.length === 0) throw new Error("the checks list has no groups");
-  return { groups: groups.map(({ title, items }) => ({ title, items })) };
+  return {
+    groups: groups.map(({ title, items, intro }) => ({
+      title,
+      intro: intro.join("\n").trim(),
+      introHtml: renderDetails(intro, { appBlob, where: `the introduction to group "${title}"` }),
+      items,
+    })),
+  };
 }

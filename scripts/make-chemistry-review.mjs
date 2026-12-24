@@ -70,6 +70,7 @@ const status = (item) =>
 const tables = parsed.groups.map((g) => [
   `## ${g.title}`,
   "",
+  ...(g.intro ? [g.intro, ""] : []),
   "| Check | Now | Status |",
   "|---|---|---|",
   ...g.items.map((i) => `| ${i.code} ${cell(i.label)}${i.priority ? " (Priority)" : ""} | ${cell(i.now)} | ${status(i)} |`),
