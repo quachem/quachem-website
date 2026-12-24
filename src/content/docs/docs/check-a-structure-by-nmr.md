@@ -5,7 +5,14 @@ description: Predict 1H and 13C chemical shifts, average them over conformers an
 
 You have measured ¹H or ¹³C shifts and one or more candidate structures. In this guide, you predict each candidate's shifts and see which candidate fits your measurement best.
 
-NMR shifts are unvalidated. Please check your work. The GPU and the CPU give the same shieldings to within 0.001 ppm in the project's [test of six molecules](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-23-nmr-tier-a0/README.md), but the comparison with measured shifts is still running.
+NMR shifts are unvalidated. Please check your work. The GPU and the CPU give the same shieldings to within 0.001 ppm in the project's [test of six molecules](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-23-nmr-tier-a0/README.md).
+
+The project compared predicted shifts with the measured shifts of 50 small molecules, the DELTA50 set ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-24-nmr-delta50/README.md)):
+
+- With the four combinations of methods the project checked, which include the default, the workbench converts its results with a line fitted to those measured shifts. The typical error (leave-one-out RMSD) is 0.12 to 0.14 ppm for ¹H and 1.8 to 2.1 ppm for ¹³C. Larger or flexible molecules may be further off.
+- With other methods, shifts are taken directly against TMS. In the comparison this was 5 to 9 ppm off on average for ¹³C, so treat those shifts as rough. Versions 0.9.0 and 0.9.1 did this for every method unless you chose another conversion.
+
+There is no test on an independent set of molecules yet, and no chemist has reviewed the results.
 
 ## Run the calculation
 
@@ -22,7 +29,7 @@ This example asks whether a C₄H₈O compound is 2-butanone or butanal.
 
 The NMR step uses B3LYP with the pcSseg-2 basis set unless you change them, and both are provisional. PBE0, CAM-B3LYP and Hartree-Fock are also offered. B3LYP and PBE0 can run on the GPU, and the other two run on the CPU.
 
-The first time you use a combination of methods, the workbench also submits a job for tetramethylsilane (TMS), the zero of the ppm scale, and keeps it in a project named **NMR references** for next time. Your shifts appear when both your job and the TMS job have finished.
+The first time you use a combination of methods, the workbench also submits a job for tetramethylsilane (TMS), the zero of the ppm scale, and keeps it in a project named **NMR references** for next time. With the default methods your shifts appear when your job finishes. When the shifts are taken against TMS, they appear when the TMS job has finished too.
 
 ## Compare the candidates
 
