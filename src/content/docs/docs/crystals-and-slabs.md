@@ -78,7 +78,7 @@ qcw jobs spectrum <job id> --kind dos --out dos.csv
 
 - A cell has at most 200 atoms, no charge, an even number of electrons and no unpaired spins.
 - Crystals that contain helium, neon or a metal other than lithium, magnesium, aluminium and zinc run on the CPU only. Some basis sets and settings also run on the CPU only, and the guide in the repository lists them.
-- On a CPU, plan for about ten atoms, and expect relaxations of oxides to be slow, because each step repeats the calculation.
+- On a CPU, plan for about ten atoms. A single point took 8 hours for magnesium oxide (2 atoms) and 10 hours for quartz (9 atoms) on 8 threads. Expect relaxations of oxides to be slow, because each step repeats the calculation.
 - The estimates of memory and time are for the CPU. The workbench cannot estimate a GPU job.
 - Phonons, elastic constants, spin polarisation and DFT+U are not available.
 - On a workstation or a cluster, crystals need the engine image with its extra layers: `qcw targets image build <target> --variant cpu-full`, or `gpu-full` for GPU jobs. A cluster's own software needs PySCF 2.15 or later, ASE and spglib, and the workbench's setup of `~/quachem/env` does not install ASE and spglib.

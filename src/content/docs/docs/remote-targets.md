@@ -26,7 +26,7 @@ qcw targets add-ssh ws --host ws.example.org --user alex \
 
 If you do not know your cluster's Slurm settings, the workbench can find them.
 
-1. Open **Targets and queues** and choose **Slurm cluster: find the settings for me**.
+1. Open **Targets and queues**, click **Add a target** and choose **Slurm cluster: find the settings for me**.
 2. Enter a name for the cluster, the address you use with ssh and your user name there. Click **Connect and look**, then answer the login prompts ([Log in](#log-in)).
 3. Read the proposed settings. The workbench proposes the account, partition, folder, time limit, memory and GPUs, with a reason for each, and you can change any of them. If you have several accounts, it asks which one to charge.
 4. To try the settings, click **Show the test job**, read the script and click **Submit the test job**. The job asks for 1 CPU and 2 minutes, and for one GPU if your settings use GPUs. If Slurm refuses it, you see Slurm's message.
