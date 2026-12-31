@@ -80,6 +80,8 @@ If a state does not converge, the step tries again with more iterations, and the
 
 When the reference state is unstable for the spin that the step computes, the step fails with `ground_state_unstable`. The job keeps its ground-state results, and the job page, summary, command line, paper ZIP and project archive show them. A job set's comparison does not rank such a job and states why.
 
+Versions 0.9.0 to 0.10.0 could miss an instability that was very small. The job then completed without the lowest state and gave no warning. If you computed UV-Vis spectra with those versions, run again any result you rely on ([evidence](https://github.com/quachem/quachem-workbench/blob/v0.10.1/docs/evidence/2026-12-31-uv-vis-near-instability/README.md)).
+
 ## Export the spectrum and save measured bands from the command line
 
 ```sh
