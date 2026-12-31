@@ -3,7 +3,7 @@ title: UV-Vis spectra
 description: Compute excited states from the New job form or a job file, read the broadened spectrum in the UV-Vis spectrum tab, and compare it with your measured bands.
 ---
 
-The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `qcw engine build` once ([Getting started from source](/docs/getting-started/)). UV-Vis spectra are unvalidated. Please check your work. Every default on this page is provisional until a chemist has reviewed it.
+The workbench can compute excited states and the UV-Vis spectrum they give. You ask for them in the New job form or in a job file, and you read the result in the job's UV-Vis spectrum tab, the command line or the API. Excited states need the current engine image, so run `qcw engine build` once ([Getting started from source](/docs/getting-started/)). Full TDDFT is validated against published reference data, and the Tamm-Dancoff approximation and other basis sets are not (see [How accurate it is](#how-accurate-it-is)). Every default on this page is provisional until a chemist has reviewed it.
 
 :::caution[Run your older GPU spectra again]
 In releases 0.3.0 to 0.8.0, a UV-Vis spectrum computed on a GPU could leave out excited states, with no warning. Please run those jobs again if the molecule has symmetry, and for any other result you rely on. The current release shows a note on each stored spectrum that could be affected.
@@ -80,7 +80,18 @@ If a state does not converge, the step tries again with more iterations, and the
 
 When the reference state is unstable for the spin that the step computes, the step fails with `ground_state_unstable`. The job keeps its ground-state results, and the job page, summary, command line, paper ZIP and project archive show them. A job set's comparison does not rank such a job and states why.
 
-Versions 0.9.0 to 0.10.0 could miss an instability that was very small. The job then completed without the lowest state and gave no warning. If you computed UV-Vis spectra with those versions, run again any result you rely on ([evidence](https://github.com/quachem/quachem-workbench/blob/v0.11.0/docs/evidence/2026-12-31-uv-vis-near-instability/README.md)).
+Versions 0.9.0 to 0.10.0 could miss an instability that was very small. The job then completed without the lowest state and gave no warning. If you computed UV-Vis spectra with those versions, run again any result you rely on ([evidence](https://github.com/quachem/quachem-workbench/blob/v0.12.0/docs/evidence/2026-12-31-uv-vis-near-instability/README.md)).
+
+## How accurate it is
+
+The project compared full TDDFT with published reference data in one [validation report](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-31-uv-vis-validation/README.md). For planning your own work, these results matter most:
+
+- **Singlet valence states** are off by about 0.3 eV on average with ωB97X-3c, CAM-B3LYP, PBE0 and B3LYP. At 300 nm, 0.3 eV is a little over 20 nm.
+- **Triplet states** come out 0.3 to 0.5 eV too low on average with the same methods.
+- **Rydberg states** come out 0.5 to 0.9 eV too high on average, because these basis sets have no diffuse functions.
+- **Dyes in solution** are off by 0.37 eV on average with the solvent model and 0.65 eV without it, for 30 dyes with CAM-B3LYP/def2-TZVP. Choose the solvent of your measurement when you have one.
+
+The report does not cover the Tamm-Dancoff approximation or basis sets outside its list. Jobs that use them carry a note such as "UV-Vis spectra with TDA are unvalidated. Please check your work."
 
 ## Export the spectrum and save measured bands from the command line
 
