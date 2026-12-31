@@ -19,7 +19,7 @@ Check the paragraph against your own text before you submit your manuscript. For
 
 **Download for a paper (ZIP)** at the top of the Export tab saves one ZIP with the structure, the summary, the full result, the frequencies scaled by the factor the IR tab starts with, your measured peaks, the UV-Vis and NMR files when the job has them, the [PySCF script](/docs/script-jobs/#save-a-finished-job-as-a-script) that runs the calculation again, a `METHODS.md` file with the methods paragraph and its references, and a `README.txt` that says what each file holds. `qcw jobs export <job id> --out water.zip` writes the same file.
 
-A job set's page has the same button under **Export**. Its ZIP has a folder for each molecule, every structure in one XYZ file, the energy comparison, the predicted spectra on one grid, and one methods paragraph that names every molecule. `qcw sets export <set id> --out isomers.zip` writes the same file.
+A job set's page has the same button under **Export**. Its ZIP has a folder for each molecule, every structure in one XYZ file, the energy comparison, the predicted spectra on one grid, and one methods paragraph that names every molecule. The ZIP of a reaction set also has `barriers.csv`, with the forward, reverse and reaction energies in kJ/mol, and its `METHODS.md` says how the barriers were computed. `qcw sets export <set id> --out isomers.zip` writes the same file.
 
 ## Files for one job
 
