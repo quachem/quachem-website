@@ -32,6 +32,8 @@ If you do not know your cluster's Slurm settings, the workbench can find them.
 4. To try the settings, click **Show the test job**, read the script and click **Submit the test job**. The job asks for 1 CPU and 2 minutes, and for one GPU if your settings use GPUs. If Slurm refuses it, you see Slurm's message.
 5. Click **Save this cluster**.
 
+![The Targets and queues page with the form that sets up a Slurm cluster from a name, its address and a user name](../../../assets/screens/app-add-cluster.png)
+
 To find the settings, the workbench runs commands on the login node that only read ([the list](/docs/cluster-administrators/#commands-on-the-login-node)). When one gives no answer, it tries another way and goes on. If something is missing, it writes a short text that you can send to the cluster's support. The text leaves out your user name, home folder and addresses.
 
 After you save the cluster, the workbench offers to set up PySCF there if it is not ready ([how that works](/docs/how-quachem-runs-on-your-cluster/#set-up-a-cluster)).
