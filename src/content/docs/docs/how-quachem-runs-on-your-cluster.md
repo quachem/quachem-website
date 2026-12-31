@@ -12,7 +12,7 @@ Quachem Workbench runs jobs on a Slurm cluster with the cluster's own Python and
 
 ## Set up a cluster
 
-Add the cluster on the **Targets and queues** page, or with `qcw targets add-slurm hpc --host hpc.example.org --user you --root /home/you/scratch/qcw`, and connect to it. The workbench then checks the cluster's modules and its wheel collection, and asks:
+Give the workbench the cluster's address and let it [find the settings](/docs/remote-targets/#set-up-a-cluster-from-its-address), or enter them yourself on the **Targets and queues** page or with `qcw targets add-slurm hpc --host hpc.example.org --user you --root /home/you/scratch/qcw`, and connect to it. The workbench then checks the cluster's modules and its wheel collection, and asks:
 
 > Quachem would like to launch these modules in your home folder on the cluster. Do you want that? You can also run them manually.
 
@@ -46,6 +46,7 @@ On a university cluster on 21 December 2026 the setup took 54 seconds, and the e
 - r2SCAN-3c, ωB97X-3c and UV-Vis spectra need PySCF 2.15 or later. On PySCF 2.14 the workbench refuses them when you submit and says why; choose B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-V or Hartree-Fock there, or use the [uv setup](#when-the-clusters-pyscf-is-older).
 - NMR shifts need PySCF 2.15 or later and the pyscf-properties package. The uv setup installs both, and the setup from the cluster's packages does not install pyscf-properties.
 - QM/MM jobs need the engine image, because neither setup installs OpenMM.
+- Crystals need PySCF 2.15 or later, ASE and spglib. Neither setup installs ASE and spglib, so use the engine image or an environment of your own that has them.
 - r2SCAN-3c runs on the GPU only with a patch that the engine image carries, so on a cluster's own GPU4PySCF it runs on the CPU.
 - Results from the cluster's PySCF carry the note "Results from the cluster's PySCF 2.14.0 are unvalidated. Please check your work." until the validation suite has run on that version.
 - Your own scripts run as ordinary cluster jobs under your account, without the engine image's network and read-only limits. Scripts that an agent submits still wait for your approval.

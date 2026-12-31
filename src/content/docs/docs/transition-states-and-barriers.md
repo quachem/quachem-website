@@ -16,7 +16,9 @@ A search needs a starting structure close to the transition state, with the form
 3. Choose **Distance**, **Angle** or **Dihedral** for the bond or angle that changes in the reaction. Type its atom numbers, the first and last value and the number of points.
 4. Submit the job and open its **Scan** tab when it finishes.
 
-The workbench optimises the rest of the structure at each point and marks the highest point as the guess. A warning appears when that point is at either end of the scan, and you should then scan a wider range. Click **Search for a transition state from point …** to start a search from it, or choose another point first.
+You can also mark the coordinate in the 3D editor: type `rc 1, 3` for the distance between atoms 1 and 3, and click **Scan this coordinate**. The New job form then opens with the scan filled in. **Add a second coordinate** on the form scans two coordinates as a grid.
+
+The workbench optimises the rest of the structure at each point and marks the highest point of a scan of one coordinate as the guess. On a grid, it marks the saddle points. A warning appears when that point is at either end of the scan, and you should then scan a wider range. Click **Search for a transition state from this point** to start a search from it, or choose another point first.
 
 ![The Scan tab of a relaxed scan of one O-H distance, with the energy at five points and the button that starts a transition-state search, filled with the demo's placeholder values](../../../assets/screens/app-scan.png)
 
@@ -24,8 +26,8 @@ The workbench optimises the rest of the structure at each point and marks the hi
 
 If you have a guess structure already:
 
-1. On the **New job** form, enter the guess as XYZ coordinates or from the 3D editor.
-2. Choose the task **Transition state**.
+1. On the **New job** form, enter the guess as XYZ coordinates, or click **Use as transition-state guess** in the 3D editor.
+2. Check that the task is **Transition state**.
 3. Leave **Follow the reaction path (IRC) to both ends and optimise them** ticked, so that you can check which reactant and product the transition state joins.
 4. Choose a target and click **Submit**.
 
@@ -33,7 +35,7 @@ If you have a guess structure already:
 
 Open the job's **Transition state** tab.
 
-- **Structure** says whether the result is a first-order saddle point, which is a transition state. It must have exactly one imaginary frequency, which belongs to the motion from reactant to product. The jobs list then reads "1 imaginary frequency, as a transition state has". Two or more are marked **NOT A TRANSITION STATE**.
+- The heading says whether the result is a first-order saddle point, which is a transition state. It must have exactly one imaginary frequency, which belongs to the motion from reactant to product. The jobs list then reads "1 imaginary frequency, as a transition state has". Two or more are marked **NOT A TRANSITION STATE**.
 - **The imaginary mode** shows the atoms moving along the reaction. The motion should form and break the bonds you expect.
 - **Reaction path (IRC)** plots the energy along the path. Move along it with the slider to see each structure.
 - The table below lists the two optimised ends and their energies. Check that they are your reactant and product.
@@ -44,7 +46,37 @@ If the search ends at a minimum or finds more than one imaginary frequency, star
 
 ## 4. Compute the barrier
 
-A barrier compares the transition state with the optimised reactant and product at the same method. You submit the three together as a reaction set. The New job form does not offer reaction sets yet, so this step uses a text file and one command.
+A barrier compares the transition state with the optimised reactant and product at the same method. The workbench keeps the three together as a reaction set.
+
+**From finished jobs.** If the transition state, the reactant and the product have already been computed with the same method, basis set and settings:
+
+1. Open the project and click **Compute a barrier from finished jobs**. The **Transition state** tab has the same button.
+2. Choose the jobs and check the role and the count of each. The count is the number of that molecule in the balanced reaction.
+3. Click **Make the reaction set**. Nothing runs again.
+
+**From structures.** To compute all of them in one step:
+
+1. On the **New job** form, enter the reactants, the products and the transition-state guess as separate molecules.
+2. Under **Calculation**, choose **Reaction barrier**, and give each molecule its role and count.
+3. Choose a target and click **Submit**.
+
+### Read the barrier
+
+Open the set. It lists the state of each molecule. When every job has finished, the page shows:
+
+- the forward barrier, the reverse barrier and the reaction energy, as E, E+ZPE, H and G, with a CSV download;
+- an energy diagram and the rate constants from transition-state theory;
+- whether the ends of the reaction path match your reactant and product.
+
+If the workbench cannot compute a barrier, the page says why.
+
+![A reaction set's page with the energy diagram and the table of forward and reverse barriers, filled with the demo's placeholder values](../../../assets/screens/app-reaction-set.png)
+
+You can leave the choices above the diagram as they are. For a step in which two molecules combine, choose **1 mol/L** to get a rate constant. **Quasi-RRHO** limits the effect of very low vibrations on G, and the **Wigner tunnelling correction** raises the rate for tunnelling. These treatments are provisional.
+
+## From the command line
+
+You can skip this section if you use the browser.
 
 1. Save a file with the three structures. Each molecule has a role. This one is [ts-hcn-isomerisation.toml](https://github.com/quachem/quachem-workbench/blob/main/examples/ts-hcn-isomerisation.toml):
 
@@ -71,7 +103,7 @@ A barrier compares the transition state with the optimised reactant and product 
 
    Hartree-Fock keeps this example fast, and it is not a good choice for real barriers. Leave out `method` and `basis` to use the default method. For your own reaction, write `xyz = """`, paste the whole XYZ file on the lines below it, and end with `"""`.
 
-2. While the workbench runs, open a second terminal in the workbench's folder and type:
+2. While the workbench runs, open a second terminal in the folder of that file and type:
 
    ```sh
    qcw sets reaction-submit ts-hcn-isomerisation.toml --project "First steps"
@@ -79,15 +111,14 @@ A barrier compares the transition state with the optimised reactant and product 
 
    `First steps` is the name of your project.
 
-3. Open the set from the **Jobs** page in the browser. When its three jobs have finished, the page shows:
+To compute a barrier from finished jobs, name each job's ID:
 
-   - the forward barrier, the reverse barrier and the reaction energy, as E, E+ZPE, H and G;
-   - an energy diagram and the rate constants from transition-state theory;
-   - whether the ends of the reaction path match your reactant and product.
+```sh
+qcw sets reaction-create --project "First steps" --name "HCN to HNC" \
+  --reactant <job id> --ts <job id> --product <job id>
+```
 
-![A reaction set's page with the energy diagram and the table of forward and reverse barriers, filled with the demo's placeholder values](../../../assets/screens/app-reaction-set.png)
-
-You can leave the choices above the diagram as they are. For a step in which two molecules combine, choose **1 mol/L** to get a rate constant. **Quasi-RRHO** limits the effect of very low vibrations on G, and the **Wigner tunnelling correction** raises the rate for tunnelling. These treatments are provisional.
+`qcw sets barrier <set id>` prints the barriers of a set.
 
 ## Limits to know
 

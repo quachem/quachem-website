@@ -65,7 +65,7 @@ Join selections with `and`, `or` and `not`. `show cartoon`, `show sticks, resn H
 | `slab 1 0 0, layers 4, vacuum 15` | cuts a (100) surface with 4 layers and 15 Å of vacuum |
 | `kpoints 0.2` | gives the k-point mesh for a spacing of 0.2 Å⁻¹ |
 
-**The workbench cannot compute crystals yet.** It refuses a structure with a unit cell, because a molecular calculation would leave out the neighbouring cells. Until periodic calculations are available ([roadmap](/roadmap/#next)), save the structure and use it in another program. `cell none` removes the cell if you want the atoms as a molecule.
+To compute the crystal, click **Use this structure**. The workbench opens the **Crystal or slab** form with it ([Computing a crystal or a slab](/docs/crystals-and-slabs/)). Atoms in a group named `fixed` or `adsorbate` fill in the fields of the same names. `cell none` removes the cell if you want to compute the atoms as a molecule.
 
 ## Save the structure
 
