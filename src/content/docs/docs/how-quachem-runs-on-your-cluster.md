@@ -24,6 +24,14 @@ On a cluster with a wheel collection, the commands load the newest `python` modu
 
 Without a wheel collection, pip installs the packages from the Python Package Index (PyPI).
 
+## Use the cluster's Quachem module
+
+A cluster's operators can install PySCF 2.15 and the engine's other packages once for every user, as a module named `quachem-engine`. If your cluster has it, you install nothing yourself. The workbench finds it when you connect and proposes it first when you set up the cluster from its address.
+
+On an existing target, under **Where Python and PySCF come from**, choose **Use the cluster's Quachem module**, or run `qcw targets set hpc --setup module`. The target then reads, for example, "Ready: quachem-engine/0.11.0, Python 3.12.16, PySCF 2.15.1."
+
+If your cluster does not have it, you can send its support the [page for administrators](/docs/cluster-administrators/#install-pyscf-once-for-everyone).
+
 ## When the cluster's PySCF is older
 
 Many clusters provide PySCF 2.14, which cannot run r2SCAN-3c, ωB97X-3c, UV-Vis spectra or NMR shifts. You can choose a second setup, which installs the engine image's own package versions, PySCF 2.15.1 among them, in your home folder. No container is involved.
@@ -44,9 +52,9 @@ On a university cluster on 21 December 2026 the setup took 54 seconds, and the e
 
 - The cluster needs Python 3.12 or later and PySCF 2.14.0 or later, and GPU jobs need GPU4PySCF 1.8.0 or later.
 - r2SCAN-3c, ωB97X-3c and UV-Vis spectra need PySCF 2.15 or later. On PySCF 2.14 the workbench refuses them when you submit and says why; choose B3LYP-D3(BJ), PBE0-D3(BJ), ωB97X-V or Hartree-Fock there, or use the [uv setup](#when-the-clusters-pyscf-is-older).
-- NMR shifts need PySCF 2.15 or later and the pyscf-properties package. The uv setup installs both, and the setup from the cluster's packages does not install pyscf-properties.
-- QM/MM jobs need the engine image, because neither setup installs OpenMM.
-- Crystals need PySCF 2.15 or later, ASE and spglib. Neither setup installs ASE and spglib, so use the engine image or an environment of your own that has them.
+- NMR shifts need PySCF 2.15 or later and the pyscf-properties package. The uv setup and the `quachem-engine` module have both, and the setup from the cluster's packages does not install pyscf-properties.
+- QM/MM jobs need the engine image, because neither setup installs OpenMM, and the `quachem-engine` module does not have it.
+- Crystals need PySCF 2.15 or later, ASE and spglib. Neither setup installs ASE and spglib, and the `quachem-engine` module does not have them, so use the engine image or an environment of your own that has them.
 - r2SCAN-3c runs on the GPU only with a patch that the engine image carries, so on a cluster's own GPU4PySCF it runs on the CPU.
 - Results from the cluster's PySCF carry the note "Results from the cluster's PySCF 2.14.0 are unvalidated. Please check your work." until the validation suite has run on that version.
 - Your own scripts run as ordinary cluster jobs under your account, without the engine image's network and read-only limits. Scripts that an agent submits still wait for your approval.
