@@ -184,7 +184,7 @@ Each job's script sets the name `qcw-<job id>`, one node, one task, `--no-requeu
 
 ## Open OnDemand and the Slurm REST API
 
-The workbench uses SSH only, and the [roadmap](/roadmap/#considered) lists both as under consideration.
+The released workbench uses SSH only. The next step on the [roadmap](/roadmap/#next) lets a researcher use your Open OnDemand website in place of SSH, from their own computer and with their own sign-in.
 
 ## What has been tested
 
