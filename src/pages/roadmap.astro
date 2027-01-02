@@ -92,6 +92,19 @@ import { GH, blob, BUG_REPORT, CHEMISTRY_ISSUE } from "../links";
             <li><h3>A chemist's review of every default</h3><div><p>The project removes a default's provisional mark only after a chemist has reviewed it. It records each reviewer's answer and source beside the value.</p></div></li>
             <li><h3>Published validation results</h3><div><p>NMR shifts, transition states, QM/MM and periodic DFT each need their validation runs, and the project will publish the results on the <a href="/validation/">validation page</a>.</p></div></li>
           </ul>
+
+          <h3 class="subhead">Crystals and materials</h3>
+          <p class="sub">The validation of periodic DFT comes first, and these follow it in this order.</p>
+          <ul class="rows">
+            <li><h4>More metals on the GPU</h4><div><p>Crystals with any metal except lithium, magnesium, aluminium and zinc run on the CPU today. The GPU will take more of them.</p></div></li>
+            <li><h4>Equations of state and elastic constants</h4><div><p>How stiff a material is, and how its structure responds to pressure.</p></div></li>
+            <li><h4>Spin</h4><div><p>Magnetic materials, including compounds of iron, cobalt and nickel. Periodic jobs take only crystals with no unpaired electrons today.</p></div></li>
+            <li><h4>DFT+U</h4><div><p>A correction for localised d and f electrons, which many transition-metal oxides need.</p></div></li>
+            <li><h4>Charged cells</h4><div><p>Charged defects, such as those in semiconductors and battery materials.</p></div></li>
+            <li><h4>Phonons</h4><div><p>Lattice vibrations, the heat capacity they give, and whether a structure is stable.</p></div></li>
+            <li><h4>A dipole correction for slabs</h4><div><p>More reliable energies for slabs whose two sides differ.</p></div></li>
+            <li><h4>Spin-orbit coupling</h4><div><p>Band structures of crystals with heavy elements such as lead and bismuth.</p></div></li>
+          </ul>
         </div>
       </section>
 
