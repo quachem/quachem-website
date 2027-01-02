@@ -1,11 +1,11 @@
 ---
 title: Validation results
-description: Results of the first full validation run, made on an RTX 3070 in November 2026, for GMTKN55 reaction energies, CPU and GPU agreement, and vibrational frequencies against the NIST Shimanouchi tables.
+description: Validation results for GMTKN55 reaction energies and barrier heights, cations and heavier elements, CPU and GPU agreement, and vibrational frequencies against the NIST Shimanouchi tables.
 ---
 
-The project ran the validation suite's workstation profile from 27 to 28 November 2026 on one NVIDIA GeForce RTX 3070 (8 GB) under Windows 11, with the engine in Docker under WSL2. This page gives the headline numbers and says what each one means. Every value on this page comes from the suite's own reports, which are in the [evidence folder on GitHub](https://github.com/quachem/quachem-workbench/tree/main/docs/evidence/2026-11-28-validation-workstation) together with the results files, the engine image of every job and the commands. The [validation page](/docs/developers/validation/) describes how the suite works. UV-Vis spectra have [their own report](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-31-uv-vis-validation/README.md). The run did not cover NMR shifts, transition states or QM/MM, which are unvalidated; the [validation status](https://github.com/quachem/quachem-workbench/blob/main/docs/validation-status.md) lists what is planned for each.
+The project ran the validation suite's workstation profile from 27 to 28 November 2026 on one NVIDIA GeForce RTX 3070 (8 GB) under Windows 11, with the engine in Docker under WSL2. This page gives the headline numbers and says what each one means. Later runs added [cations and heavier elements](#cations-and-heavier-elements) and [barrier heights](#barrier-heights), which have their own evidence. Every other value on this page comes from the suite's own reports on the first run, which are in the [evidence folder on GitHub](https://github.com/quachem/quachem-workbench/tree/main/docs/evidence/2026-11-28-validation-workstation) together with the results files, the engine image of every job and the commands. The [validation page](/docs/developers/validation/) describes how the suite works. UV-Vis spectra have [their own report](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-31-uv-vis-validation/README.md). NMR shifts, transition-state searches, QM/MM and periodic DFT are unvalidated; the [validation status](https://github.com/quachem/quachem-workbench/blob/main/docs/validation-status.md) lists what is planned for each.
 
-## What was run
+## What the first run covered
 
 The suite ran every job through the workbench service, as a researcher's job runs. The engine was PySCF 2.15.1 with GPU4PySCF 1.9.2.
 
@@ -77,15 +77,76 @@ The suite optimises 22 small molecules with each method, computes their harmonic
 
 The published factors are those of Tikhonov et al. (ChemPhysChem 2024, 25, e202400547, Table 1), who fitted them against a different set of experimental fundamentals. The three fitted factors that have a published counterpart agree with those factors to 0.002 or better. The report also gives a relative factor for each method, which minimises the squared relative error, and compares dipole moments and geometries with NIST CCCBDB. Every fitted factor is provisional until a chemist has reviewed it, and the app does not use these fitted factors yet.
 
+## Cations and heavier elements
+
+From 31 December 2026 to 1 January 2027, the project compared seven levels of theory with two more GMTKN55 subsets: PA26 (26 proton affinities, whose products are cations of charge +1) and HEAVY28 (28 weak interactions between hydrides of lead, bismuth, antimony and tellurium, and with small molecules such as HBr and HI). The 630 single points ran on CPUs of a university cluster with PySCF 2.15.1 ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-31-coverage/README.md)).
+
+Mean absolute deviations from the reference values, in kcal/mol:
+
+| Method | PA26 | HEAVY28 |
+|---|---|---|
+| r²SCAN-3c | 1.92 | 0.28 |
+| ωB97X-3c | 2.42 | 0.25 |
+| ωB97X-V/def2-TZVP | 2.44 | 0.26 |
+| PBE0-D3(BJ)/def2-TZVP | 2.72 | 0.39 |
+| PBE0-D3(BJ)/def2-QZVP | 2.84 | 0.31 |
+| B3LYP-D3(BJ)/def2-TZVP | 2.79 | 0.46 |
+| Hartree-Fock/def2-TZVP | 6.44 | 1.90 |
+
+Two methods have published values to reproduce, with the tolerances of tier A1:
+
+| Method | Subset | Reactions within 0.10 kcal/mol | Published MAD (kcal/mol) | Workbench MAD (kcal/mol) | Result |
+|---|---|---|---|---|---|
+| r²SCAN-3c | PA26 | 26 of 26 | 1.92 | 1.92 | pass |
+| r²SCAN-3c | HEAVY28 | 27 of 27 | 0.28 | 0.29 | pass |
+| PBE0-D3(BJ)/def2-QZVP | PA26 | 24 of 26 | 2.88 | 2.84 | fail |
+| PBE0-D3(BJ)/def2-QZVP | HEAVY28 | 28 of 28 | 0.31 | 0.31 | pass |
+
+- **The misses:** the proton affinities of H₂ and SiH₄ with PBE0-D3(BJ)/def2-QZVP differ from the published values by 0.24 and 0.13 kcal/mol. The cause is not known.
+- The published page gives no r²SCAN-3c value for one HEAVY28 reaction, so 27 are compared.
+- The run covers energies only. Structures and frequencies of ions and of heavier elements are still unvalidated, and metals, including lead and bismuth, keep their note.
+
+**A bug this run found.** Jobs with r²SCAN-3c or ωB97X-3c stopped with an error for every element from caesium to radon, because the workbench first built the molecule in a basis set that ends at xenon. Both methods now run on elements up to radon. No finished result was affected. If you saw the error "Basis set not found in sto-3g", update the workbench, run `qcw engine build` and submit the job again.
+
+## Barrier heights
+
+In the same days, the project computed the closed-shell reactions of seven GMTKN55 barrier subsets, 138 in all: pericyclic reactions (BHPERI), substitutions by small anions (20 of the 76 in BH76), mixed reactions (BHDIV10), rotations around single bonds (BHROT27), proton exchange and transfer (PX13 and WCPT18) and inversions (INV24). The 1510 single points use the published structures, so they test the energy of a barrier. Searches for a transition state are still unvalidated ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-12-31-ts-barriers/README.md)).
+
+Mean absolute deviations from the reference values, in kcal/mol:
+
+| Method | BHPERI | BH76 | BHDIV10 | BHROT27 | PX13 | WCPT18 | INV24 |
+|---|---|---|---|---|---|---|---|
+| r²SCAN-3c | 4.72 | 7.78 | 5.20 | 0.60 | 6.49 | 4.42 | 1.63 |
+| ωB97X-3c | 2.57 | 2.41 | 1.07 | 0.52 | 2.34 | 1.81 | 2.24 |
+| ωB97X-V/def2-TZVP | 1.97 | 2.68 | 0.92 | 0.37 | 3.96 | 2.50 | not run |
+| PBE0-D3(BJ)/def2-TZVP | 3.49 | 4.56 | 4.79 | 0.65 | 7.92 | 5.20 | not run |
+| PBE0-D3(BJ)/def2-QZVP | 3.25 | 3.01 | 4.79 | 0.58 | 6.56 | 4.37 | not run |
+| B3LYP-D3(BJ)/def2-TZVP | 1.33 | 5.72 | 3.25 | 0.49 | 5.96 | 3.33 | not run |
+
+- **r²SCAN-3c, the default method, gives barriers that are too low**, by 4 to 8 kcal/mol on average in five of the seven subsets. ωB97X-3c has a smaller error in every subset except INV24.
+- **Small anions need diffuse functions.** With def2-TZVPD in place of def2-TZVP, the error for BH76 falls from 4.56 to 1.77 kcal/mol with PBE0-D3(BJ), from 5.72 to 2.88 with B3LYP-D3(BJ) and from 2.68 to 0.86 with ωB97X-V.
+
+Against the published values of each reaction:
+
+| Method | Reactions within 0.10 kcal/mol | Subsets that pass | Subsets that do not |
+|---|---|---|---|
+| r²SCAN-3c | 134 of 137 | BHPERI, BH76, BHDIV10, BHROT27, WCPT18 | PX13, INV24 |
+| PBE0-D3(BJ)/def2-QZVP | 114 of 114 | BHPERI, BH76, BHDIV10, BHROT27, PX13 | WCPT18 |
+
+- **The r²SCAN-3c misses:** one PX13 reaction differs by 0.27 kcal/mol, and the INV24 barriers of sumanene and triindenotriphenylene by 0.66 and 0.25. The cause is not known. The calculation of one more molecule, the transition state of PCl₃ in INV24, does not converge, so that barrier is missing.
+- **The PBE0-D3(BJ) miss:** every WCPT18 reaction is within its tolerance, and the MAD is 4.37 against a published 4.33 kcal/mol, outside the 0.02 allowed for a subset.
+- **BH76's basis set:** the published PBE0-D3(BJ) values of BH76 match def2-QZVP for 20 of 20 reactions and def2-QZVPD, which has diffuse functions, for 4 of 20. The report lists the second comparison as a failure, and it is left out of the table.
+- For BH76, the published MAD covers open-shell reactions too, so only the single reactions are compared.
+
 ## Open findings
 
-These results need a chemist's review, and the project has not changed any default because of them.
+These results of the first run need a chemist's review, and the project has not changed any default because of them.
 
 - **The ωB97X-3c scale factor.** The fitted factor for ωB97X-3c/vDZP, 0.9374, is the lowest of the DFT methods, and its unscaled MAD of 112.2 cm⁻¹ is almost twice that of the other DFT methods. The project found no published factor for ωB97X-3c to compare it with.
 - **CPU and GPU frequencies that differ by more than 0.5 cm⁻¹.** Seven of the 40 frequency comparisons in tier A0 differ by more than the tolerance of 0.5 cm⁻¹, by 0.504 to 1.150 cm⁻¹ in the mode that differs most: acetylene, formaldehyde and formic acid with B3LYP-D3(BJ), hydrogen cyanide and formic acid with PBE0-D3(BJ), and acetylene and ethylene with ωB97X-3c. The energies and gradients of the same jobs agree inside their tolerances, and the tolerance itself is provisional.
 - **Two Shimanouchi values.** Carbon dioxide mode 1 is a deperturbed Fermi-resonance value, and allene mode 4 is printed at 865 cm⁻¹ in the gas IR column for a mode that is IR-inactive in the molecule's D2d symmetry. Both are kept as printed and enter every fit.
 
-## Problems the run found
+## Problems the first run found
 
 The run found a bug in PySCF 2.15.1. Three CPU frequency jobs with ωB97X-3c failed with `LinAlgError: Singular matrix` in the solver for the coupled-perturbed equations, and the same job could fail on one attempt and succeed on the next. The project traced the failure to PySCF's per-root Krylov fallback, patched it in the engine image ([evidence](https://github.com/quachem/quachem-workbench/blob/main/docs/evidence/2026-11-28-pyscf-cphf-patch/README.md)), and reported it to PySCF with a fix ([issue 3688](https://github.com/pyscf/pyscf/issues/3688), [pull request 3689](https://github.com/pyscf/pyscf/pull/3689)). With the patched image, all three jobs completed.
 

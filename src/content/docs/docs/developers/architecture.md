@@ -11,7 +11,7 @@ Quachem Workbench is one Python package, which serves the browser interface, and
 |---|---|---|
 | `core` | app and container | Data models, the TOML input format, and the resolver that writes every unspecified setting out with its source. |
 | `runner` | container only | Runs one job bundle with PySCF or GPU4PySCF and writes the result and raw engine output. It makes no network calls. |
-| `executors` | app | Local, SSH workstation and Slurm-over-SSH executors behind one interface. |
+| `executors` | app | Local, SSH workstation and Slurm executors behind one interface. The Slurm executor reaches a cluster over SSH or through its Open OnDemand website. |
 | `jobs` | app | The job state machine, queues, schedules, run windows, dependencies, polling and reconciliation after a reconnect. |
 | `service` | app | The background service that hosts the jobs and the API, keeps the computer awake while jobs run, and sends notifications. |
 | `storage` | app | Project folders on disk and a SQLite index that the app can rebuild from them. |

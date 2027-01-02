@@ -5,7 +5,7 @@ description: Quachem Workbench runs jobs on a Slurm cluster with the cluster's o
 
 Quachem Workbench runs jobs on a Slurm cluster with the cluster's own Python and PySCF. Nothing is installed for other users, and no container image is needed.
 
-1. Quachem connects to the cluster over SSH as you, with your normal login.
+1. Quachem connects to the cluster as you, with your normal login, over SSH or through the cluster's [Open OnDemand website](/docs/open-ondemand/).
 2. It uses the cluster's own Python and PySCF modules, or [a newer PySCF installed with uv](#when-the-clusters-pyscf-is-older) if you choose that. Everything it adds goes into one folder in your home directory, `~/quachem`, and nothing is installed for other users.
 3. For each job it writes an ordinary Slurm script, submits it with `sbatch`, and reads the results back when the job ends. You can open the script from the job page.
 4. Every result records the cluster's modules and package versions.
@@ -17,7 +17,7 @@ Give the workbench the cluster's address and let it [find the settings](/docs/re
 > Quachem would like to launch these modules in your home folder on the cluster. Do you want that? You can also run them manually.
 
 - **Yes** runs the commands over your login and shows their output.
-- **Show the commands** lists them, so you can open a terminal with `ssh you@hpc.example.org`, paste them, and then click **Check again**.
+- **Show the commands** lists them, so you can open a terminal with `ssh you@hpc.example.org` or from the Open OnDemand website, paste them, and then click **Check again**.
 - **Use an existing environment** takes the modules and the path of a venv or conda environment you already have.
 
 On a cluster with a wheel collection, the commands load the newest `python` module that has every wheel the setup needs, make a venv in `~/quachem/env`, and install PySCF and its companions with `pip install --no-index`. From the command line, `qcw targets setup-env hpc --show` prints them.

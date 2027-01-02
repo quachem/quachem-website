@@ -5,7 +5,7 @@ description: Get a guess from a relaxed scan, search for the transition state, f
 
 In this guide, you find the transition state of a reaction step and compute its barrier. The transition state is the highest point on the easiest path from reactant to product. The example is the isomerisation of HCN to HNC, which is small enough to try quickly.
 
-Transition-state searches are unvalidated. Please check your work. Relaxed scans are unvalidated. Please check your work. The project's [engine test](https://github.com/quachem/quachem-workbench/blob/main/tests/engine/test_engine_irc.py) of this example with HF/def2-SVP finds a saddle point with one imaginary frequency, 1199.7i cm⁻¹, and its reaction path ends at HCN and HNC. Barriers have not yet been compared with published values.
+Transition-state searches are unvalidated. Please check your work. Relaxed scans are unvalidated. Please check your work. The project's [engine test](https://github.com/quachem/quachem-workbench/blob/main/tests/engine/test_engine_irc.py) of this example with HF/def2-SVP finds a saddle point with one imaginary frequency, 1199.7i cm⁻¹, and its reaction path ends at HCN and HNC. The energies of barriers have been compared with reference values, at published structures ([results](/docs/validation-results/#barrier-heights)).
 
 ## 1. Get a guess
 
@@ -69,6 +69,8 @@ Open the set. It lists the state of each molecule. When every job has finished, 
 - whether the ends of the reaction path match your reactant and product.
 
 If the workbench cannot compute a barrier, the page says why.
+
+The method matters for a barrier. In the [barrier validation](/docs/validation-results/#barrier-heights), the default method, r²SCAN-3c, gave barriers that were too low by 4 to 8 kcal/mol (18 to 33 kJ/mol) on average in five of seven sets of reactions. ωB97X-3c had a smaller error in six of the seven.
 
 ![A reaction set's page with the energy diagram and the table of forward and reverse barriers, filled with the demo's placeholder values](../../../assets/screens/app-reaction-set.png)
 

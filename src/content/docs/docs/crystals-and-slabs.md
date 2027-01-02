@@ -25,6 +25,7 @@ Periodic DFT is unvalidated. Please check your work. The project's [engine tests
    - **Single point** computes the structure as you gave it.
    - **Relax the atoms** moves the atoms in a fixed cell. You can name atoms that stay fixed.
    - **Relax the cell** relaxes the atoms and the cell together. It does not accept a slab.
+   - **Equation of state** and **Elastic constants** compute how stiff a relaxed crystal is ([guide](/docs/bulk-modulus-and-elastic-constants/)).
 2. Keep the method PBE-D3(BJ) and the other settings, which are provisional, or change them.
 3. For a metal, tick **Smear the occupations**. Metals are unvalidated. Please check your work.
 4. Tick **Compute the band structure along the standard path** if you want the bands.
@@ -80,6 +81,6 @@ qcw jobs spectrum <job id> --kind dos --out dos.csv
 - Crystals that contain helium, neon or a metal other than lithium, magnesium, aluminium and zinc run on the CPU only. Some basis sets and settings also run on the CPU only, and the guide in the repository lists them.
 - On a CPU, plan for about ten atoms. A single point took 8 hours for magnesium oxide (2 atoms) and 10 hours for quartz (9 atoms) on 8 threads. Expect relaxations of oxides to be slow, because each step repeats the calculation.
 - The estimates of memory and time are for the CPU. The workbench cannot estimate a GPU job.
-- Phonons, elastic constants, spin polarisation and DFT+U are not available.
+- Phonons, spin polarisation, charged cells, spin-orbit coupling and DFT+U are not available.
 - On a workstation or a cluster, crystals need the engine image with its extra layers: `qcw targets image build <target> --variant cpu-full`, or `gpu-full` for GPU jobs. A cluster's own software needs PySCF 2.15 or later, ASE and spglib, and the workbench's setup of `~/quachem/env` does not install ASE and spglib.
 - The demo's `stub` target does not run crystals.

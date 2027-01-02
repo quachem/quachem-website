@@ -5,6 +5,8 @@ description: Run jobs on a Linux workstation over SSH or on a Slurm cluster.
 
 The workbench can send jobs over SSH to a Linux workstation, which runs them in Docker or Apptainer containers, and to a cluster that uses the Slurm job scheduler. On a cluster, jobs run with the cluster's own Python and PySCF modules as ordinary sbatch jobs, with no container image ([How Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/)); the engine image with Apptainer or with Pyxis and enroot is optional. Each machine that runs jobs is called a target. The workbench keeps one SSH connection open per target, and you open and approve each connection yourself. If the connection drops, the jobs keep running on the remote machine, and the workbench collects their results when you reconnect.
 
+If your cluster has an Open OnDemand website, you can sign in there in place of SSH ([Clusters with an Open OnDemand website](/docs/open-ondemand/)).
+
 The full reference is [docs/guides/remote-targets.md](https://github.com/quachem/quachem-workbench/blob/main/docs/guides/remote-targets.md) in the repository.
 
 If your cluster's administrators ask what the workbench runs on their login nodes and how often, send them [For cluster administrators](/docs/cluster-administrators/).

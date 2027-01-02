@@ -16,12 +16,14 @@ Quachem Workbench is a simple, powerful computational chemistry application that
 7. [Finding a transition state and a barrier](/docs/transition-states-and-barriers/): scan a bond, search for the transition state and read the barrier.
 8. [Editing proteins and crystals in 3D](/docs/edit-proteins-and-crystals/): open a PDB entry or a crystal, add hydrogens, and build active sites, supercells and slabs.
 9. [Computing a crystal or a slab](/docs/crystals-and-slabs/): relax a crystal and read its band gap, bands and density of states.
-10. [QM/MM on a protein](/docs/qm-mm-on-a-protein/): compute one region of a protein with DFT inside the rest of the protein.
-11. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job, or save a finished job as a script.
-12. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
-13. [Remote workstations and clusters](/docs/remote-targets/): set up a cluster from its address, run jobs on a workstation over SSH or on a Slurm cluster, and [how Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/) with the cluster's own software.
-14. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
-15. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
+10. [Bulk modulus and elastic constants](/docs/bulk-modulus-and-elastic-constants/): compute how stiff a crystal is.
+11. [QM/MM on a protein](/docs/qm-mm-on-a-protein/): compute one region of a protein with DFT inside the rest of the protein.
+12. [Your own PySCF scripts](/docs/script-jobs/): run a PySCF script you wrote as a job, or save a finished job as a script.
+13. [Writing up results](/docs/writing-up-results/): copy the methods paragraph and export a project.
+14. [Remote workstations and clusters](/docs/remote-targets/): set up a cluster from its address, run jobs on a workstation over SSH or on a Slurm cluster, and [how Quachem runs on your cluster](/docs/how-quachem-runs-on-your-cluster/) with the cluster's own software.
+15. [Clusters with an Open OnDemand website](/docs/open-ondemand/): sign in to your cluster's website and run jobs without SSH.
+16. [The command line and AI agents](/docs/command-line-and-agents/): script jobs with `qcw` and let an AI agent submit them.
+17. [Chemistry checks](/docs/chemistry-review/): every chemistry default that needs a chemist's check, and who has checked it. Chemists can answer on the [check page](/check/).
 
 ## For developers
 

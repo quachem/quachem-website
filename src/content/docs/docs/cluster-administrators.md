@@ -3,13 +3,13 @@ title: For cluster administrators
 description: Which commands Quachem Workbench runs on a Slurm login node, how often, over how many SSH connections, what it adds to a researcher's home folder, a summary for a security team, and what its optional image builds for Apptainer and for Pyxis and enroot need.
 ---
 
-Quachem Workbench submits a researcher's calculations to Slurm over SSH, from a service on the researcher's own computer. This page lists what that service runs on the login node. Its links point at the code of the [current release](https://github.com/quachem/quachem-workbench/releases), so their line numbers match the code a researcher installs.
+Quachem Workbench submits a researcher's calculations to Slurm over SSH, from a service on the researcher's own computer. This page lists what that service runs on the login node. Its links point at the code of the [current release](https://github.com/quachem/quachem-workbench/releases), so their line numbers match the code a researcher installs. A researcher can also connect [through your Open OnDemand website](#open-ondemand), which runs the same commands.
 
 ## Summary for a security team
 
-Quachem Workbench runs on the researcher's own computer. It reaches the cluster over SSH and runs quantum-chemistry jobs through Slurm. Each point links to the file that shows it.
+Quachem Workbench runs on the researcher's own computer. It reaches the cluster over SSH, or through your Open OnDemand website if the researcher chooses that, and runs quantum-chemistry jobs through Slurm. Each point links to the file that shows it.
 
-**Who it runs as.** Every command runs in the researcher's own SSH login, under their account and permissions ([`remote/session.py`](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/session.py)). It uses no `sudo`, installs nothing system-wide, and needs no service or open port on the cluster. Passwords and login codes are typed in the workbench window and are not written to its logs, events or files ([tests](https://github.com/quachem/quachem-workbench/blob/v0.12.0/tests/invariants/test_login_secrets.py)).
+**Who it runs as.** Every command runs in the researcher's own login, under their account and permissions ([`remote/session.py`](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/session.py)). It uses no `sudo`, installs nothing system-wide, and needs no service or open port on the cluster. SSH passwords and login codes are typed in the workbench window and are not written to its logs, events or files. A password for your Open OnDemand website is typed into the website itself ([tests](https://github.com/quachem/quachem-workbench/blob/v0.12.0/tests/invariants/test_login_secrets.py)).
 
 **What it runs.** On the login node it runs short commands: a check after each login, file copies with `tar`, and Slurm's own commands ([full list](#commands-on-the-login-node)). Calculations run in ordinary `sbatch` jobs on compute nodes ([`remote/jobscript.py`](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/jobscript.py)). The researcher starts the one-time setup of the Python environment, which runs on the login node, and can read its commands first or run them by hand.
 
@@ -182,9 +182,18 @@ Each engine version adds a file of about 4 to 5 GB, and the workbench does not d
 
 Each job's script sets the name `qcw-<job id>`, one node, one task, `--no-requeue`, the researcher's CPUs, time and memory, and `--gres=gpu:<n>` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/jobscript.py#L364-L406)). On an Apptainer target it runs `apptainer run --containall --cleanenv --net --network none`, with `--nv` for GPU jobs ([source](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/jobscript.py#L174-L199)), and the engine makes no network calls. With the cluster's own software, the default, there is no container line: the script loads the modules, activates the environment, checks `SHA256SUMS` and runs `python -m qchem_workbench.runner` on the job folder. On an enroot target the script runs `srun --cpus-per-task=<n> --container-image=<sqsh> --container-mounts=<job folder>:/bundle,<root>/cache:/cache --container-workdir=/bundle --container-readonly --no-container-mount-home --no-container-remap-root --container-unshare=net`, mounting `/etc/slurm` too when it exists for the site's task prolog, and the job first checks that `/qcw-image` names its image, because Pyxis runs the command on the node itself when the container fails to start ([source](https://github.com/quachem/quachem-workbench/blob/v0.12.0/src/qchem_workbench/remote/jobscript.py#L202-L233)). Slurm writes output to `<job folder>/qcw-state/slurm-<id>.out`, and the build's to `<root>/images/build-<token>.out`.
 
-## Open OnDemand and the Slurm REST API
+## Open OnDemand
 
-The released workbench uses SSH only. The next step on the [roadmap](/roadmap/#next) lets a researcher use your Open OnDemand website in place of SSH, from their own computer and with their own sign-in. The Slurm REST API is [under consideration](/roadmap/#considered).
+A researcher can use your Open OnDemand website in place of SSH ([their guide](/docs/open-ondemand/)). You install nothing. If your rules do not allow programs to use the website, please tell your users.
+
+- **Sign-in:** the workbench opens Chrome or Edge at your website, and the researcher signs in there with their second step. The same browser session then goes on in a hidden browser on their computer. It is kept in memory, never written to disk, and ends when they disconnect or the workbench stops ([`remote/portal_browser.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/portal_browser.py)).
+- **Commands:** the workbench opens the website's terminal page, which gives a shell on the login node, and sends it one command at a time. The commands and the [polling schedule](#the-polling-schedule) are those listed above ([`remote/portal_session.py`](https://github.com/quachem/quachem-workbench/blob/main/src/qchem_workbench/remote/portal_session.py)).
+- **Files:** the workbench sends files through the website's upload page into `~/.quachem-portal`, and deletes each one after the command that reads it. Results come back through the terminal.
+- **Limits:** AI agents cannot open a sign-in, and the workbench does not reconnect by itself.
+
+It has been tested only on test portals, Open OnDemand 3.1, 4.0, 4.1 and 4.2 in front of a small Slurm test cluster.
+
+The Slurm REST API is [under consideration](/roadmap/#considered).
 
 ## What has been tested
 

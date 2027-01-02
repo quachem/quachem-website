@@ -32,7 +32,7 @@ name = "formaldehyde"
 smiles = "C=O"
 ```
 
-A file that names no method uses the provisional default, r2SCAN-3c. `qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)), and a `[calculation.nmr]` section asks for NMR shifts ([Checking a structure by NMR](/docs/check-a-structure-by-nmr/)). [Transition states and barriers](/docs/transition-states-and-barriers/) and [QM/MM](/docs/qm-mm-on-a-protein/) have their own job files.
+A file that names no method uses the provisional default, r2SCAN-3c. `qcw methods` lists the methods and defaults with their sources. A `[calculation.uv_vis]` section asks for excited states, as the UV-Vis step of the New job form does ([UV-Vis spectra](/docs/uv-vis-spectra/)), and a `[calculation.nmr]` section asks for NMR shifts ([Checking a structure by NMR](/docs/check-a-structure-by-nmr/)). [Transition states and barriers](/docs/transition-states-and-barriers/), [crystals](/docs/crystals-and-slabs/#from-the-command-line) and [QM/MM](/docs/qm-mm-on-a-protein/) have their own job files.
 
 ## Submit a batch and follow it
 
